@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env*.local
+data/runtime-db.json
+data/.ephemeral-secret
+data/.dev-credentials.local
+data/*.local
+data/*.tmp
+*.log
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo

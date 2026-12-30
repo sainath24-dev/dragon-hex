@@ -1,0 +1,105 @@
+import type { DatabaseSchema, VoiceChannel } from "./types";
+
+const STALE_PARTICIPANT_MS = 90_000;
+
+export const SYSTEM_VOICE_CHANNELS: VoiceChannel[] = [
+  {
+    id: "sys-find-team-chat",
+    slug: "find-team",
+    name: "find-team",
+    kind: "TEXT",
+    category: "FIND_TEAM",
+    preset: "COMMUNITY",
+    description: "Post your IGN, FF UID, role, and find teammates for scrims & rank push.",
+    maxUsers: 0,
+    isSystem: true,
+    ownerId: "system",
+    ownerIgn: "SYSTEM",
+    participants: [],
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "sys-custom-idp-chat",
+    slug: "custom-idp",
+    name: "custom-idp",
+    kind: "TEXT",
+    category: "CUSTOM_IDP",
+    preset: "COMMUNITY",
+    description: "Share Custom Room ID & Password updates, BR/CS rules, and lobby slots.",
+    maxUsers: 0,
+    isSystem: true,
+    ownerId: "system",
+    ownerIgn: "SYSTEM",
+    participants: [],
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "sys-find-team-voice",
+    slug: "find-team-voice",
+    name: "Find Team Voice",
+    kind: "VOICE",
+    category: "FIND_TEAM",
+    preset: "COMMUNITY",
+    description: "Open community voice lobby to meet squads, IGLs, rushers, and snipers.",
+    maxUsers: 24,
+    isSystem: true,
+    ownerId: "system",
+    ownerIgn: "SYSTEM",
+    participants: [],
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "sys-custom-idp-voice",
+    slug: "custom-idp-voice",
+    name: "Custom IDP Voice",
+    kind: "VOICE",
+    category: "CUSTOM_IDP",
+    preset: "COMMUNITY",
+    description: "Voice room for players joining live Custom ID / Password lobbies.",
+    maxUsers: 12,
+    isSystem: true,
+    ownerId: "system",
+    ownerIgn: "SYSTEM",
+    participants: [],
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+];
+
+export function ensureSystemVoiceChannels(db: DatabaseSchema): boolean {
+  let mutated = false;
+  if (!db.voiceChannels) {
+    db.voiceChannels = [];
+    mutated = true;
+  }
+  if (!db.voiceMessages) {
+    db.voiceMessages = [];
+    mutated = true;
+  }
+  for (const sys of SYSTEM_VOICE_CHANNELS) {
+    if (!db.voiceChannels.some((c) => c.id === sys.id)) {
+      db.voiceChannels.push({ ...sys, participants: [] });
+      mutated = true;
+    }
+  }
+  return mutated;
+}
+
+export function pruneStaleVoiceParticipants(db: DatabaseSchema): boolean {
+  const cutoff = Date.now() - STALE_PARTICIPANT_MS;
+  let mutated = false;
+  for (const ch of db.voiceChannels ?? []) {
+    const before = ch.participants.length;
+    ch.participants = ch.participants.filter(
+      (p) => Date.parse(p.lastSeenAt) >= cutoff
+    );
+    if (ch.participants.length !== before) mutated = true;
+  }
+  return mutated;
+}
+
+export function defaultLimitForPreset(preset: "DUO" | "TRIO" | "SQUAD" | "CUSTOM"): number {
+  if (preset === "DUO") return 2;
+  if (preset === "TRIO") return 3;
+  if (preset === "SQUAD") return 4;
+  return 6;
+}
