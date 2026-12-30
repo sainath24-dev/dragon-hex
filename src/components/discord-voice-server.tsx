@@ -157,6 +157,8 @@ export function DiscordVoiceServer() {
   >({});
   const [typingByChannel, setTypingByChannel] = useState<Record<string, TypingUser[]>>({});
   const [showMemberList, setShowMemberList] = useState(true);
+  const [showVoiceChat, setShowVoiceChat] = useState(false);
+  const [unreadVoiceChat, setUnreadVoiceChat] = useState(0);
   const [showServerSettings, setShowServerSettings] = useState(false);
   const [editingChannel, setEditingChannel] = useState<VoiceChannel | null>(null);
 
@@ -367,6 +369,9 @@ export function DiscordVoiceServer() {
             if (existing.some((m) => m.id === data.message.id)) return prev;
             return { ...prev, [data.channelId]: [...existing.slice(-99), data.message] };
           });
+          if (data.channelId === selectedIdRef.current && data.message.senderId !== user.id) {
+            setUnreadVoiceChat((c) => c + 1);
+          }
         } else if (data.type === "message_update" && data.message) {
           setMessagesByChannel((prev) => {
             const existing = prev[data.channelId];
@@ -609,6 +614,10 @@ export function DiscordVoiceServer() {
     setSelectedId(ch.id);
     setActiveVoiceId(ch.id);
     activeVoiceIdRef.current = ch.id;
+    // Minimize chat & member list when joining voice — just like real Discord
+    setShowVoiceChat(false);
+    setShowMemberList(false);
+    setUnreadVoiceChat(0);
 
     const tokenRes = await apiFetch<{
       mode: "livekit" | "preview";
@@ -1127,15 +1136,22 @@ export function DiscordVoiceServer() {
               const pSpeaking = inThisLk
                 ? speakingIds.has(p.userId) && !pMuted
                 : p.userId === user.id && activeVoiceId === ch.id && !muted && micLevel > 12;
+              const isMe = p.userId === user.id;
               return (
                 <div
                   key={p.userId}
-                  className="flex items-center justify-between gap-2 rounded px-1.5 py-1 text-[13px] hover:bg-[#35373c]/60"
+                  className={`flex items-center justify-between gap-2 rounded-[6px] px-1.5 py-1 text-[13px] transition-colors ${
+                    pSpeaking ? "bg-[#23a55a]/15" : "hover:bg-[#35373c]/70"
+                  }`}
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <AvatarCircle src={p.avatarUrl} ign={p.ign} size="xs" ring={pSpeaking} />
-                    <span className={`truncate ${pSpeaking ? "font-medium text-white" : "text-[#b5bac1]"}`}>
+                    <span
+                      className="truncate font-medium"
+                      style={{ color: getMemberColor(p.userId, p.role) }}
+                    >
                       {p.ign}
+                      {isMe ? " (You)" : ""}
                     </span>
                   </span>
                   {pSpeaking ? (
@@ -1362,8 +1378,15 @@ export function DiscordVoiceServer() {
                   statusDot={muted ? "muted" : "online"}
                 />
                 <div className="min-w-0 leading-tight">
-                  <p className="truncate text-[13px] font-semibold text-white">{user.ign}</p>
-                  <p className="truncate text-[11px] text-[#949ba4]">UID {user.ffUid}</p>
+                  <p
+                    className="truncate text-[13px] font-semibold"
+                    style={{ color: getMemberColor(user.id, user.role) }}
+                  >
+                    {user.ign}
+                  </p>
+                  <p className="truncate text-[11px] text-[#949ba4]">
+                    {activeVoiceChannel ? (muted ? "Muted" : "Voice Active") : `UID ${user.ffUid}`}
+                  </p>
                 </div>
               </div>
 
@@ -1430,10 +1453,36 @@ export function DiscordVoiceServer() {
                     </span>
                   )}
                   {selectedChannel.kind === "VOICE" && (
-                    <span className="hidden items-center gap-1 rounded bg-[#2b2d31] px-2 py-1 text-xs font-medium text-[#b5bac1] sm:inline-flex">
-                      <Users className="h-3.5 w-3.5" />
-                      {selectedChannel.participants.length}/{selectedChannel.maxUsers}
-                    </span>
+                    <>
+                      <span className="hidden items-center gap-1 rounded bg-[#2b2d31] px-2 py-1 text-xs font-medium text-[#b5bac1] sm:inline-flex">
+                        <Users className="h-3.5 w-3.5" />
+                        {selectedChannel.participants.length}/{selectedChannel.maxUsers}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowVoiceChat((v) => {
+                            const next = !v;
+                            if (next) setUnreadVoiceChat(0);
+                            return next;
+                          });
+                        }}
+                        title={showVoiceChat ? "Hide Chat" : "Show Chat"}
+                        className={`relative inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition ${
+                          showVoiceChat
+                            ? "bg-[#404249] text-white"
+                            : "bg-[#2b2d31] text-[#b5bac1] hover:bg-[#35373c] hover:text-white"
+                        }`}
+                      >
+                        <MessageSquare className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">{showVoiceChat ? "Hide Chat" : "Chat"}</span>
+                        {!showVoiceChat && unreadVoiceChat > 0 && (
+                          <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#da373c] px-1 text-[10px] font-bold text-white">
+                            {unreadVoiceChat > 9 ? "9+" : unreadVoiceChat}
+                          </span>
+                        )}
+                      </button>
+                    </>
                   )}
                   <button
                     type="button"
@@ -1478,17 +1527,19 @@ export function DiscordVoiceServer() {
                 </div>
               </header>
 
-              {/* Split Voice Stage + Chat */}
-              <div
-                className={`grid min-h-0 flex-1 ${
-                  selectedChannel.kind === "VOICE" ? "xl:grid-cols-12" : "grid-cols-1"
-                }`}
-              >
+              {/* Full Discord Voice Stage + Collapsible Side Chat Drawer */}
+              <div className="flex min-h-0 flex-1 flex-col xl:flex-row">
                 {/* Voice Tiles Stage */}
                 {selectedChannel.kind === "VOICE" && (
-                  <div className="flex flex-col justify-between border-b border-[#1e1f22] bg-[#1e1f22]/65 p-4 xl:col-span-6 xl:min-h-0 xl:overflow-y-auto xl:border-b-0 xl:border-r">
-                    <div>
-                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <div className="flex min-w-0 flex-1 flex-col justify-between bg-[#111214] p-4 sm:p-6 xl:min-h-0 xl:overflow-y-auto">
+                    <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col justify-center">
+                      <div
+                        className={`grid gap-3 sm:gap-4 ${
+                          selectedChannel.participants.length <= 1 && !showVoiceChat
+                            ? "grid-cols-1 sm:grid-cols-2"
+                            : "grid-cols-2 sm:grid-cols-3"
+                        }`}
+                      >
                         <AnimatePresence initial={false}>
                           {selectedChannel.participants.map((p) => {
                             const isMe = p.userId === user.id;
@@ -1508,18 +1559,29 @@ export function DiscordVoiceServer() {
                                 initial={{ opacity: 0, scale: 0.92 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.92 }}
-                                className={`relative flex aspect-[4/3] flex-col items-center justify-center rounded-xl bg-[#2b2d31] p-4 transition-shadow ${
-                                  speaking ? "ring-[3px] ring-[#23a55a] shadow-[0_0_24px_rgba(35,165,90,0.3)]" : ""
+                                className={`relative flex aspect-[16/10] flex-col items-center justify-center rounded-xl bg-[#2b2d31] p-4 transition-shadow ${
+                                  speaking
+                                    ? "ring-[3px] ring-[#23a55a] shadow-[0_0_26px_rgba(35,165,90,0.32)]"
+                                    : "ring-1 ring-white/5"
                                 }`}
                               >
                                 <AvatarCircle src={p.avatarUrl} ign={p.ign} size="xl" ring={speaking} />
-                                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 rounded-md bg-black/60 px-2 py-1">
+                                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 rounded-md bg-black/65 px-2.5 py-1">
                                   <span
-                                    className="truncate text-xs font-semibold"
+                                    className="flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold"
                                     style={{ color: getMemberColor(p.userId, p.role) }}
                                   >
-                                    {p.ign}
-                                    {isMe ? " (You)" : ""}
+                                    <span className="truncate">
+                                      {p.ign}
+                                      {isMe ? " (You)" : ""}
+                                    </span>
+                                    {speaking && (
+                                      <span className="inline-flex h-2.5 items-end gap-[2px] shrink-0">
+                                        <span className="voice-eq-bar h-full w-[2px] rounded-full bg-[#23a55a]" />
+                                        <span className="voice-eq-bar h-full w-[2px] rounded-full bg-[#23a55a]" style={{ animationDelay: "0.18s" }} />
+                                        <span className="voice-eq-bar h-full w-[2px] rounded-full bg-[#23a55a]" style={{ animationDelay: "0.35s" }} />
+                                      </span>
+                                    )}
                                   </span>
                                   <div className="flex shrink-0 items-center gap-1">
                                     {pMuted && <MicOff className="h-3.5 w-3.5 text-[#f23f43]" />}
@@ -1545,7 +1607,8 @@ export function DiscordVoiceServer() {
                         {Array.from({
                           length: Math.max(
                             0,
-                            Math.min(selectedChannel.maxUsers, 6) - selectedChannel.participants.length
+                            Math.min(selectedChannel.maxUsers, showVoiceChat ? 4 : 6) -
+                              selectedChannel.participants.length
                           ),
                         }).map((_, i) => (
                           <button
@@ -1553,7 +1616,7 @@ export function DiscordVoiceServer() {
                             type="button"
                             disabled={voiceConnecting || activeVoiceId === selectedChannel.id}
                             onClick={() => joinVoiceChannel(selectedChannel)}
-                            className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[#3f4147] bg-[#2b2d31]/40 text-xs font-medium text-[#949ba4] transition hover:border-[#23a55a] hover:bg-[#2b2d31] hover:text-white disabled:pointer-events-none disabled:opacity-60"
+                            className="flex aspect-[16/10] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[#2b2d31] bg-[#1e1f22]/70 text-xs font-medium text-[#949ba4] transition hover:border-[#23a55a] hover:bg-[#2b2d31] hover:text-white disabled:pointer-events-none disabled:opacity-60"
                           >
                             <Plus className="h-5 w-5" />
                             Join Slot
@@ -1562,10 +1625,10 @@ export function DiscordVoiceServer() {
                       </div>
                     </div>
 
-                    {/* Voice Control Bar */}
-                    <div className="mt-4 space-y-2.5">
+                    {/* Floating Discord Bottom Control Dock */}
+                    <div className="mx-auto mt-5 w-full max-w-[520px] space-y-2.5">
                       {voiceError && (
-                        <div className="rounded-lg bg-[#da373c]/20 px-3 py-2 text-xs text-[#ffb4b6]">
+                        <div className="rounded-lg bg-[#da373c]/20 px-3 py-2 text-center text-xs text-[#ffb4b6]">
                           {voiceError}
                         </div>
                       )}
@@ -1573,7 +1636,7 @@ export function DiscordVoiceServer() {
                         <button
                           type="button"
                           onClick={unlockAudio}
-                          className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#f0b232] px-3.5 text-xs font-bold text-[#1e1f22]"
+                          className="mx-auto flex h-9 items-center gap-2 rounded-lg bg-[#f0b232] px-4 text-xs font-bold text-[#1e1f22]"
                         >
                           <Volume2 className="h-4 w-4" /> Enable speaker audio
                         </button>
@@ -1594,11 +1657,11 @@ export function DiscordVoiceServer() {
                       )}
 
                       {activeVoiceId === selectedChannel.id && (
-                        <div className="flex items-center justify-center gap-3 rounded-xl bg-[#2b2d31] py-2.5">
+                        <div className="flex items-center justify-center gap-3 rounded-2xl bg-[#2b2d31]/95 px-4 py-2.5 shadow-xl">
                           <button
                             type="button"
                             onClick={toggleMute}
-                            className={`flex h-11 w-11 items-center justify-center rounded-full transition ${
+                            className={`flex h-12 w-12 items-center justify-center rounded-full transition ${
                               muted ? "bg-white text-[#1e1f22]" : "bg-[#3f4147] text-white hover:bg-[#4e5058]"
                             }`}
                             title={muted ? "Unmute" : "Mute"}
@@ -1608,7 +1671,7 @@ export function DiscordVoiceServer() {
                           <button
                             type="button"
                             onClick={toggleDeafen}
-                            className={`flex h-11 w-11 items-center justify-center rounded-full transition ${
+                            className={`flex h-12 w-12 items-center justify-center rounded-full transition ${
                               deafened ? "bg-white text-[#1e1f22]" : "bg-[#3f4147] text-white hover:bg-[#4e5058]"
                             }`}
                             title={deafened ? "Undeafen" : "Deafen"}
@@ -1617,8 +1680,31 @@ export function DiscordVoiceServer() {
                           </button>
                           <button
                             type="button"
+                            onClick={() => {
+                              setShowVoiceChat((v) => {
+                                const next = !v;
+                                if (next) setUnreadVoiceChat(0);
+                                return next;
+                              });
+                            }}
+                            className={`relative flex h-12 w-12 items-center justify-center rounded-full transition ${
+                              showVoiceChat
+                                ? "bg-[#5865f2] text-white"
+                                : "bg-[#3f4147] text-white hover:bg-[#4e5058]"
+                            }`}
+                            title={showVoiceChat ? "Minimize Chat" : "Open Chat"}
+                          >
+                            <MessageSquare className="h-5 w-5" />
+                            {!showVoiceChat && unreadVoiceChat > 0 && (
+                              <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#da373c] px-1 text-[10px] font-bold text-white">
+                                {unreadVoiceChat > 9 ? "9+" : unreadVoiceChat}
+                              </span>
+                            )}
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => teardownAudio(true)}
-                            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#da373c] text-white transition hover:bg-[#a12829]"
+                            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#da373c] text-white transition hover:bg-[#a12829]"
                             title="Disconnect"
                           >
                             <PhoneOff className="h-5 w-5" />
@@ -1629,15 +1715,28 @@ export function DiscordVoiceServer() {
                   </div>
                 )}
 
-                {/* Discord Chat Column */}
+                {/* Discord Chat Column — full width on TEXT channels, collapsible 360px drawer on VOICE */}
+                {(selectedChannel.kind === "TEXT" || showVoiceChat) && (
                 <div
                   className={`flex min-h-0 flex-col bg-[#313338] ${
-                    selectedChannel.kind === "VOICE" ? "xl:col-span-6" : ""
+                    selectedChannel.kind === "VOICE"
+                      ? "w-full border-t border-[#1e1f22] xl:w-[360px] xl:shrink-0 xl:border-l xl:border-t-0"
+                      : "min-w-0 flex-1"
                   }`}
                 >
                   {selectedChannel.kind === "VOICE" && (
-                    <div className="flex h-9 shrink-0 items-center gap-2 border-b border-[#1e1f22]/60 px-4 text-xs font-semibold text-[#949ba4]">
-                      <MessageSquare className="h-3.5 w-3.5" /> Voice Chat
+                    <div className="flex h-11 shrink-0 items-center justify-between border-b border-[#1e1f22] px-4 text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
+                      <span className="inline-flex items-center gap-2">
+                        <MessageSquare className="h-3.5 w-3.5" /> {selectedChannel.name} Chat
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowVoiceChat(false)}
+                        title="Minimize Chat"
+                        className="rounded p-1 text-[#949ba4] hover:bg-[#3f4147] hover:text-white"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
                     </div>
                   )}
 
@@ -1988,6 +2087,7 @@ export function DiscordVoiceServer() {
                     </div>
                   </div>
                 </div>
+                )}
               </div>
             </>
           ) : (
