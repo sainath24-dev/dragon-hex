@@ -4,8 +4,8 @@ import { readDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const db = readDb();
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const db = await readDb();
   const base = SITE_CONFIG.domain.replace(/\/$/, "");
 
   const staticRoutes = [

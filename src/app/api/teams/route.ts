@@ -7,7 +7,7 @@ import { createTeamSchema } from "@/lib/validation";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const mineOnly = searchParams.get("mine") === "true";
-  const db = readDb();
+  const db = await readDb();
 
   if (mineOnly) {
     const auth = await getSessionFromCookies();

@@ -27,7 +27,7 @@ export async function getSessionFromCookies(): Promise<AuthContext | null> {
   if (!rawToken || rawToken.length < 32) return null;
 
   const tokenHash = sha256Hex(rawToken);
-  const db = readDb();
+  const db = await readDb();
   const session = db.sessions.find((s) => s.tokenHash === tokenHash);
   if (!session) return null;
 

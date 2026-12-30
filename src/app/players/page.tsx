@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   description: "Discover Free Fire players by role, stats, and Looking-For-Team status.",
 };
 
-export default function PlayersPage() {
-  const db = readDb();
+export default async function PlayersPage() {
+  const db = await readDb();
   const players = db.users
     .filter((u) => !u.banned && (u.role === "PLAYER" || u.role === "CAPTAIN"))
     .map((u) => sanitizeUserPublic(u, false));

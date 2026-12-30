@@ -12,8 +12,8 @@ export const metadata: Metadata = {
     "Watch live Free Fire streams paired with real-time auto-updating FFWS points tables and OBS overlays.",
 };
 
-export default function LiveHubPage() {
-  const db = readDb();
+export default async function LiveHubPage() {
+  const db = await readDb();
   const broadcasts = db.tournaments.filter((t) => t.isLive || t.status === "LIVE" || t.streamUrl);
 
   return (

@@ -5,7 +5,7 @@ import { sanitizeUserPublic } from "@/lib/security";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const windowParam = (searchParams.get("window") || "WEEKLY").toUpperCase();
-  const db = readDb();
+  const db = await readDb();
 
   const multiplier = windowParam === "MONTHLY" ? 2.4 : windowParam === "ALL_TIME" ? 4.2 : 1;
 

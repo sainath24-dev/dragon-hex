@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
 import { subscribeVoiceEvents } from "@/lib/realtime";
-import { mutateDb } from "@/lib/store";
+import { isSupabaseBackend, mutateDb, readDb, readDbVersion } from "@/lib/store";
 import { ensureSystemVoiceChannels, pruneStaleVoiceParticipants } from "@/lib/voice-channels";
 
 export const dynamic = "force-dynamic";
@@ -20,34 +20,73 @@ export async function GET(request: Request) {
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | undefined;
   let heartbeat: ReturnType<typeof setInterval> | undefined;
+  let poller: ReturnType<typeof setInterval> | undefined;
+  let closed = false;
+  let lastVersion = isSupabaseBackend() ? await readDbVersion() : 0;
+  const seenMsgIds = new Set<string>();
+
+  const cleanup = () => {
+    closed = true;
+    if (heartbeat) clearInterval(heartbeat);
+    if (poller) clearInterval(poller);
+    unsubscribe?.();
+  };
 
   const stream = new ReadableStream({
     start(controller) {
       const send = (payload: unknown) => {
+        if (closed) return;
         try {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
         } catch {
-          // Stream closed
+          cleanup();
         }
       };
 
       send({ type: "channels", channels: initialChannels });
 
       unsubscribe = subscribeVoiceEvents((event) => {
+        if (event.type === "message") {
+          if (seenMsgIds.has(event.message.id)) return;
+          seenMsgIds.add(event.message.id);
+        }
         send(event);
       });
 
+      if (isSupabaseBackend()) {
+        poller = setInterval(async () => {
+          if (closed) return;
+          try {
+            const v = await readDbVersion();
+            if (v > 0 && v !== lastVersion) {
+              lastVersion = v;
+              const freshDb = await readDb();
+              ensureSystemVoiceChannels(freshDb);
+              send({ type: "channels", channels: freshDb.voiceChannels });
+              for (const m of freshDb.voiceMessages.slice(-60)) {
+                if (!seenMsgIds.has(m.id)) {
+                  seenMsgIds.add(m.id);
+                  send({ type: "message", channelId: m.channelId, message: m });
+                }
+              }
+            }
+          } catch {
+            // Keep stream open
+          }
+        }, 2500);
+      }
+
       heartbeat = setInterval(() => {
+        if (closed) return;
         try {
           controller.enqueue(encoder.encode(": ping\n\n"));
         } catch {
-          if (heartbeat) clearInterval(heartbeat);
+          cleanup();
         }
       }, 20_000);
 
       request.signal.addEventListener("abort", () => {
-        if (heartbeat) clearInterval(heartbeat);
-        unsubscribe?.();
+        cleanup();
         try {
           controller.close();
         } catch {
@@ -56,8 +95,7 @@ export async function GET(request: Request) {
       });
     },
     cancel() {
-      if (heartbeat) clearInterval(heartbeat);
-      unsubscribe?.();
+      cleanup();
     },
   });
 

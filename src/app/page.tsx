@@ -11,8 +11,8 @@ import { getTournamentStandings, readDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const db = readDb();
+export default async function HomePage() {
+  const db = await readDb();
   const liveTournament = db.tournaments.find((t) => t.isLive || t.status === "LIVE") ?? db.tournaments[0];
   const liveStandings = liveTournament ? getTournamentStandings(db, liveTournament) : [];
   const totalPrizeInr = db.tournaments.reduce((sum, t) => sum + t.prizePoolInr, 0);

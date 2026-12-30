@@ -17,7 +17,7 @@ export async function GET(
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await context.params;
-  const db = readDb();
+  const db = await readDb();
   const messages = (db.voiceMessages ?? [])
     .filter((m) => m.channelId === id)
     .slice(-100);

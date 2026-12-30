@@ -11,7 +11,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const t = readDb().tournaments.find((x) => x.slug === slug);
+  const t = (await readDb()).tournaments.find((x) => x.slug === slug);
   if (!t) return { title: "Broadcast Not Found" };
   return {
     title: `LIVE: ${t.title} — Real-Time Points Table`,
@@ -25,7 +25,7 @@ export default async function LiveWatchPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const db = readDb();
+  const db = await readDb();
   const t = db.tournaments.find((x) => x.slug === slug);
   if (!t) notFound();
 

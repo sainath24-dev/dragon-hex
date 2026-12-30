@@ -4,6 +4,8 @@ out
 .env
 .env.local
 .env*.local
+temp.env/
+temp.env
 data/runtime-db.json
 data/.ephemeral-secret
 data/.dev-credentials.local

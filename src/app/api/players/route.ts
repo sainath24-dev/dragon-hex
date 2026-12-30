@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const auth = await getSessionFromCookies();
   const isAdmin = auth ? isAdminRole(auth.user.role) : false;
 
-  const db = readDb();
+  const db = await readDb();
   let list = db.users;
 
   // Hide staff-only non-competitive accounts from public directory

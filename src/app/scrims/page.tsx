@@ -11,8 +11,8 @@ export const metadata: Metadata = {
     "Join daily Free Fire MAX Battle Royale and Clash Squad scrims across Squad, Duo, and Solo formats.",
 };
 
-export default function ScrimsPage() {
-  const db = readDb();
+export default async function ScrimsPage() {
+  const db = await readDb();
   const slots = db.scrimSlots.map(normalizeLobby);
 
   return (

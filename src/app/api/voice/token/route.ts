@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const { roomSlug, scope, teamId } = parsed.data;
-  const db = readDb();
+  const db = await readDb();
   const isStaff = isStaffRole(auth.user.role);
 
   // Strict authorization before issuing any voice token

@@ -17,7 +17,7 @@ export default async function TournamentsPage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const sp = await searchParams;
-  const db = readDb();
+  const db = await readDb();
 
   const cards = db.tournaments.map((t) => ({
     id: t.id,

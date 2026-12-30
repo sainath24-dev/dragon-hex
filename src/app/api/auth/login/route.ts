@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const digitsOnly = rawIdentifier.replace(/\D/g, "");
   const isPhone = /^[6-9]\d{9}$/.test(digitsOnly);
 
-  const user = readDb().users.find((u) =>
+  const user = (await readDb()).users.find((u) =>
     isPhone ? u.phone === digitsOnly : u.email.toLowerCase() === rawIdentifier
   );
 

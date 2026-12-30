@@ -13,7 +13,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const t = readDb().tournaments.find((x) => x.slug === slug);
+  const t = (await readDb()).tournaments.find((x) => x.slug === slug);
   if (!t) return { title: "Tournament Not Found" };
   return {
     title: `${t.title} — Prize Pool ₹${t.prizePoolInr.toLocaleString("en-IN")}`,
@@ -32,7 +32,7 @@ export default async function TournamentDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const db = readDb();
+  const db = await readDb();
   const t = db.tournaments.find((x) => x.slug === slug);
   if (!t) notFound();
 

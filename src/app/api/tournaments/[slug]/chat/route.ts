@@ -11,7 +11,7 @@ export async function GET(
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const db = readDb();
+  const db = await readDb();
   const messages = db.matchChats
     .filter((m) => m.tournamentSlug === slug)
     .slice(-60);
@@ -29,7 +29,7 @@ export async function POST(
   if (auth instanceof NextResponse) return auth;
 
   const { slug } = await context.params;
-  const db = readDb();
+  const db = await readDb();
   const tournament = db.tournaments.find((t) => t.slug === slug);
   if (!tournament) {
     return NextResponse.json({ error: "Tournament not found" }, { status: 404 });

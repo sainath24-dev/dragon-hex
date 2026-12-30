@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireStaff } from "@/lib/auth";
 import { getDeskDataFromGarena, parseDeskSource, verifyOverlayToken } from "@/lib/garena-stats";
-import { getDeskOverlayState } from "@/lib/overlay-state";
+import { readDeskOverlayState } from "@/lib/overlay-state";
 
 export const dynamic = "force-dynamic";
 
@@ -22,11 +22,14 @@ export async function GET(request: Request) {
   }
 
   try {
-    const desk = await getDeskDataFromGarena(source);
+    const [desk, overlayState] = await Promise.all([
+      getDeskDataFromGarena(source),
+      readDeskOverlayState(),
+    ]);
     return NextResponse.json({
       ...desk,
-      overlays: getDeskOverlayState().visibility,
-      replay: getDeskOverlayState().replay,
+      overlays: overlayState.visibility,
+      replay: overlayState.replay,
     });
   } catch (err) {
     return NextResponse.json(

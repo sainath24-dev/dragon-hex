@@ -11,7 +11,7 @@ export async function GET(
   const { slug } = await context.params;
   const auth = await getSessionFromCookies();
   const isStaff = auth ? isStaffRole(auth.user.role) : false;
-  const db = readDb();
+  const db = await readDb();
 
   // Only expose submission video links to staff or the submitting player
   const list = db.povSubmissions
@@ -47,7 +47,7 @@ export async function POST(
     );
   }
 
-  const db = readDb();
+  const db = await readDb();
   const tournament = db.tournaments.find((t) => t.slug === slug);
   if (!tournament) {
     return NextResponse.json({ error: "Tournament not found" }, { status: 404 });

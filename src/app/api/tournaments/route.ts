@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const format = searchParams.get("format");
   const q = (searchParams.get("q") || "").trim().toLowerCase();
 
-  const db = readDb();
+  const db = await readDb();
   let list = db.tournaments;
   if (status && status !== "ALL") {
     list = list.filter((t) => t.status === status);

@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const mode = searchParams.get("mode");
   const format = searchParams.get("format");
 
-  const db = readDb();
+  const db = await readDb();
   let slots = db.scrimSlots.map(normalizeLobby);
   if (category && category !== "ALL") {
     slots = slots.filter((s) => s.category === category);

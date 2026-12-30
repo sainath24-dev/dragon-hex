@@ -9,7 +9,7 @@ export async function GET() {
   const auth = await requireStaff();
   if (auth instanceof NextResponse) return auth;
 
-  const db = readDb();
+  const db = await readDb();
   const isAdmin = isAdminRole(auth.user.role);
   const liveTournamentsCount = db.tournaments.filter((t) => t.isLive || t.status === "LIVE").length;
 

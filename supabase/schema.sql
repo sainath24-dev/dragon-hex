@@ -1,14 +1,47 @@
 -- =====================================================================
--- RUDRAX ESPORTS — Production Supabase (PostgreSQL) Schema + RLS
--- Apply inside Supabase SQL Editor when switching DATA_BACKEND=supabase
+-- DRAGONHEX ESPORTS — Production Supabase (PostgreSQL) Schema + RLS
+-- Paste and run inside Supabase SQL Editor, then set DATA_BACKEND=supabase
 -- =====================================================================
 
 create extension if not exists "pgcrypto";
 
-create type user_role as enum ('PLAYER', 'CAPTAIN', 'SCORER', 'ADMIN', 'SUPER_ADMIN');
-create type ingame_role as enum ('RUSHER', 'IGL', 'SNIPER', 'SUPPORT', 'FLEX');
-create type tournament_status as enum ('DRAFT', 'OPEN', 'LIVE', 'COMPLETED', 'CANCELLED');
-create type tournament_format as enum ('SQUAD', 'DUO', 'SOLO');
+-- ---------------------------------------------------------------------
+-- 1. PRIMARY SERVER-SIDE APPLICATION STATE (RLS LOCKED — SERVICE ROLE ONLY)
+-- Stores users, sessions, teams, tournaments, scrims, Champion Rush,
+-- POV submissions, host chat, voice channels/messages, audit logs,
+-- and OBS overlay visibility/replay state with optimistic version locking.
+-- Zero public policies = completely inaccessible from anon/browser keys.
+-- ---------------------------------------------------------------------
+create table if not exists app_state (
+  id text primary key,
+  data jsonb not null,
+  version bigint not null default 1,
+  updated_at timestamptz not null default now()
+);
+
+alter table app_state enable row level security;
+
+-- No public SELECT/INSERT/UPDATE/DELETE policies intentionally.
+-- Only the Next.js backend using SUPABASE_SERVICE_ROLE_KEY can access app_state.
+
+-- ---------------------------------------------------------------------
+-- 2. OPTIONAL NORMALIZED REFERENCE TABLES (FUTURE MIGRATION / ANALYTICS)
+-- ---------------------------------------------------------------------
+do $$ begin
+  create type user_role as enum ('PLAYER', 'CAPTAIN', 'SCORER', 'ADMIN', 'SUPER_ADMIN');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type ingame_role as enum ('RUSHER', 'IGL', 'SNIPER', 'SUPPORT', 'FLEX');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type tournament_status as enum ('DRAFT', 'OPEN', 'LIVE', 'COMPLETED', 'CANCELLED');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type tournament_format as enum ('SQUAD', 'DUO', 'SOLO');
+exception when duplicate_object then null; end $$;
 
 create table if not exists profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -38,7 +71,7 @@ create table if not exists teams (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   tag text not null check (length(tag) between 2 and 4),
-  logo_accent text not null default '#FF331F',
+  logo_accent text not null default '#7759c2',
   captain_id uuid not null references profiles(id),
   invite_code text not null unique,
   verified boolean not null default false,
@@ -84,7 +117,6 @@ create table if not exists tournaments (
   updated_at timestamptz not null default now()
 );
 
--- Separate strictly RLS-protected table for Room ID & Password!
 create table if not exists tournament_rooms (
   tournament_id uuid primary key references tournaments(id) on delete cascade,
   room_id text not null,
@@ -126,11 +158,9 @@ create table if not exists audit_logs (
   created_at timestamptz not null default now()
 );
 
--- Indexes
 create index if not exists idx_tournaments_status on tournaments(status);
 create index if not exists idx_matches_tournament on tournament_matches(tournament_id);
 
--- Enable Row Level Security (Least Privilege)
 alter table profiles enable row level security;
 alter table teams enable row level security;
 alter table team_members enable row level security;
@@ -139,33 +169,3 @@ alter table tournament_rooms enable row level security;
 alter table tournament_registrations enable row level security;
 alter table tournament_matches enable row level security;
 alter table audit_logs enable row level security;
-
--- Public read policies (non-sensitive catalog data)
-create policy "Public read tournaments" on tournaments for select using (true);
-create policy "Public read matches" on tournament_matches for select using (true);
-create policy "Public read teams" on teams for select using (true);
-create policy "Public read registrations" on tournament_registrations for select using (true);
-
--- Owner-only read policies
-create policy "Users read own profile" on profiles for select using (auth.uid() = id);
-create policy "Users update own profile" on profiles for update using (auth.uid() = id);
-
--- Room ID/Password strictly gated to registered team members (when released) or staff
-create policy "Authorized room read" on tournament_rooms for select using (
-  exists (
-    select 1 from profiles p
-    where p.id = auth.uid() and p.role in ('SCORER', 'ADMIN', 'SUPER_ADMIN')
-  )
-  or (
-    released = true and exists (
-      select 1 from tournament_registrations tr
-      join team_members tm on tm.team_id = tr.team_id
-      where tr.tournament_id = tournament_rooms.tournament_id
-        and tm.user_id = auth.uid()
-    )
-  )
-);
-
--- Realtime publication for live points tables & broadcast overlays
-alter publication supabase_realtime add table tournaments;
-alter publication supabase_realtime add table tournament_matches;

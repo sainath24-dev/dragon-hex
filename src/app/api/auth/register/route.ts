@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const { email, password, fullName, ign, ffUid, phone, inGameRole } = parsed.data;
   const normalizedEmail = email.toLowerCase();
 
-  const existing = readDb().users.find(
+  const existing = (await readDb()).users.find(
     (u) => u.email.toLowerCase() === normalizedEmail || u.ffUid === ffUid
   );
   if (existing) {
