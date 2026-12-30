@@ -135,6 +135,7 @@ export interface BroadcastThemeSpec {
   badgeText: string;
   cutlineBorder: string;
   cutlineText: string;
+  bgImage: string;
 }
 
 export const BROADCAST_THEMES: BroadcastThemeSpec[] = [
@@ -158,6 +159,7 @@ export const BROADCAST_THEMES: BroadcastThemeSpec[] = [
     badgeText: "#18171d",
     cutlineBorder: "#fc6d26",
     cutlineText: "#fcdfd2",
+    bgImage: "/images/stage-dragonhex-dark.jpg",
   },
   {
     key: "light",
@@ -179,6 +181,7 @@ export const BROADCAST_THEMES: BroadcastThemeSpec[] = [
     badgeText: "#fcfbfc",
     cutlineBorder: "#7225ba",
     cutlineText: "#7225ba",
+    bgImage: "/images/stage-dragonhex-paper.jpg",
   },
   {
     key: "ffws_fire",
@@ -200,6 +203,7 @@ export const BROADCAST_THEMES: BroadcastThemeSpec[] = [
     badgeText: "#0d0a0c",
     cutlineBorder: "#ffd54f",
     cutlineText: "#ffd54f",
+    bgImage: "/images/stage-ffws-fire.jpg",
   },
   {
     key: "ffws_gold",
@@ -221,6 +225,7 @@ export const BROADCAST_THEMES: BroadcastThemeSpec[] = [
     badgeText: "#0b0c12",
     cutlineBorder: "#ffd54f",
     cutlineText: "#ffe082",
+    bgImage: "/images/stage-ffws-gold.jpg",
   },
   {
     key: "ffic_cyber",
@@ -242,6 +247,7 @@ export const BROADCAST_THEMES: BroadcastThemeSpec[] = [
     badgeText: "#070d18",
     cutlineBorder: "#00e5ff",
     cutlineText: "#80f2ff",
+    bgImage: "/images/stage-ffic-cyber.jpg",
   },
   {
     key: "booyah_emerald",
@@ -263,6 +269,7 @@ export const BROADCAST_THEMES: BroadcastThemeSpec[] = [
     badgeText: "#07120e",
     cutlineBorder: "#00e676",
     cutlineText: "#b9f6ca",
+    bgImage: "/images/stage-booyah-emerald.jpg",
   },
 ];
 

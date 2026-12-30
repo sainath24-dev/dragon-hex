@@ -39,6 +39,7 @@ export default function ObsOverlayPage({
   const [scene, setScene] = useState<BroadcastSceneKey>("standings");
   const [themeSpec, setThemeSpec] = useState<BroadcastThemeSpec>(() => resolveBroadcastTheme("ffws_fire"));
   const [fxLevel, setFxLevel] = useState<BroadcastFxLevel>("high");
+  const [useStageBg, setUseStageBg] = useState(true);
   const [rushTarget, setRushTarget] = useState(80);
   const [casterNames, setCasterNames] = useState<[string, string]>(["Caster 01", "Analyst 02"]);
   const [secondsLeft, setSecondsLeft] = useState(300);
@@ -50,6 +51,7 @@ export default function ObsOverlayPage({
 
     const rawFx = qs.get("fx");
     if (rawFx === "off" || rawFx === "low" || rawFx === "high") setFxLevel(rawFx);
+    if (qs.get("bg") === "0") setUseStageBg(false);
 
     const targetParam = Number(qs.get("target"));
     if (Number.isFinite(targetParam) && targetParam >= 10 && targetParam <= 500) {
@@ -205,8 +207,38 @@ export default function ObsOverlayPage({
     </div>
   );
 
+  const isHudScene =
+    scene === "topbar" || scene === "rail" || scene === "lowerthird" || scene === "caster";
+  const showStageArt = useStageBg && !isHudScene;
+
   return (
     <div className="gfx-3d-stage pointer-events-none fixed inset-0 overflow-hidden bg-transparent p-5 sm:p-7">
+      {/* Unique painted cinematic stage artwork per theme (slow breathing zoom) */}
+      {showStageArt && (
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <motion.img
+            key={t.bgImage}
+            src={t.bgImage}
+            alt=""
+            initial={{ scale: 1.04, opacity: 0 }}
+            animate={{ scale: [1.02, 1.08, 1.02], opacity: 1 }}
+            transition={{
+              scale: { duration: 22, repeat: Infinity, ease: "easeInOut" },
+              opacity: { duration: 0.6 },
+            }}
+            className="h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background: t.isLight
+                ? "radial-gradient(ellipse at center, rgba(252,251,252,0.18) 0%, rgba(252,251,252,0.62) 100%)"
+                : "radial-gradient(ellipse at center, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.72) 100%)",
+            }}
+          />
+        </div>
+      )}
       <BroadcastFxLayer themeKey={t.key} level={fxLevel} />
 
       <div className="relative z-10 h-full w-full">

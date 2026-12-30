@@ -19,6 +19,7 @@ export default function DeskOverlayPage() {
   const [view, setView] = useState("overall");
   const [themeSpec, setThemeSpec] = useState<BroadcastThemeSpec>(() => resolveBroadcastTheme("dark"));
   const [fxLevel, setFxLevel] = useState<BroadcastFxLevel>("high");
+  const [useStageBg, setUseStageBg] = useState(true);
   const [data, setData] = useState<
     (DeskData & { overlays?: Record<string, boolean>; replay?: Record<string, number> }) | null
   >(null);
@@ -31,6 +32,7 @@ export default function DeskOverlayPage() {
     setThemeSpec(resolveBroadcastTheme(params.get("theme")));
     const rawFx = params.get("fx");
     if (rawFx === "off" || rawFx === "low" || rawFx === "high") setFxLevel(rawFx);
+    if (params.get("bg") === "0") setUseStageBg(false);
 
     const apiQs = new URLSearchParams({
       overlay_token: params.get("token") || "",
@@ -99,6 +101,31 @@ export default function DeskOverlayPage() {
       key={animKey}
       className="gfx-3d-stage pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden bg-transparent p-8"
     >
+      {useStageBg && (
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <motion.img
+            key={t.bgImage}
+            src={t.bgImage}
+            alt=""
+            initial={{ scale: 1.04, opacity: 0 }}
+            animate={{ scale: [1.02, 1.08, 1.02], opacity: 1 }}
+            transition={{
+              scale: { duration: 22, repeat: Infinity, ease: "easeInOut" },
+              opacity: { duration: 0.6 },
+            }}
+            className="h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background: t.isLight
+                ? "radial-gradient(ellipse at center, rgba(252,251,252,0.18) 0%, rgba(252,251,252,0.62) 100%)"
+                : "radial-gradient(ellipse at center, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.72) 100%)",
+            }}
+          />
+        </div>
+      )}
       <BroadcastFxLayer themeKey={t.key} level={fxLevel} />
       {/* OVERALL / CURRENT MATCH STANDINGS */}
       {(view === "overall" || view === "current") && (

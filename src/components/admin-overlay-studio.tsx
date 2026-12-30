@@ -29,6 +29,7 @@ export function AdminOverlayStudio({
   const [scene, setScene] = useState<BroadcastSceneKey>("standings");
   const [theme, setTheme] = useState<BroadcastThemeKey>("ffws_fire");
   const [fx, setFx] = useState<"high" | "low" | "off">("high");
+  const [showBg, setShowBg] = useState<"1" | "0">("1");
   const [groupFilter, setGroupFilter] = useState<(typeof GROUPS)[number] | "ALL">("ALL");
   const [mins, setMins] = useState(5);
   const [rushTarget, setRushTarget] = useState(80);
@@ -53,7 +54,7 @@ export function AdminOverlayStudio({
   const activeSceneMeta = BROADCAST_SCENES.find((s) => s.key === scene) ?? BROADCAST_SCENES[0];
   const activeThemeMeta = BROADCAST_THEMES.find((th) => th.key === theme) ?? BROADCAST_THEMES[0];
 
-  const queryParams = new URLSearchParams({ scene, theme, fx });
+  const queryParams = new URLSearchParams({ scene, theme, fx, bg: showBg });
   if (activeSceneMeta.extraParam === "mins") queryParams.set("mins", String(mins));
   if (activeSceneMeta.extraParam === "target") queryParams.set("target", String(rushTarget));
   if (activeSceneMeta.extraParam === "casters" && casters.trim()) {
@@ -144,15 +145,26 @@ export function AdminOverlayStudio({
                 <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
                   3D &amp; FX
                 </label>
-                <select
-                  value={fx}
-                  onChange={(e) => setFx(e.target.value as "high" | "low" | "off")}
-                  className="h-[42px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 font-mono text-[11px] uppercase text-[#fcfbfc]"
-                >
-                  <option value="high">High FX</option>
-                  <option value="low">Subtle</option>
-                  <option value="off">Off</option>
-                </select>
+                <div className="flex gap-1.5">
+                  <select
+                    value={fx}
+                    onChange={(e) => setFx(e.target.value as "high" | "low" | "off")}
+                    className="h-[42px] min-w-0 flex-1 rounded-[4px] border border-[#45424d] bg-[#18171d] px-2 font-mono text-[10px] uppercase text-[#fcfbfc]"
+                  >
+                    <option value="high">High FX</option>
+                    <option value="low">Subtle</option>
+                    <option value="off">Off</option>
+                  </select>
+                  <select
+                    value={showBg}
+                    onChange={(e) => setShowBg(e.target.value as "1" | "0")}
+                    aria-label="Overlay background"
+                    className="h-[42px] min-w-0 flex-1 rounded-[4px] border border-[#45424d] bg-[#18171d] px-2 font-mono text-[10px] uppercase text-[#fcfbfc]"
+                  >
+                    <option value="1">Stage</option>
+                    <option value="0">Alpha</option>
+                  </select>
+                </div>
               </div>
 
               <div className="min-w-0 md:col-span-6">
