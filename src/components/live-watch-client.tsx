@@ -42,14 +42,14 @@ export function LiveWatchClient({ tournament, initialStandings }: LiveWatchClien
               className={
                 isLive
                   ? "badge-promo"
-                  : "border border-[#45424d] px-2.5 py-1 font-mono text-[11px] uppercase text-[#c4cbe0]"
+                  : "border border-[#45424d] px-2.5 py-1 font-mono text-[11px] uppercase text-[#a2a1a6]"
               }
             >
               <Radio className={`h-3 w-3 ${isLive ? "text-[#e53c97] animate-live-dot" : ""}`} />
               {isLive ? `Live · Match ${activeMatch}` : "Standby"}
             </span>
             <h1 className="type-h1 mt-3 text-[#fcfbfc]">{tournament.title}</h1>
-            <p className="mt-2 text-[15px] text-[#c4cbe0]">{tournament.subtitle}</p>
+            <p className="mt-2 text-[15px] text-[#a2a1a6]">{tournament.subtitle}</p>
           </div>
 
           <div className="flex flex-wrap gap-2.5">
@@ -90,7 +90,7 @@ export function LiveWatchClient({ tournament, initialStandings }: LiveWatchClien
                   <p className="type-h3 mt-3 text-[#fcfbfc]">
                     {isLive ? "Match live — stream offline" : "Stream offline"}
                   </p>
-                  <p className="mt-2 max-w-md text-[14px] text-[#c4cbe0]">
+                  <p className="mt-2 max-w-md text-[14px] text-[#a2a1a6]">
                     Live standings below update automatically after every match.
                   </p>
                 </div>

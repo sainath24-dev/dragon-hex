@@ -30,7 +30,7 @@ export function LivePointsTable({
   initialBooyahBanner = null,
   compact = false,
   showFeed = true,
-  theme = "dark",
+  theme = "light",
   qualifyTopN = 0,
   rushTargetPts = 0,
   onPayload,
@@ -107,13 +107,13 @@ export function LivePointsTable({
   const top3 = displayedRows.slice(0, 3).filter((r) => r.totalPts > 0);
 
   const cardBorder = dark
-    ? "border-white/12 bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
-    : "border-white/12 bg-[#11131a] text-[#f4f5f8]";
+    ? "border-[#45424d] bg-[#18171d] text-[#fcfbfc]"
+    : "border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d]";
   const subBar = dark
-    ? "border-white/12 bg-[#1c202c] text-[#c4cbe0]"
-    : "border-white/12 bg-[#1c202c] text-[#b8c0d4]";
-  const rowDivide = dark ? "divide-[#45424d]/75" : "divide-white/10";
-  const textMuted = dark ? "text-[#c4cbe0]" : "text-[#b8c0d4]";
+    ? "border-[#45424d] bg-[#24232a] text-[#a2a1a6]"
+    : "border-[#d1d0d3] bg-[#f2f1f5] text-[#74717a]";
+  const rowDivide = dark ? "divide-[#45424d]/75" : "divide-[#e8e7eb]";
+  const textMuted = dark ? "text-[#a2a1a6]" : "text-[#74717a]";
 
   return (
     <div className="space-y-4">
@@ -126,7 +126,7 @@ export function LivePointsTable({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="grid overflow-hidden border border-white/12 bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white sm:grid-cols-12"
+            className="grid overflow-hidden border border-[#45424d] bg-[#18171d] text-[#fcfbfc] sm:grid-cols-12"
           >
             <div className="dither-card-header flex items-center justify-center gap-2 px-5 py-4 sm:col-span-3">
               <Trophy className="h-6 w-6 text-[#fcfbfc]" />
@@ -136,18 +136,18 @@ export function LivePointsTable({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:col-span-9">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c4cbe0]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#a2a1a6]">
                   [ MATCH {booyahBanner.matchNumber} WINNER ]
                 </p>
                 <p className="mt-0.5 text-[26px] font-[660] leading-tight tracking-[-0.02em] text-[#fcfbfc]">
                   {booyahBanner.teamName}{" "}
-                  <span className="font-mono text-[14px] font-normal text-[#c4cbe0]">
+                  <span className="font-mono text-[14px] font-normal text-[#a2a1a6]">
                     [{booyahBanner.teamTag}]
                   </span>
                 </p>
               </div>
-              <div className="flex items-center gap-2 border border-white/12 bg-[#242938] px-3.5 py-2 font-mono text-[12px] text-[#fcfbfc]">
-                <Flame className="h-4 w-4 text-[#ff6a00]" />
+              <div className="flex items-center gap-2 border border-[#45424d] bg-[#3a3a3f] px-3.5 py-2 font-mono text-[12px] text-[#fcfbfc]">
+                <Flame className="h-4 w-4 text-[#fc6d26]" />
                 {booyahBanner.kills} ELIMS
               </div>
             </div>
@@ -157,12 +157,12 @@ export function LivePointsTable({
 
       {/* Top 3 Broadcast Podium Strip */}
       {!compact && top3.length > 0 && (
-        <div className={`grid gap-px border ${dark ? "border-white/12 bg-[#45424d]" : "border-white/12 bg-white/10"} sm:grid-cols-3`}>
+        <div className={`grid gap-px border ${dark ? "border-[#45424d] bg-[#45424d]" : "border-[#d1d0d3] bg-[#d1d0d3]"} sm:grid-cols-3`}>
           {top3.map((row) => (
             <div
               key={`pod-${row.teamId}`}
               className={`relative overflow-hidden p-4 ${
-                dark ? "bg-[#1c202c]" : "bg-[#11131a]"
+                dark ? "bg-[#24232a]" : "bg-[#fcfbfc]"
               }`}
             >
               {row.rank === 1 && (
@@ -175,7 +175,7 @@ export function LivePointsTable({
                 />
               )}
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase text-[#c4cbe0]">
+                <span className="font-mono text-[11px] uppercase text-[#a2a1a6]">
                   [ #{String(row.rank).padStart(2, "0")} ]
                 </span>
                 <span
@@ -183,12 +183,12 @@ export function LivePointsTable({
                   style={{ backgroundColor: row.logoAccent }}
                 />
               </div>
-              <p className={`mt-1.5 truncate text-[18px] font-[660] ${dark ? "text-[#fcfbfc]" : "text-[#f4f5f8]"}`}>
+              <p className={`mt-1.5 truncate text-[18px] font-[660] ${dark ? "text-[#fcfbfc]" : "text-[#18171d]"}`}>
                 {row.teamTag}{" "}
                 <span className={`text-[13px] font-normal ${textMuted}`}>{row.teamName}</span>
               </p>
               <div className="mt-3 flex items-baseline justify-between font-mono tabular-nums">
-                <span className={`text-[24px] font-medium leading-none ${row.rank === 1 ? "brand-gradient-text" : dark ? "text-[#fcfbfc]" : "text-[#f4f5f8]"}`}>
+                <span className={`text-[24px] font-medium leading-none ${row.rank === 1 ? "brand-gradient-text" : dark ? "text-[#fcfbfc]" : "text-[#18171d]"}`}>
                   {row.totalPts}
                   <span className={`ml-1 text-[10px] font-normal uppercase ${textMuted}`}>PTS</span>
                 </span>
@@ -217,7 +217,7 @@ export function LivePointsTable({
           <div className="flex items-center gap-3">
             <span
               className={`inline-flex items-center gap-2 font-mono text-[12px] uppercase ${
-                dark ? "text-[#fcfbfc]" : "text-[#f4f5f8]"
+                dark ? "text-[#fcfbfc]" : "text-[#18171d]"
               }`}
             >
               <Radio
@@ -225,7 +225,7 @@ export function LivePointsTable({
                   isLive
                     ? "text-[#e53c97] animate-live-dot"
                     : connected
-                    ? "text-[#38bdf8]"
+                    ? "text-[#7759c2]"
                     : textMuted
                 }`}
               />
@@ -250,11 +250,11 @@ export function LivePointsTable({
                 className={`rounded-[4px] px-3 py-1.5 text-[12px] font-[600] transition ${
                   selectedView === "OVERALL"
                     ? dark
-                      ? "bg-[#11131a] text-[#f4f5f8]"
-                      : "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
+                      ? "bg-[#fcfbfc] text-[#18171d]"
+                      : "bg-[#18171d] text-[#fcfbfc]"
                     : dark
-                    ? "border border-white/12 text-[#c4cbe0] hover:text-[#fcfbfc]"
-                    : "border border-white/12 bg-[#11131a] text-[#f4f5f8]"
+                    ? "border border-[#45424d] text-[#a2a1a6] hover:text-[#fcfbfc]"
+                    : "border border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d]"
                 }`}
               >
                 Overall
@@ -267,11 +267,11 @@ export function LivePointsTable({
                   className={`rounded-[4px] px-2.5 py-1.5 text-[12px] font-[600] transition ${
                     selectedView === num
                       ? dark
-                        ? "bg-[#11131a] text-[#f4f5f8]"
-                        : "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
+                        ? "bg-[#fcfbfc] text-[#18171d]"
+                        : "bg-[#18171d] text-[#fcfbfc]"
                       : dark
-                      ? "border border-white/12 text-[#c4cbe0] hover:text-[#fcfbfc]"
-                      : "border border-white/12 bg-[#11131a] text-[#f4f5f8]"
+                      ? "border border-[#45424d] text-[#a2a1a6] hover:text-[#fcfbfc]"
+                      : "border border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d]"
                   }`}
                 >
                   M{num}
@@ -293,7 +293,7 @@ export function LivePointsTable({
                 <th className="px-3 py-3 text-center">Place</th>
                 <th className="px-3 py-3 text-center">
                   <span className="inline-flex items-center gap-1">
-                    <Crosshair className="h-3 w-3 text-[#ff6a00]" /> Kills
+                    <Crosshair className="h-3 w-3 text-[#fc6d26]" /> Kills
                   </span>
                 </th>
                 <th className="w-36 px-4 py-3 text-right">Total Pts</th>
@@ -312,11 +312,11 @@ export function LivePointsTable({
                     className={
                       dark
                         ? isTop1
-                          ? "bg-[#242938]"
+                          ? "bg-[#3a3a3f]"
                           : "hover:bg-white/[0.04]"
                         : isTop1
-                        ? "bg-[#1c202c]"
-                        : "hover:bg-[#1c202c]/60"
+                        ? "bg-[#f2f1f5]"
+                        : "hover:bg-[#f2f1f5]/60"
                     }
                   >
                     <td className="px-4 py-3.5 tabular-nums">
@@ -324,18 +324,18 @@ export function LivePointsTable({
                         <span
                           className={`flex h-7 w-8 items-center justify-center font-mono text-[13px] font-medium ${
                             isTop1
-                              ? "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white border border-[#fc6d26]"
+                              ? "bg-[#18171d] text-[#fcfbfc] border border-[#fc6d26]"
                               : isTop3
                               ? dark
-                                ? "border border-white/12 bg-[#1c202c] text-[#fcfbfc]"
-                                : "border border-white/12 bg-[#11131a] text-[#f4f5f8]"
+                                ? "border border-[#45424d] bg-[#24232a] text-[#fcfbfc]"
+                                : "border border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d]"
                               : textMuted
                           }`}
                         >
                           {String(row.rank).padStart(2, "0")}
                         </span>
                         {selectedView === "OVERALL" && row.deltaRank > 0 && (
-                          <span className="inline-flex items-center font-mono text-[10px] font-medium text-[#38bdf8]">
+                          <span className="inline-flex items-center font-mono text-[10px] font-medium text-[#7759c2]">
                             <ArrowUp className="h-3 w-3" />
                             {row.deltaRank}
                           </span>
@@ -357,25 +357,25 @@ export function LivePointsTable({
                         <span className="h-7 w-1.5 shrink-0" style={{ backgroundColor: row.logoAccent }} />
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className={`truncate font-[660] ${dark ? "text-[#fcfbfc]" : "text-[#f4f5f8]"}`}>
+                            <span className={`truncate font-[660] ${dark ? "text-[#fcfbfc]" : "text-[#18171d]"}`}>
                               {row.teamName}
                             </span>
                             <span
                               className={`border px-1.5 py-0.5 font-mono text-[10px] uppercase ${
                                 dark
-                                  ? "border-white/12 bg-[#151821] text-[#c4cbe0]"
-                                  : "border-white/12 bg-[#1c202c] text-[#b8c0d4]"
+                                  ? "border-[#45424d] bg-[#18171d] text-[#a2a1a6]"
+                                  : "border-[#d1d0d3] bg-[#f2f1f5] text-[#74717a]"
                               }`}
                             >
                               {row.teamTag}
                             </span>
                             {selectedView === "OVERALL" && qualifyTopN > 0 && row.rank <= qualifyTopN && (
-                              <span className="bg-[#ff3b1f]/20 px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#f4f5f8]">
+                              <span className="bg-[#fcdfd2] px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#18171d]">
                                 Q
                               </span>
                             )}
                             {selectedView === "OVERALL" && rushTargetPts > 0 && row.totalPts >= rushTargetPts && (
-                              <span className="border border-[#fc6d26] px-1.5 py-0.5 font-mono text-[9px] text-[#ff6a00]">
+                              <span className="border border-[#fc6d26] px-1.5 py-0.5 font-mono text-[9px] text-[#fc6d26]">
                                 RUSH
                               </span>
                             )}
@@ -394,8 +394,8 @@ export function LivePointsTable({
 
                     <td className="px-3 py-3.5 text-center tabular-nums">
                       {row.booyahs > 0 ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#ff3b1f]/20 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#f4f5f8]">
-                          <Trophy className="h-3 w-3 text-[#ff6a00]" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#fcdfd2] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#18171d]">
+                          <Trophy className="h-3 w-3 text-[#fc6d26]" />
                           {row.booyahs}
                         </span>
                       ) : (
@@ -413,10 +413,10 @@ export function LivePointsTable({
 
                     <td className="px-4 py-3.5 text-right tabular-nums">
                       <div className="flex flex-col items-end gap-1">
-                        <span className={`font-mono text-[20px] font-medium leading-none ${isTop1 ? "brand-gradient-text" : dark ? "text-[#fcfbfc]" : "text-[#f4f5f8]"}`}>
+                        <span className={`font-mono text-[20px] font-medium leading-none ${isTop1 ? "brand-gradient-text" : dark ? "text-[#fcfbfc]" : "text-[#18171d]"}`}>
                           {row.totalPts}
                         </span>
-                        <div className={`h-[3px] w-24 ${dark ? "bg-[#45424d]" : "bg-[#242938]"}`}>
+                        <div className={`h-[3px] w-24 ${dark ? "bg-[#45424d]" : "bg-[#e8e7eb]"}`}>
                           <div
                             className="h-full transition-all duration-500"
                             style={{
@@ -463,10 +463,10 @@ export function LivePointsTable({
                   <span
                     className={`mr-2 inline-block px-2 py-0.5 font-mono text-[10px] uppercase ${
                       item.type === "BOOYAH"
-                        ? "bg-[#ff3b1f]/20 text-[#ff8a65]"
+                        ? "bg-[#fcdfd2] text-[#18171d]"
                         : dark
-                        ? "bg-[#242938] text-[#fcfbfc]"
-                        : "bg-[#1c202c] text-[#f4f5f8]"
+                        ? "bg-[#3a3a3f] text-[#fcfbfc]"
+                        : "bg-[#f2f1f5] text-[#18171d]"
                     }`}
                   >
                     {item.type.replace("_", " ")}

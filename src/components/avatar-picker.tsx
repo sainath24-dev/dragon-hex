@@ -78,7 +78,7 @@ export function AvatarPicker({
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <div className="relative h-20 w-20 shrink-0 overflow-hidden border border-white/25 bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white">
+      <div className="relative h-20 w-20 shrink-0 overflow-hidden border border-[#18171d] bg-[#18171d] text-[#fcfbfc]">
         {value ? (
           <img src={value} alt={ign} className="h-full w-full object-cover" />
         ) : (
@@ -96,20 +96,20 @@ export function AvatarPicker({
             onClick={() => inputRef.current?.click()}
             className="btn-outline !h-[38px] !px-3.5 !text-[13px]"
           >
-            <Camera className="h-4 w-4 text-[#ff6a00]" />
+            <Camera className="h-4 w-4 text-[#fc6d26]" />
             {busy ? "Uploading..." : value ? "Change photo" : "Upload photo"}
           </button>
           {value && (
             <button
               type="button"
               onClick={() => onChange("")}
-              className="inline-flex h-[38px] items-center gap-1.5 rounded-[4px] border border-white/12 px-3 text-[13px] text-[#b8c0d4] hover:border-[#e53c97] hover:text-white"
+              className="inline-flex h-[38px] items-center gap-1.5 rounded-[4px] border border-[#d1d0d3] px-3 text-[13px] text-[#74717a] hover:border-[#e53c97] hover:text-[#18171d]"
             >
               <Trash2 className="h-3.5 w-3.5" /> Remove
             </button>
           )}
         </div>
-        <p className="text-[12px] text-[#b8c0d4]">Square PNG, JPG, or WebP. Shown on your card &amp; Players page.</p>
+        <p className="text-[12px] text-[#74717a]">Square PNG, JPG, or WebP. Shown on your card &amp; Players page.</p>
         {error && <p className="text-[12px] text-[#e53c97]">{error}</p>}
       </div>
 

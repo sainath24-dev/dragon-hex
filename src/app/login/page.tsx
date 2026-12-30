@@ -82,18 +82,18 @@ function LoginFormInner() {
 
   return (
     <div className="p-6 sm:p-8">
-      <p className="font-mono text-[12px] uppercase text-[#b8c0d4]">[ SIGN IN ]</p>
-      <h2 className="type-h3 mt-2 text-[#f4f5f8]">Player or admin login</h2>
+      <p className="font-mono text-[12px] uppercase text-[#74717a]">[ SIGN IN ]</p>
+      <h2 className="type-h3 mt-2 text-[#18171d]">Player or admin login</h2>
 
-      <div className="mt-4 rounded-[8px] bg-[#1c202c] px-3 py-2 text-[14px] text-[#b8c0d4]">
+      <div className="mt-4 rounded-[8px] bg-[#f2f1f5] px-3 py-2 text-[14px] text-[#74717a]">
         New here?{" "}
-        <Link href="/register" className="text-[#38bdf8] underline underline-offset-4">
+        <Link href="/register" className="text-[#7759c2] underline underline-offset-4">
           Create an account
         </Link>
       </div>
 
       {error && (
-        <div className="promo-peach-note mt-4 border border-[#e53c97] px-4 py-3 text-[13px] text-[#f4f5f8]">
+        <div className="promo-peach-note mt-4 border border-[#e53c97] px-4 py-3 text-[13px] text-[#18171d]">
           {error}
         </div>
       )}
@@ -104,15 +104,15 @@ function LoginFormInner() {
         <span>Continue with Google</span>
       </a>
 
-      <div className="my-5 flex items-center gap-3 text-[12px] uppercase text-[#b8c0d4]">
-        <span className="h-px flex-1 bg-[#242938]" />
+      <div className="my-5 flex items-center gap-3 text-[12px] uppercase text-[#74717a]">
+        <span className="h-px flex-1 bg-[#e8e7eb]" />
         <span className="font-mono text-[10px]">or email / phone</span>
-        <span className="h-px flex-1 bg-[#242938]" />
+        <span className="h-px flex-1 bg-[#e8e7eb]" />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="mb-2 block text-[15px] font-[600] text-[#f4f5f8]">
+          <label className="mb-2 block text-[15px] font-[600] text-[#18171d]">
             Email or mobile number
           </label>
           <input
@@ -128,10 +128,10 @@ function LoginFormInner() {
 
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <label className="text-[15px] font-[600] text-[#f4f5f8]">Password</label>
+            <label className="text-[15px] font-[600] text-[#18171d]">Password</label>
             <Link
               href="/forgot-password"
-              className="text-[13px] font-[500] text-[#38bdf8] underline underline-offset-4"
+              className="text-[13px] font-[500] text-[#7759c2] underline underline-offset-4"
             >
               Forgot password?
             </Link>
@@ -157,34 +157,34 @@ function LoginFormInner() {
 
 export default function LoginPage() {
   return (
-    <div className="bg-[#11131a] text-[#f4f5f8]">
+    <div className="bg-[#fcfbfc] text-[#18171d]">
       <div className="mx-auto grid min-h-[calc(100vh-120px)] max-w-[1170px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-16">
         <div className="lg:col-span-6">
-          <p className="type-eyebrow text-[#b8c0d4]">[ ACCOUNT ACCESS ]</p>
-          <h1 className="type-h1 mt-3 text-[#f4f5f8]">Welcome back.</h1>
-          <p className="mt-4 max-w-[460px] text-[16px] leading-[24px] text-[#b8c0d4] sm:text-[18px] sm:leading-[26px]">
+          <p className="type-eyebrow text-[#74717a]">[ ACCOUNT ACCESS ]</p>
+          <h1 className="type-h1 mt-3 text-[#18171d]">Welcome back.</h1>
+          <p className="mt-4 max-w-[460px] text-[16px] leading-[24px] text-[#74717a] sm:text-[18px] sm:leading-[26px]">
             Sign in to manage squads, check Room IDs, join voice chat, and view live standings.
           </p>
-          <div className="mt-8 border-t border-white/10 pt-6">
-            <div className="flex items-center justify-between border-b border-white/10 py-4 text-[15px] font-[600] sm:text-[16px]">
+          <div className="mt-8 border-t border-[#e8e7eb] pt-6">
+            <div className="flex items-center justify-between border-b border-[#e8e7eb] py-4 text-[15px] font-[600] sm:text-[16px]">
               <span>Direct squad registration</span>
-              <span className="font-mono text-[11px] text-[#b8c0d4] sm:text-[12px]">NO GATEWAY</span>
+              <span className="font-mono text-[11px] text-[#74717a] sm:text-[12px]">NO GATEWAY</span>
             </div>
-            <div className="flex items-center justify-between border-b border-white/10 py-4 text-[15px] font-[600] sm:text-[16px]">
+            <div className="flex items-center justify-between border-b border-[#e8e7eb] py-4 text-[15px] font-[600] sm:text-[16px]">
               <span>Room ID &amp; password vault</span>
-              <span className="font-mono text-[11px] text-[#b8c0d4] sm:text-[12px]">REGISTERED ONLY</span>
+              <span className="font-mono text-[11px] text-[#74717a] sm:text-[12px]">REGISTERED ONLY</span>
             </div>
-            <div className="flex items-center justify-between border-b border-white/10 py-4 text-[15px] font-[600] sm:text-[16px]">
+            <div className="flex items-center justify-between border-b border-[#e8e7eb] py-4 text-[15px] font-[600] sm:text-[16px]">
               <span>Squad &amp; lobby voice channels</span>
-              <span className="font-mono text-[11px] text-[#b8c0d4] sm:text-[12px]">LIVEKIT</span>
+              <span className="font-mono text-[11px] text-[#74717a] sm:text-[12px]">LIVEKIT</span>
             </div>
           </div>
         </div>
 
         <div className="dither-brand p-5 sm:p-10 lg:col-span-6">
-          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-white/12 bg-[#11131a]">
-            <div className="h-1.5 w-full bg-[#151821]" />
-            <Suspense fallback={<div className="p-8 text-[14px] text-[#b8c0d4]">Loading...</div>}>
+          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-[#d1d0d3] bg-[#fcfbfc]">
+            <div className="h-1.5 w-full bg-[#18171d]" />
+            <Suspense fallback={<div className="p-8 text-[14px] text-[#74717a]">Loading...</div>}>
               <LoginFormInner />
             </Suspense>
           </div>

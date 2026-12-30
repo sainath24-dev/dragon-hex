@@ -17,27 +17,17 @@ export default async function PlayersPage() {
     .map((u) => sanitizeUserPublic(u, false));
 
   return (
-    <div className="bg-[#11131a] text-[#f4f5f8]">
-      <section className="relative overflow-hidden border-b border-white/10 bg-[#151821] py-16 sm:py-20">
-        <img
-          src="/images/stage-mecha-titanium.jpg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#11131a] via-[#11131a]/75 to-[#11131a]/60"
-        />
-        <div className="relative z-10 mx-auto max-w-[1240px] px-4 sm:px-6">
-          <p className="type-eyebrow text-[#38bdf8]">// ROSTER &amp; LFT</p>
-          <h1 className="type-h1 mt-2 text-white">Players</h1>
-          <p className="mt-3 max-w-[600px] font-hud text-[18px] font-semibold text-[#cbd5e1]">
-            Filter Free Fire players by role or LFT status.
+    <div className="bg-[#fcfbfc] text-[#18171d]">
+      <section className="border-b border-[#d1d0d3] bg-[#fcfbfc] py-16">
+        <div className="mx-auto max-w-[1170px] px-4 sm:px-6">
+          <p className="type-eyebrow text-[#74717a]">[ ROSTER &amp; LFT ]</p>
+          <h1 className="type-h1 mt-3 text-[#18171d]">Players</h1>
+          <p className="mt-4 max-w-[600px] text-[18px] leading-[26px] text-[#74717a]">
+            Filter by role or LFT status.
           </p>
         </div>
       </section>
-      <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-[1170px] px-4 py-14 sm:px-6">
         <PlayersBrowser players={players} />
       </section>
     </div>

@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, ChevronRight, Mic, Radio, Swords } from "lucide-react";
-import { AmbientTicker, SpotlightCard } from "./aaa-fx";
+import { motion } from "framer-motion";
+import { ArrowRight, ChevronRight } from "lucide-react";
+import { PixelMosaic } from "./pixel-mosaic";
 
 interface HeroStageProps {
   liveSlug?: string;
@@ -19,186 +18,138 @@ export function HeroStage({
   liveMatchNumber = 1,
   liveNow,
 }: HeroStageProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-
   return (
-    <div className="relative bg-[#11131a]">
-      <section
-        ref={sectionRef}
-        className="relative flex min-h-[560px] items-center overflow-hidden bg-[#11131a] text-[#f8fafc] sm:min-h-[640px] lg:min-h-[720px]"
+    <section className="relative overflow-hidden bg-[#18171d] text-[#fcfbfc]">
+      {/* Faint dot dither across graphite canvas */}
+      <div className="pointer-events-none absolute inset-0 hero-dot-grid opacity-80" />
+
+      {/* Vertical engineering guide lines */}
+      <div className="pointer-events-none absolute inset-0 mx-auto max-w-[1170px] border-x border-[#45424d]/40">
+        <div className="hidden h-full w-1/3 border-r border-[#45424d]/25 lg:block" />
+        <div className="hidden h-full w-2/3 border-r border-[#45424d]/25 lg:block" />
+      </div>
+
+      {/* Pixel staircase mosaic climbing bottom edge */}
+      <div className="pointer-events-none absolute bottom-0 left-0 opacity-90">
+        <PixelMosaic variant="dark" align="left" />
+      </div>
+      <div className="pointer-events-none absolute bottom-0 right-0 opacity-90">
+        <PixelMosaic variant="dark" align="right" />
+      </div>
+
+      {/* Vertical mono rail stamp */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-6 top-24 hidden select-none font-mono text-[11px] uppercase tracking-[0.35em] text-[#45424d] xl:block"
+        style={{ writingMode: "vertical-rl" }}
       >
-        {/* Clean subtle arena photography with smooth scroll parallax */}
-        <motion.div style={{ y: bgY }} className="pointer-events-none absolute inset-0">
-          <img
-            src="/images/hero-arena.jpg"
-            alt=""
-            aria-hidden="true"
-            className="animate-arena-drift h-[112%] w-full object-cover opacity-35"
-          />
-        </motion.div>
+        DRAGONHEX ESPORTS
+      </div>
 
-        {/* Clean slate scrim so every single letter is razor-sharp */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(105deg, rgba(17,19,26,0.92) 0%, rgba(17,19,26,0.78) 52%, rgba(17,19,26,0.88) 100%)",
-          }}
-        />
-
-        <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12">
-          {/* Left Headline Stack */}
-          <div className="lg:col-span-7">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="mb-5"
-            >
-              {liveNow && liveSlug ? (
-                <Link
-                  href={`/live/${liveSlug}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#ff4d2e]/50 bg-[#ff4d2e]/15 px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-wider text-white transition hover:bg-[#ff4d2e]/25"
-                >
-                  <span className="h-2 w-2 rounded-full bg-[#ff4d2e] animate-live-dot" />
-                  Live · Match {liveMatchNumber}
-                  {liveTitle && <span className="hidden text-[#ffd6cc] sm:inline">· {liveTitle}</span>}
-                </Link>
-              ) : (
-                <p className="type-eyebrow text-[#38bdf8]">Free Fire MAX Esports</p>
-              )}
-            </motion.div>
-
-            <h1 className="type-display text-white">
-              <span className="block overflow-hidden pb-1">
-                <motion.span
-                  className="block"
-                  initial={{ y: "90%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={{ duration: 0.55, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  Play sharp.
-                </motion.span>
-              </span>
-              <span className="block overflow-hidden pb-1">
-                <motion.span
-                  className="block text-[#ff6b4a]"
-                  initial={{ y: "90%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  Go live.
-                </motion.span>
-              </span>
-            </h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.24 }}
-              className="mt-5 max-w-[520px] text-[17px] leading-7 text-[#d4d9e6] sm:text-[19px]"
-            >
-              Free Fire MAX tournaments, daily scrims, real-time points tables, and built-in squad voice rooms.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.32 }}
-              className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4"
-            >
-              <Link href="/tournaments" className="btn-hero-gradient w-full sm:w-auto">
-                <span>Browse tournaments</span>
-                <ArrowRight className="h-5 w-5 shrink-0" />
-              </Link>
-
-              <Link
-                href={liveSlug ? `/live/${liveSlug}` : "/live"}
-                className="btn-outline-dark !min-h-[54px] w-full !px-6 sm:w-auto"
-              >
-                <Radio className="h-4 w-4 text-[#ff4d2e]" />
-                <span>Watch live</span>
-              </Link>
-            </motion.div>
-          </div>
-
-          {/* Right Clean Elevated Shortcut Cards */}
+      <div className="relative z-10 mx-auto grid min-h-[540px] max-w-[1170px] items-center gap-10 px-4 py-14 sm:min-h-[640px] sm:gap-12 sm:px-6 sm:py-20 lg:min-h-[760px] lg:grid-cols-12 lg:py-28">
+        {/* Left Headline Stack */}
+        <div className="lg:col-span-7">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col gap-3.5 lg:col-span-5"
+            transition={{ duration: 0.45 }}
+            className="mb-6 flex flex-wrap items-center gap-3"
           >
-            <SpotlightCard className="border border-white/14 bg-[#1c202c]/95 shadow-lg hover:border-[#ff4d2e]/50">
-              <Link href="/live" className="group block p-5">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#ff8668]">
-                    <Radio className="h-3.5 w-3.5" /> Live Broadcast
-                  </span>
-                  <span className="badge-promo">On Air</span>
-                </div>
-                <h2 className="mt-2.5 text-[20px] font-bold text-white">Live points table</h2>
-                <p className="mt-1 text-[14px] leading-5 text-[#b8c0d4]">
-                  Updates automatically after every match with tiebreakers.
-                </p>
-                <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[#38bdf8] transition group-hover:translate-x-1">
-                  Open live hub <ChevronRight className="h-4 w-4" />
-                </span>
+            {liveNow && liveSlug ? (
+              <Link
+                href={`/live/${liveSlug}`}
+                className="inline-flex items-center gap-2 border border-[#45424d] bg-[#36353a]/80 px-3 py-1.5 font-mono text-[12px] uppercase text-[#fcfbfc] backdrop-blur-[10px] transition hover:border-[#fcfbfc]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#e53c97] animate-live-dot" />
+                [ LIVE · MATCH {liveMatchNumber} ]
+                {liveTitle && <span className="hidden text-[#a2a1a6] sm:inline">{liveTitle}</span>}
               </Link>
-            </SpotlightCard>
+            ) : (
+              <p className="type-eyebrow text-[#a2a1a6]">[ FREE FIRE MAX ESPORTS ]</p>
+            )}
+          </motion.div>
 
-            <SpotlightCard className="border border-white/14 bg-[#1c202c]/95 shadow-lg hover:border-[#38bdf8]/50">
-              <Link href="/scrims" className="group block p-5">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#38bdf8]">
-                    <Swords className="h-3.5 w-3.5" /> Daily Scrims
-                  </span>
-                  <span className="badge-pill text-[#d4d9e6]">BR &amp; CS</span>
-                </div>
-                <h2 className="mt-2.5 text-[20px] font-bold text-white">Book squad slots</h2>
-                <p className="mt-1 text-[14px] leading-5 text-[#b8c0d4]">
-                  Squad, Duo, and Solo lobbies with Room ID unlock before start.
-                </p>
-                <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[#38bdf8] transition group-hover:translate-x-1">
-                  View schedule <ChevronRight className="h-4 w-4" />
-                </span>
-              </Link>
-            </SpotlightCard>
+          <motion.h1
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="type-display text-[#fcfbfc]"
+          >
+            Play sharp.
+            <br />
+            Go live.
+          </motion.h1>
 
-            <SpotlightCard className="border border-white/14 bg-[#1c202c]/95 shadow-lg hover:border-white/30">
-              <Link href="/voice" className="group flex items-center justify-between gap-4 px-5 py-4">
-                <div className="flex items-center gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#38bdf8]/15 text-[#38bdf8]">
-                    <Mic className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-[16px] font-bold text-white">Squad voice chat</p>
-                    <p className="text-[13px] text-[#b8c0d4]">Create Duo, Trio, or Squad rooms</p>
-                  </div>
-                </div>
-                <ChevronRight className="h-5 w-5 shrink-0 text-[#b8c0d4] transition group-hover:translate-x-1 group-hover:text-white" />
-              </Link>
-            </SpotlightCard>
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.16 }}
+            className="mt-5 max-w-[540px] text-[17px] font-normal leading-[26px] tracking-[-0.015em] text-[#a2a1a6] sm:mt-6 sm:text-[22px] sm:leading-[31px] lg:text-[24px]"
+          >
+            Tournaments, daily scrims, live points, and squad voice.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.24 }}
+            className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6"
+          >
+            <Link href="/tournaments" className="btn-hero-gradient">
+              <span>Browse tournaments</span>
+              <ArrowRight className="h-5 w-5 shrink-0" />
+            </Link>
+
+            <Link
+              href={liveSlug ? `/live/${liveSlug}` : "/live"}
+              className="btn-tertiary-on-dark"
+            >
+              <span>Live standings</span>
+              <ChevronRight className="h-4 w-4" />
+            </Link>
           </motion.div>
         </div>
-      </section>
 
-      <AmbientTicker
-        items={[
-          "Free Fire MAX",
-          "Daily Scrims",
-          "Champion Rush",
-          "Live Points Table",
-          "Squad Voice Rooms",
-          "Cuttack Esports Arena",
-        ]}
-      />
-    </div>
+        {/* Right Staggered Translucent Hero Tiles */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.28 }}
+          className="flex flex-col gap-4 lg:col-span-5 lg:items-end"
+        >
+          <Link
+            href="/live"
+            className="group w-full border border-white/10 bg-[#36353a]/85 p-5 backdrop-blur-[12px] transition hover:border-white/30 sm:max-w-[370px] sm:p-6"
+          >
+            <div className="flex items-center justify-between">
+              <span className="type-eyebrow-sm text-[#a2a1a6]">[ LIVE STANDINGS ]</span>
+              <span className="brand-gradient-text font-mono text-[13px] font-medium">LIVE</span>
+            </div>
+            <p className="mt-3 text-[18px] font-[660] leading-7 text-[#fcfbfc]">
+              Watch matches live with instant points updates.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1 text-[14px] text-[#fcfbfc] opacity-80 transition group-hover:translate-x-0.5 group-hover:opacity-100">
+              Watch live <ChevronRight className="h-4 w-4" />
+            </span>
+          </Link>
+
+          <Link
+            href="/scrims"
+            className="group w-full border border-white/10 bg-[#36353a]/70 p-5 backdrop-blur-[12px] transition hover:border-white/30 sm:max-w-[370px] sm:p-6 lg:mr-8"
+          >
+            <div className="flex items-center justify-between">
+              <span className="type-eyebrow-sm text-[#a2a1a6]">[ DAILY SCRIMS ]</span>
+              <span className="font-mono text-[12px] text-[#fc6d26]">ROOMS</span>
+            </div>
+            <p className="mt-3 text-[18px] font-[660] leading-7 text-[#fcfbfc]">
+              Quick squad sign-up with Room ID &amp; password.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1 text-[14px] text-[#fcfbfc] opacity-80 transition group-hover:translate-x-0.5 group-hover:opacity-100">
+              View schedule <ChevronRight className="h-4 w-4" />
+            </span>
+          </Link>
+        </motion.div>
+      </div>
+    </section>
   );
 }

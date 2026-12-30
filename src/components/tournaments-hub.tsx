@@ -25,7 +25,7 @@ export function TournamentsHub({
   return (
     <div className="space-y-10">
       {/* 3-Part Deployment-Style Tab Bar matching design.md */}
-      <div className="flex flex-nowrap gap-1 overflow-x-auto border-b border-white/12">
+      <div className="flex flex-nowrap gap-1 overflow-x-auto border-b border-[#d1d0d3]">
         {(
           [
             { key: "TOURNAMENTS", label: `Tournaments (${tournaments.length})` },
@@ -39,8 +39,8 @@ export function TournamentsHub({
             onClick={() => setTab(item.key)}
             className={`h-[48px] shrink-0 whitespace-nowrap rounded-t-[8px] px-4 text-[14px] transition sm:h-[52px] sm:min-w-[170px] sm:px-6 sm:text-[15px] ${
               tab === item.key
-                ? "bg-[#151821] font-[600] text-[#fcfbfc]"
-                : "bg-[#242938] text-[#f4f5f8] hover:bg-white/10"
+                ? "bg-[#18171d] font-[600] text-[#fcfbfc]"
+                : "bg-[#e8e7eb] text-[#18171d] hover:bg-[#d1d0d3]"
             }`}
           >
             {item.label}

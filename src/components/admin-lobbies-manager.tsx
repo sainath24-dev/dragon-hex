@@ -217,8 +217,8 @@ export function AdminLobbiesManager({
   };
 
   const inputCls =
-    "h-[42px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 text-[13px] text-[#fcfbfc] placeholder:text-[#c4cbe0] focus:border-[#7759c2] focus:outline-none";
-  const labelCls = "mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]";
+    "h-[42px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 text-[13px] text-[#fcfbfc] placeholder:text-[#a2a1a6] focus:border-[#7759c2] focus:outline-none";
+  const labelCls = "mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]";
 
   return (
     <div className="space-y-5">
@@ -228,7 +228,7 @@ export function AdminLobbiesManager({
           <h2 className="text-[22px] font-[660] tracking-[-0.02em] text-[#fcfbfc]">
             Scrims &amp; Champion Rush
           </h2>
-          <p className="mt-0.5 text-[13px] text-[#c4cbe0]">
+          <p className="mt-0.5 text-[13px] text-[#a2a1a6]">
             {lobbies.length} scheduled lobbies across BR/CS and Squad/Duo/Solo.
           </p>
         </div>
@@ -254,7 +254,7 @@ export function AdminLobbiesManager({
               className={`h-[36px] shrink-0 whitespace-nowrap rounded-[4px] px-3.5 text-[12px] font-[600] transition ${
                 filterCat === cat
                   ? "bg-[#fcfbfc] text-[#18171d]"
-                  : "border border-[#45424d] text-[#c4cbe0] hover:text-[#fcfbfc]"
+                  : "border border-[#45424d] text-[#a2a1a6] hover:text-[#fcfbfc]"
               }`}
             >
               {cat === "ALL"
@@ -267,13 +267,13 @@ export function AdminLobbiesManager({
         </div>
 
         <div className="relative w-full sm:w-60">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#c4cbe0]" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a2a1a6]" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search title or time..."
-            className="h-[36px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] pl-8 pr-3 text-[12px] text-[#fcfbfc] placeholder:text-[#c4cbe0] focus:border-[#7759c2] focus:outline-none"
+            className="h-[36px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] pl-8 pr-3 text-[12px] text-[#fcfbfc] placeholder:text-[#a2a1a6] focus:border-[#7759c2] focus:outline-none"
           />
         </div>
       </div>
@@ -291,7 +291,7 @@ export function AdminLobbiesManager({
                   <span className="border border-[#45424d] px-2 py-0.5 text-[#fcdfd2]">
                     {slot.gameMode} · {slot.format}
                   </span>
-                  <span className="border border-[#45424d] px-2 py-0.5 text-[#c4cbe0]">
+                  <span className="border border-[#45424d] px-2 py-0.5 text-[#a2a1a6]">
                     {slot.tier}
                   </span>
                   {slot.rushTargetPts && (
@@ -330,7 +330,7 @@ export function AdminLobbiesManager({
                   <h3 className="text-[18px] font-[660] leading-snug text-[#fcfbfc]">
                     {slot.title}
                   </h3>
-                  <p className="mt-1 font-mono text-[11px] text-[#c4cbe0]">
+                  <p className="mt-1 font-mono text-[11px] text-[#a2a1a6]">
                     {slot.dateLabel} · {slot.timeIst} IST · {slot.bookedCount}/{slot.maxSlots} slots ·{" "}
                     {slot.entryFeeInr === 0 ? "Free" : formatInr(slot.entryFeeInr)} · Prize{" "}
                     {formatInr(slot.prizePoolInr)}
@@ -360,7 +360,7 @@ export function AdminLobbiesManager({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="h-[34px] rounded-[4px] border border-[#45424d] px-2.5 text-[12px] text-[#c4cbe0]"
+                        className="h-[34px] rounded-[4px] border border-[#45424d] px-2.5 text-[12px] text-[#a2a1a6]"
                       >
                         Cancel
                       </button>
@@ -378,7 +378,7 @@ export function AdminLobbiesManager({
                         type="button"
                         onClick={() => setConfirmDeleteId(slot.id)}
                         aria-label={`Delete ${slot.title}`}
-                        className="ml-auto inline-flex h-[34px] items-center rounded-[4px] border border-[#45424d] px-2.5 text-[#c4cbe0] hover:border-[#e53c97] hover:text-[#fcdfd2]"
+                        className="ml-auto inline-flex h-[34px] items-center rounded-[4px] border border-[#45424d] px-2.5 text-[#a2a1a6] hover:border-[#e53c97] hover:text-[#fcdfd2]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -388,7 +388,7 @@ export function AdminLobbiesManager({
 
               {expandedId === slot.id && (
                 <div className="mt-3 space-y-2.5 border-t border-[#45424d] pt-3">
-                  <p className="font-mono text-[11px] text-[#c4cbe0]">
+                  <p className="font-mono text-[11px] text-[#a2a1a6]">
                     Maps: {slot.mapRotation.join(" · ")} | Gun: {slot.gunAttributes} | Skills:{" "}
                     {slot.characterSkills}
                   </p>
@@ -402,17 +402,17 @@ export function AdminLobbiesManager({
                           <p className="font-[660] text-[#fcfbfc]">
                             #{idx + 1} {ent.displayName}{" "}
                             {ent.tag && (
-                              <span className="font-mono text-[#c4cbe0]">[{ent.tag}]</span>
+                              <span className="font-mono text-[#a2a1a6]">[{ent.tag}]</span>
                             )}
                           </p>
-                          <p className="mt-0.5 font-mono text-[10px] text-[#c4cbe0]">
+                          <p className="mt-0.5 font-mono text-[10px] text-[#a2a1a6]">
                             {ent.roster.map((r) => `${r.ign} (${r.ffUid})`).join(" · ")}
                           </p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[12px] text-[#c4cbe0]">No registrations yet.</p>
+                    <p className="text-[12px] text-[#a2a1a6]">No registrations yet.</p>
                   )}
                 </div>
               )}
@@ -420,7 +420,7 @@ export function AdminLobbiesManager({
           ))}
         </div>
       ) : (
-        <div className="border border-[#45424d] bg-[#24232a] p-12 text-center text-[14px] text-[#c4cbe0]">
+        <div className="border border-[#45424d] bg-[#24232a] p-12 text-center text-[14px] text-[#a2a1a6]">
           No lobbies match your filter.
         </div>
       )}
@@ -442,7 +442,7 @@ export function AdminLobbiesManager({
                 type="button"
                 onClick={closeModal}
                 aria-label="Close"
-                className="rounded-[4px] border border-[#45424d] p-1.5 text-[#c4cbe0] hover:text-[#fcfbfc]"
+                className="rounded-[4px] border border-[#45424d] p-1.5 text-[#a2a1a6] hover:text-[#fcfbfc]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -636,7 +636,7 @@ export function AdminLobbiesManager({
                         className={`rounded-[4px] border px-2.5 py-1.5 font-mono text-[11px] ${
                           active
                             ? "border-[#fcfbfc] bg-[#fcfbfc] text-[#18171d]"
-                            : "border-[#45424d] bg-[#18171d] text-[#c4cbe0]"
+                            : "border-[#45424d] bg-[#18171d] text-[#a2a1a6]"
                         }`}
                       >
                         {map}

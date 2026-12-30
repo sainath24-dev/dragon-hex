@@ -121,9 +121,9 @@ export function TournamentDetailClient({
   const slotsFull = registeredCount >= tournament.maxSlots;
 
   return (
-    <div className="bg-[#151821] pb-20">
+    <div className="bg-[#18171d] pb-20">
       {/* Hero Banner */}
-      <div className="relative border-b border-white/12 overflow-hidden">
+      <div className="relative border-b border-[#45424d] overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={tournament.coverImage}
@@ -140,14 +140,14 @@ export function TournamentDetailClient({
                 <Radio className="h-3 w-3 text-[#e53c97] animate-live-dot" /> Live Match {tournament.activeMatchNumber}
               </span>
             ) : (
-              <span className="border border-[#7759c2] bg-[#242938] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#fcdfd2]">
+              <span className="border border-[#7759c2] bg-[#3a3a3f] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#fcdfd2]">
                 {tournament.status}
               </span>
             )}
-            <span className="border border-white/12 bg-black/50 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#fcfbfc]">
+            <span className="border border-[#45424d] bg-black/50 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#fcfbfc]">
               {tournament.game} · {tournament.format}
             </span>
-            <span className="border border-white/12 bg-black/50 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#fcdfd2]">
+            <span className="border border-[#45424d] bg-black/50 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#fcdfd2]">
               {tournament.tier}
             </span>
           </div>
@@ -160,7 +160,7 @@ export function TournamentDetailClient({
               <p className="mt-3 text-sm text-[#f7f7f5] sm:text-base">{tournament.subtitle}</p>
               <div className="mt-5 flex flex-wrap gap-5 font-mono text-xs text-[#f7f7f5]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4 text-[#ff6a00]" />
+                  <Calendar className="h-4 w-4 text-[#fc6d26]" />
                   {formatDateTimeIst(tournament.startAt)}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
@@ -168,7 +168,7 @@ export function TournamentDetailClient({
                   {registeredCount} / {tournament.maxSlots} Squads
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 text-[#c4cbe0]" />
+                  <MapPin className="h-4 w-4 text-[#a2a1a6]" />
                   {tournament.maps.join(" · ")}
                 </span>
               </div>
@@ -193,7 +193,7 @@ export function TournamentDetailClient({
                 </button>
               )}
               {isRegistered && (
-                <span className="inline-flex items-center gap-2 border border-[#7759c2] bg-[#242938] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#fcdfd2]">
+                <span className="inline-flex items-center gap-2 border border-[#7759c2] bg-[#3a3a3f] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#fcdfd2]">
                   <CheckCircle2 className="h-4 w-4" />
                   Squad Registered
                 </span>
@@ -207,14 +207,14 @@ export function TournamentDetailClient({
       <div className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <div className="mb-6 flex flex-nowrap gap-1 overflow-x-auto border-b border-white/12">
+            <div className="mb-6 flex flex-nowrap gap-1 overflow-x-auto border-b border-[#45424d]">
               {(["STANDINGS", "GROUPS", "TEAMS", "POV", "RULES", "ROOM"] as const).map((tKey) => (
                 <button
                   key={tKey}
                   type="button"
                   onClick={() => setTab(tKey)}
                   className={`relative shrink-0 whitespace-nowrap px-3.5 py-3 font-mono text-[11px] font-semibold uppercase tracking-widest transition sm:px-4 sm:text-xs ${
-                    tab === tKey ? "text-[#fcfbfc]" : "text-[#c4cbe0] hover:text-[#fcfbfc]"
+                    tab === tKey ? "text-[#fcfbfc]" : "text-[#a2a1a6] hover:text-[#fcfbfc]"
                   }`}
                 >
                   {tKey === "ROOM" ? "Room ID / Pass" : tKey === "POV" ? "POV Verify" : tKey}
@@ -253,8 +253,8 @@ export function TournamentDetailClient({
                       },
                     ]
                 ).map((stg) => (
-                  <div key={stg.id} className="border border-white/12 bg-[#1c202c] p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12/70 pb-3">
+                  <div key={stg.id} className="border border-[#45424d] bg-[#24232a] p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#45424d]/70 pb-3">
                       <div>
                         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#fcdfd2]">
                           {stg.stage.replace("_", " ")} · Top {stg.advanceCount} Advance
@@ -266,9 +266,9 @@ export function TournamentDetailClient({
                       <span
                         className={`px-2.5 py-1 font-mono text-[10px] font-[600] tracking-[-0.01em] ${
                           stg.status === "LIVE"
-                            ? "bg-[#11131a] text-[#f4f5f8]"
+                            ? "bg-[#fcfbfc] text-[#18171d]"
                             : stg.status === "COMPLETED"
-                            ? "bg-[#242938] text-[#fcdfd2]"
+                            ? "bg-[#3a3a3f] text-[#fcdfd2]"
                             : "bg-white/10 text-[#f7f7f5]"
                         }`}
                       >
@@ -281,7 +281,7 @@ export function TournamentDetailClient({
                         return (
                           <div
                             key={tid}
-                            className="flex items-center gap-2 border border-white/12/70 bg-[#151821] px-3 py-2 text-xs text-[#fcfbfc]"
+                            className="flex items-center gap-2 border border-[#45424d]/70 bg-[#18171d] px-3 py-2 text-xs text-[#fcfbfc]"
                           >
                             <span
                               className="h-3.5 w-1"
@@ -301,12 +301,12 @@ export function TournamentDetailClient({
 
             {tab === "POV" && (
               <div className="space-y-6">
-                <div className="border border-white/12 bg-[#1c202c] p-6">
+                <div className="border border-[#45424d] bg-[#24232a] p-6">
                   <h2 className="flex items-center gap-2 font-[var(--font-display)] text-2xl font-[600] tracking-[-0.01em] text-[#fcfbfc]">
-                    <Video className="h-5 w-5 text-[#ff6a00]" />
+                    <Video className="h-5 w-5 text-[#fc6d26]" />
                     Mandatory Match POV Submission
                   </h2>
-                  <p className="mt-1 text-xs text-[#c4cbe0]">
+                  <p className="mt-1 text-xs text-[#a2a1a6]">
                     Submit your unlisted YouTube or Google Drive screen recording (`https://`). Only
                     referees/admins and you can view the private video URL.
                   </p>
@@ -319,7 +319,7 @@ export function TournamentDetailClient({
                         value={povMatch}
                         onChange={(e) => setPovMatch(Number(e.target.value) || 1)}
                         placeholder="Match #"
-                        className="border border-white/12 bg-[#151821] px-3 py-2 font-mono text-xs text-[#fcfbfc]"
+                        className="border border-[#45424d] bg-[#18171d] px-3 py-2 font-mono text-xs text-[#fcfbfc]"
                       />
                       <input
                         type="url"
@@ -327,31 +327,31 @@ export function TournamentDetailClient({
                         value={povUrl}
                         onChange={(e) => setPovUrl(e.target.value)}
                         placeholder="https://youtube.com/watch?v=..."
-                        className="sm:col-span-3 border border-white/12 bg-[#151821] px-3 py-2 font-mono text-xs text-[#fcfbfc]"
+                        className="sm:col-span-3 border border-[#45424d] bg-[#18171d] px-3 py-2 font-mono text-xs text-[#fcfbfc]"
                       />
                       <input
                         type="text"
                         value={povNote}
                         onChange={(e) => setPovNote(e.target.value)}
                         placeholder="Optional note (device, FPS, timestamp)"
-                        className="sm:col-span-3 border border-white/12 bg-[#151821] px-3 py-2 text-xs text-[#fcfbfc]"
+                        className="sm:col-span-3 border border-[#45424d] bg-[#18171d] px-3 py-2 text-xs text-[#fcfbfc]"
                       />
                       <button
                         type="submit"
-                        className="rounded-[4px] bg-[#11131a] py-2 text-[13px] font-[660] text-[#f4f5f8] hover:bg-[#242938]"
+                        className="rounded-[4px] bg-[#fcfbfc] py-2 text-[13px] font-[660] text-[#18171d] hover:bg-[#e8e7eb]"
                       >
                         Submit POV
                       </button>
                     </form>
                   ) : (
-                    <p className="mt-3 text-xs text-[#c4cbe0]">
+                    <p className="mt-3 text-xs text-[#a2a1a6]">
                       <Link href="/login" className="text-[#fcdfd2] underline">Sign in</Link> to submit match POV recordings.
                     </p>
                   )}
                 </div>
 
-                <div className="border border-white/12 bg-[#1c202c]">
-                  <div className="border-b border-white/12/70 px-5 py-3 font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
+                <div className="border border-[#45424d] bg-[#24232a]">
+                  <div className="border-b border-[#45424d]/70 px-5 py-3 font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
                     Verification Log ({povList.length})
                   </div>
                   <div className="divide-y divide-[#45424d]/70">
@@ -359,10 +359,10 @@ export function TournamentDetailClient({
                       <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs">
                         <div>
                           <span className="font-semibold text-[#fcfbfc]">{p.teamName}</span>
-                          <span className="ml-2 font-mono text-[10px] text-[#c4cbe0]">
+                          <span className="ml-2 font-mono text-[10px] text-[#a2a1a6]">
                             Match {p.matchNumber} · by {p.submittedByIgn}
                           </span>
-                          {p.adminNote && <p className="mt-0.5 text-[11px] text-[#c4cbe0]">{p.adminNote}</p>}
+                          {p.adminNote && <p className="mt-0.5 text-[11px] text-[#a2a1a6]">{p.adminNote}</p>}
                         </div>
                         <span
                           className={`px-2 py-0.5 font-mono text-[10px] font-[600] tracking-[-0.01em] ${
@@ -370,7 +370,7 @@ export function TournamentDetailClient({
                               ? "bg-emerald-500/20 text-[#fcdfd2]"
                               : p.status === "FLAGGED"
                               ? "bg-red-500/20 text-red-300"
-                              : "bg-[#11131a]/20 text-[#fcdfd2]"
+                              : "bg-[#fcfbfc]/20 text-[#fcdfd2]"
                           }`}
                         >
                           {p.status}
@@ -387,16 +387,16 @@ export function TournamentDetailClient({
                 {teams.map((tm, i) => (
                   <div
                     key={tm.id}
-                    className="flex items-center justify-between border border-white/12 bg-[#1c202c] px-4 py-3.5"
+                    className="flex items-center justify-between border border-[#45424d] bg-[#24232a] px-4 py-3.5"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-[#c4cbe0]">
+                      <span className="font-mono text-xs text-[#a2a1a6]">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="h-6 w-1" style={{ backgroundColor: tm.logoAccent }} />
                       <div>
                         <p className="font-semibold text-[#fcfbfc]">{tm.name}</p>
-                        <p className="font-mono text-[10px] uppercase text-[#c4cbe0]">
+                        <p className="font-mono text-[10px] uppercase text-[#a2a1a6]">
                           [{tm.tag}] · {tm.region}
                         </p>
                       </div>
@@ -407,9 +407,9 @@ export function TournamentDetailClient({
             )}
 
             {tab === "RULES" && (
-              <div className="border border-white/12 bg-[#1c202c] p-6">
+              <div className="border border-[#45424d] bg-[#24232a] p-6">
                 <h2 className="flex items-center gap-2 font-[var(--font-display)] text-2xl font-[600] tracking-[-0.01em] text-[#fcfbfc]">
-                  <ShieldCheck className="h-5 w-5 text-[#ff6a00]" />
+                  <ShieldCheck className="h-5 w-5 text-[#fc6d26]" />
                   Rulebook &amp; Fair Play
                 </h2>
                 <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#f7f7f5]">
@@ -426,7 +426,7 @@ export function TournamentDetailClient({
             )}
 
             {tab === "ROOM" && (
-              <div className="border border-white/12 bg-[#1c202c] p-6">
+              <div className="border border-[#45424d] bg-[#24232a] p-6">
                 {roomCreds ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
@@ -438,8 +438,8 @@ export function TournamentDetailClient({
                       </span>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="border border-white/12 bg-[#151821] p-4">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
+                      <div className="border border-[#45424d] bg-[#18171d] p-4">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
                           Room ID
                         </p>
                         <div className="mt-2 flex items-center justify-between">
@@ -449,14 +449,14 @@ export function TournamentDetailClient({
                           <button
                             type="button"
                             onClick={() => copyText(roomCreds.roomId, "Room ID")}
-                            className="border border-white/12 p-2 text-[#f7f7f5] hover:text-[#fcfbfc]"
+                            className="border border-[#45424d] p-2 text-[#f7f7f5] hover:text-[#fcfbfc]"
                           >
                             <Copy className="h-4 w-4" />
                           </button>
                         </div>
                       </div>
-                      <div className="border border-white/12 bg-[#151821] p-4">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
+                      <div className="border border-[#45424d] bg-[#18171d] p-4">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
                           Password
                         </p>
                         <div className="mt-2 flex items-center justify-between">
@@ -466,22 +466,22 @@ export function TournamentDetailClient({
                           <button
                             type="button"
                             onClick={() => copyText(roomCreds.roomPassword, "Password")}
-                            className="border border-white/12 p-2 text-[#f7f7f5] hover:text-[#fcfbfc]"
+                            className="border border-[#45424d] p-2 text-[#f7f7f5] hover:text-[#fcfbfc]"
                           >
                             <Copy className="h-4 w-4" />
                           </button>
                         </div>
                       </div>
                     </div>
-                    <p className="text-xs text-[#c4cbe0]">{roomCreds.checkInNote}</p>
+                    <p className="text-xs text-[#a2a1a6]">{roomCreds.checkInNote}</p>
                   </div>
                 ) : (
                   <div className="py-10 text-center">
-                    <Lock className="mx-auto h-8 w-8 text-[#c4cbe0]" />
+                    <Lock className="mx-auto h-8 w-8 text-[#a2a1a6]" />
                     <h3 className="mt-3 font-[var(--font-display)] text-2xl font-[600] tracking-[-0.01em] text-[#fcfbfc]">
                       Room Vault Locked
                     </h3>
-                    <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#c4cbe0]">
+                    <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#a2a1a6]">
                       Room ID &amp; password are gated server-side and revealed strictly to registered
                       squad members once released by tournament admins.
                     </p>
@@ -495,7 +495,7 @@ export function TournamentDetailClient({
           <aside className="space-y-6 lg:col-span-4">
             <MatchHostChat slug={tournament.slug} />
 
-            <div className="border border-white/12 bg-[#1c202c] p-6">
+            <div className="border border-[#45424d] bg-[#24232a] p-6">
               <div className="flex items-center gap-2">
                 <Trophy className="h-5 w-5 text-[#fcdfd2]" />
                 <h2 className="font-[var(--font-display)] text-2xl font-[600] tracking-[-0.01em] text-[#fcfbfc]">
@@ -505,7 +505,7 @@ export function TournamentDetailClient({
               <p className="mt-2 font-[var(--font-display)] text-4xl font-extrabold text-[#fcdfd2] tabular-nums">
                 {formatInr(tournament.prizePoolInr)}
               </p>
-              <div className="mt-5 divide-y divide-[#45424d]/70 border-t border-white/12/70">
+              <div className="mt-5 divide-y divide-[#45424d]/70 border-t border-[#45424d]/70">
                 {tournament.prizeBreakdown.map((item) => (
                   <div key={item.label} className="flex items-center justify-between py-2.5 text-sm">
                     <span className="text-[#f7f7f5]">{item.label}</span>
@@ -515,22 +515,22 @@ export function TournamentDetailClient({
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-[11px] leading-relaxed text-[#c4cbe0]">
+              <p className="mt-4 text-[11px] leading-relaxed text-[#a2a1a6]">
                 Prizes are distributed directly by the tournament admin after match verification.
               </p>
             </div>
 
-            <div className="border border-white/12 bg-[#1c202c] p-6">
+            <div className="border border-[#45424d] bg-[#24232a] p-6">
               <h3 className="flex items-center gap-2 font-[var(--font-display)] text-xl font-[600] tracking-[-0.01em] text-[#fcfbfc]">
-                <Mic className="h-4 w-4 text-[#ff6a00]" />
+                <Mic className="h-4 w-4 text-[#fc6d26]" />
                 Lobby Voice Check-In
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#c4cbe0]">
+              <p className="mt-2 text-xs leading-relaxed text-[#a2a1a6]">
                 Join the tournament voice lobby for announcements and squad callouts.
               </p>
               <Link
                 href={`/voice?room=${encodeURIComponent(tournament.slug)}`}
-                className="mt-4 block border border-white/12 py-2.5 text-center font-mono text-xs uppercase tracking-wider text-[#fcfbfc] transition hover:border-[#38bdf8] hover:text-[#ff6a00]"
+                className="mt-4 block border border-[#45424d] py-2.5 text-center font-mono text-xs uppercase tracking-wider text-[#fcfbfc] transition hover:border-[#7225ba] hover:text-[#fc6d26]"
               >
                 Open Voice Channel
               </Link>

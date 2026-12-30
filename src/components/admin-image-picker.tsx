@@ -94,14 +94,14 @@ export function AdminImagePicker({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <label className="font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
+        <label className="font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
           {label}
         </label>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setShowUrl((v) => !v)}
-            className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#c4cbe0] hover:text-[#fcfbfc]"
+            className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#a2a1a6] hover:text-[#fcfbfc]"
           >
             <Link2 className="h-3 w-3" /> {showUrl ? "Hide URL" : "Paste URL"}
           </button>
@@ -130,7 +130,7 @@ export function AdminImagePicker({
             />
           </div>
           <div className="flex items-center justify-between border-t border-[#45424d] bg-[#212028] px-3 py-2">
-            <span className="truncate font-mono text-[10px] text-[#c4cbe0]">
+            <span className="truncate font-mono text-[10px] text-[#a2a1a6]">
               {value.startsWith("data:") ? "Uploaded image ready" : value}
             </span>
             <button
@@ -147,7 +147,7 @@ export function AdminImagePicker({
           type="button"
           disabled={busy}
           onClick={() => fileRef.current?.click()}
-          className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-dashed border-[#45424d] bg-[#18171d] px-4 py-4 text-[13px] text-[#c4cbe0] transition hover:border-[#fcfbfc] hover:text-[#fcfbfc] disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-[4px] border border-dashed border-[#45424d] bg-[#18171d] px-4 py-4 text-[13px] text-[#a2a1a6] transition hover:border-[#fcfbfc] hover:text-[#fcfbfc] disabled:opacity-50"
         >
           <ImagePlus className="h-4 w-4 text-[#fc6d26]" />
           <span>{busy ? "Processing..." : "Upload poster (PNG, JPG, WebP)"}</span>
@@ -163,7 +163,7 @@ export function AdminImagePicker({
             onChange(e.target.value.trim());
           }}
           placeholder="https://example.com/poster.jpg"
-          className="h-[38px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 text-[12px] text-[#fcfbfc] placeholder:text-[#c4cbe0] focus:border-[#7759c2] focus:outline-none"
+          className="h-[38px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 text-[12px] text-[#fcfbfc] placeholder:text-[#a2a1a6] focus:border-[#7759c2] focus:outline-none"
         />
       )}
 

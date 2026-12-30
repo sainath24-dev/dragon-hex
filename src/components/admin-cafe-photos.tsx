@@ -38,7 +38,7 @@ export function AdminCafePhotos({
     <div className="space-y-5 border border-[#45424d] bg-[#24232a] p-5">
       <div>
         <h3 className="text-[18px] font-[660] text-[#fcfbfc]">Real Gaming Cafe Photos</h3>
-        <p className="mt-1 text-[13px] text-[#c4cbe0]">
+        <p className="mt-1 text-[13px] text-[#a2a1a6]">
           Upload actual photos from your Cuttack arena. Shown on the public /about page (no AI images).
         </p>
       </div>

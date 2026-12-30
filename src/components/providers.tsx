@@ -74,7 +74,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
             <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#fcfbfc]">
               {t.title}
             </p>
-            {t.detail && <p className="mt-1 text-[13px] text-[#c4cbe0]">{t.detail}</p>}
+            {t.detail && <p className="mt-1 text-[13px] text-[#a2a1a6]">{t.detail}</p>}
           </div>
         ))}
       </div>

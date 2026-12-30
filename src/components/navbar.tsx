@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { BrandLogo } from "./brand-logo";
 import { useAuth } from "./providers";
@@ -26,40 +25,53 @@ export function Navbar() {
 
   if (pathname?.endsWith("/overlay")) return null;
 
+  const isOverlay = pathname === "/";
   const isStaff =
     user?.role === "ADMIN" || user?.role === "SUPER_ADMIN" || user?.role === "SCORER";
 
   return (
-    <header className="sticky top-0 z-50 h-[68px] border-b border-white/12 bg-[#11131a]/92 text-[#f8fafc] backdrop-blur-lg">
-      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-4 sm:px-6">
+    <header
+      className={`sticky top-0 z-50 border-b transition-colors ${
+        isOverlay
+          ? "h-[69px] border-white/10 bg-[#18171d]/85 text-[#fcfbfc] backdrop-blur-[10px]"
+          : "h-[68px] border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d]"
+      }`}
+    >
+      <div className="mx-auto flex h-full max-w-[1170px] items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <BrandLogo className="h-8 w-8" inverted />
-            <span className="font-display text-[24px] font-extrabold uppercase tracking-[0.04em] text-white">
+            <BrandLogo className="h-7 w-7" inverted={isOverlay} />
+            <span className="text-[18px] font-[660] tracking-[-0.02em]">
               {SITE_CONFIG.shortName}
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
             {NAV_LINKS.map((item) => {
               const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[14px] font-medium transition-colors ${
-                    active ? "text-white" : "text-[#b8c0d4] hover:text-white"
+                  className={`relative inline-flex items-center gap-1.5 py-1 text-[15px] leading-6 transition-colors ${
+                    isOverlay
+                      ? active
+                        ? "font-[600] text-[#fcfbfc]"
+                        : "text-[#a2a1a6] hover:text-[#fcfbfc]"
+                      : active
+                      ? "font-[600] text-[#18171d]"
+                      : "text-[#74717a] hover:text-[#18171d]"
                   }`}
                 >
                   {item.liveDot && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#ff4d2e] animate-live-dot" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#e53c97] animate-live-dot" />
                   )}
-                  <span>{item.label}</span>
+                  {item.label}
                   {active && (
-                    <motion.span
-                      layoutId="navActiveBar"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-x-3 -bottom-[14px] h-[2px] rounded-full bg-[#ff4d2e]"
+                    <span
+                      className={`absolute inset-x-0 -bottom-[20px] h-[3px] ${
+                        isOverlay ? "bg-[#fcfbfc]" : "bg-[#7225ba]"
+                      }`}
                     />
                   )}
                 </Link>
@@ -72,17 +84,31 @@ export function Navbar() {
           {user ? (
             <>
               {isStaff && (
-                <Link href="/admin" className="btn-outline-dark !h-[38px] !px-4 !text-[13px]">
+                <Link
+                  href="/admin"
+                  className={`rounded-[4px] border px-3 py-2 text-[14px] font-[600] transition ${
+                    isOverlay
+                      ? "border-[#45424d] text-[#fcfbfc] hover:border-[#fcfbfc]"
+                      : "border-[#d1d0d3] text-[#18171d] hover:bg-[#f2f1f5]"
+                  }`}
+                >
                   Admin
                 </Link>
               )}
-              <Link href="/dashboard" className="btn-primary !h-[38px] !px-4 !text-[13px]">
+              <Link
+                href="/dashboard"
+                className={isOverlay ? "btn-primary-inverse !h-[42px] !text-[14px]" : "btn-primary !h-[42px] !text-[14px]"}
+              >
                 {user.ign}
               </Link>
               <button
                 type="button"
                 onClick={logout}
-                className="px-2 py-2 text-[14px] font-medium text-[#b8c0d4] transition hover:text-white"
+                className={`rounded-[4px] px-2.5 py-2 text-[15px] transition ${
+                  isOverlay
+                    ? "text-[#fcfbfc] hover:bg-white/10"
+                    : "text-[#74717a] hover:text-[#18171d]"
+                }`}
               >
                 Sign out
               </button>
@@ -90,13 +116,24 @@ export function Navbar() {
           ) : (
             <>
               <Link
+                href="/register"
+                className={
+                  isOverlay
+                    ? "btn-primary-inverse !h-[44px] !text-[15px]"
+                    : "btn-primary !h-[44px] !text-[15px]"
+                }
+              >
+                Create account
+              </Link>
+              <Link
                 href="/login"
-                className="px-3 py-2 text-[14px] font-medium text-[#d4d9e6] transition hover:text-white"
+                className={`rounded-[4px] px-3 py-2 text-[15px] transition ${
+                  isOverlay
+                    ? "text-[#fcfbfc] hover:bg-white/10"
+                    : "text-[#74717a] hover:text-[#18171d]"
+                }`}
               >
                 Sign in
-              </Link>
-              <Link href="/register" className="btn-primary !h-[40px] !px-5 !text-[14px]">
-                Create account
               </Link>
             </>
           )}
@@ -104,7 +141,11 @@ export function Navbar() {
 
         <button
           type="button"
-          className="rounded-lg border border-white/18 bg-[#1c202c] p-2 text-white transition hover:border-white/40 lg:hidden"
+          className={`rounded-[4px] border p-2 lg:hidden ${
+            isOverlay
+              ? "border-[#45424d] text-[#fcfbfc]"
+              : "border-[#d1d0d3] text-[#18171d]"
+          }`}
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle menu"
         >
@@ -112,86 +153,83 @@ export function Navbar() {
         </button>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="max-h-[calc(100vh-68px)] overflow-y-auto border-b border-white/14 bg-[#151821] px-4 py-4 shadow-xl lg:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {NAV_LINKS.map((item) => {
-                const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
-                return (
+      {open && (
+        <div
+          className={`max-h-[calc(100vh-68px)] overflow-y-auto border-t px-4 py-4 shadow-lg lg:hidden ${
+            isOverlay
+              ? "border-[#45424d] bg-[#18171d] text-[#fcfbfc]"
+              : "border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d]"
+          }`}
+        >
+          <div className="flex flex-col gap-1">
+            {NAV_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className={`flex items-center justify-between border-b py-3 text-[16px] ${
+                  isOverlay ? "border-[#45424d]" : "border-[#e8e7eb]"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  {item.liveDot && (
+                    <span className="h-2 w-2 rounded-full bg-[#e53c97] animate-live-dot" />
+                  )}
+                  {item.label}
+                </span>
+              </Link>
+            ))}
+            <div className="mt-4 flex flex-col gap-2">
+              {user ? (
+                <>
                   <Link
-                    key={item.href}
-                    href={item.href}
+                    href="/dashboard"
                     onClick={() => setOpen(false)}
-                    className={`flex items-center justify-between border-b border-white/10 py-3 text-[16px] font-medium ${
-                      active ? "text-[#38bdf8]" : "text-[#e2e8f0]"
+                    className={isOverlay ? "btn-primary-inverse w-full" : "btn-primary w-full"}
+                  >
+                    Dashboard ({user.ign})
+                  </Link>
+                  {isStaff && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setOpen(false)}
+                      className={isOverlay ? "btn-outline-dark w-full" : "btn-outline w-full"}
+                    >
+                      Admin panel
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className={`py-2.5 text-sm ${
+                      isOverlay ? "text-[#a2a1a6]" : "text-[#74717a]"
                     }`}
                   >
-                    <span className="inline-flex items-center gap-2">
-                      {item.liveDot && (
-                        <span className="h-2 w-2 rounded-full bg-[#ff4d2e] animate-live-dot" />
-                      )}
-                      {item.label}
-                    </span>
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/register"
+                    onClick={() => setOpen(false)}
+                    className={isOverlay ? "btn-primary-inverse w-full" : "btn-primary w-full"}
+                  >
+                    Create account
                   </Link>
-                );
-              })}
-              <div className="mt-4 flex flex-col gap-2.5">
-                {user ? (
-                  <>
-                    <Link
-                      href="/dashboard"
-                      onClick={() => setOpen(false)}
-                      className="btn-primary w-full"
-                    >
-                      Dashboard ({user.ign})
-                    </Link>
-                    {isStaff && (
-                      <Link
-                        href="/admin"
-                        onClick={() => setOpen(false)}
-                        className="btn-outline-dark w-full"
-                      >
-                        Admin panel
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      onClick={logout}
-                      className="py-2 text-sm text-[#b8c0d4]"
-                    >
-                      Sign out
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/register"
-                      onClick={() => setOpen(false)}
-                      className="btn-primary w-full"
-                    >
-                      Create account
-                    </Link>
-                    <Link
-                      href="/login"
-                      onClick={() => setOpen(false)}
-                      className="btn-outline-dark w-full"
-                    >
-                      Sign in
-                    </Link>
-                  </>
-                )}
-              </div>
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className={isOverlay ? "btn-outline-dark w-full" : "btn-outline w-full"}
+                  >
+                    Sign in
+                  </Link>
+                </>
+              )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

@@ -97,12 +97,12 @@ export function AdminNewsManager({
 
   const inputCls =
     "h-[42px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 text-[13px] text-[#fcfbfc] focus:border-[#7759c2] focus:outline-none";
-  const labelCls = "mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]";
+  const labelCls = "mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]";
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-[11px] uppercase text-[#c4cbe0]">
+        <p className="font-mono text-[11px] uppercase text-[#a2a1a6]">
           {posts.length} news &amp; cafe post(s)
         </p>
         {isAdmin && (
@@ -132,7 +132,7 @@ export function AdminNewsManager({
                   {p.category} · {p.published ? "PUBLISHED" : "DRAFT"}
                 </p>
                 <p className="mt-1 text-[16px] font-[660] text-[#fcfbfc]">{p.title}</p>
-                <p className="mt-0.5 line-clamp-2 text-[12px] text-[#c4cbe0]">{p.summary}</p>
+                <p className="mt-0.5 line-clamp-2 text-[12px] text-[#a2a1a6]">{p.summary}</p>
               </div>
             </div>
             {isAdmin && (
@@ -156,7 +156,7 @@ export function AdminNewsManager({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(null)}
-                      className="h-[32px] rounded-[4px] border border-[#45424d] px-2.5 text-[11px] text-[#c4cbe0]"
+                      className="h-[32px] rounded-[4px] border border-[#45424d] px-2.5 text-[11px] text-[#a2a1a6]"
                     >
                       Cancel
                     </button>
@@ -165,7 +165,7 @@ export function AdminNewsManager({
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteId(p.id)}
-                    className="ml-auto inline-flex h-[32px] items-center rounded-[4px] border border-[#45424d] px-2.5 text-[#c4cbe0] hover:border-[#e53c97]"
+                    className="ml-auto inline-flex h-[32px] items-center rounded-[4px] border border-[#45424d] px-2.5 text-[#a2a1a6] hover:border-[#e53c97]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -175,7 +175,7 @@ export function AdminNewsManager({
           </div>
         ))}
         {posts.length === 0 && (
-          <div className="border border-[#45424d] bg-[#24232a] p-10 text-center text-[13px] text-[#c4cbe0] md:col-span-2">
+          <div className="border border-[#45424d] bg-[#24232a] p-10 text-center text-[13px] text-[#a2a1a6] md:col-span-2">
             No news posts yet. Click New Post to publish cafe updates or LAN announcements.
           </div>
         )}
@@ -189,7 +189,7 @@ export function AdminNewsManager({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-[4px] border border-[#45424d] p-1.5 text-[#c4cbe0]"
+                className="rounded-[4px] border border-[#45424d] p-1.5 text-[#a2a1a6]"
               >
                 <X className="h-4 w-4" />
               </button>

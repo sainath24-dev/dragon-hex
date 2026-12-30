@@ -21,7 +21,7 @@ export function TournamentsBrowser({ initial }: { initial: TournamentSummaryCard
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 border border-white/12 bg-[#1c202c] p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border border-[#d1d0d3] bg-[#f2f1f5] p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-1.5">
           {["ALL", "LIVE", "OPEN", "COMPLETED"].map((st) => (
             <button
@@ -30,8 +30,8 @@ export function TournamentsBrowser({ initial }: { initial: TournamentSummaryCard
               onClick={() => setStatus(st)}
               className={`rounded-[4px] px-4 py-2 text-[14px] font-[600] transition ${
                 status === st
-                  ? "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
-                  : "border border-white/12 bg-[#11131a] text-[#f4f5f8] hover:bg-[#242938]"
+                  ? "bg-[#18171d] text-[#fcfbfc]"
+                  : "border border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d] hover:bg-[#e8e7eb]"
               }`}
             >
               {st}
@@ -53,7 +53,7 @@ export function TournamentsBrowser({ initial }: { initial: TournamentSummaryCard
           </select>
 
           <div className="relative w-full sm:w-60">
-            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#b8c0d4]" />
+            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#74717a]" />
             <input
               type="text"
               value={query}
@@ -72,7 +72,7 @@ export function TournamentsBrowser({ initial }: { initial: TournamentSummaryCard
           ))}
         </div>
       ) : (
-        <div className="border border-white/12 bg-[#1c202c] px-6 py-16 text-center text-[15px] text-[#b8c0d4]">
+        <div className="border border-[#d1d0d3] bg-[#f2f1f5] px-6 py-16 text-center text-[15px] text-[#74717a]">
           No tournaments match your current filter.
         </div>
       )}
