@@ -69,8 +69,7 @@ export async function POST(request: Request) {
       identity: auth.user.id,
       displayName: auth.user.ign,
       roleBadge: auth.user.role,
-      message:
-        "LiveKit Cloud credentials not set. Running in local audio-preview mode — add LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET in .env.local to connect live multi-player voice.",
+      message: "Mic test mode. Voice server isn't configured yet.",
     });
   }
 
@@ -90,6 +89,6 @@ export async function POST(request: Request) {
       roleBadge: auth.user.role,
     });
   } catch {
-    return NextResponse.json({ error: "Could not initialize LiveKit voice session." }, { status: 502 });
+    return NextResponse.json({ error: "Could not join voice right now. Please try again." }, { status: 502 });
   }
 }

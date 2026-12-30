@@ -51,7 +51,7 @@ export default async function TournamentsPage({
           <p className="type-eyebrow text-[#74717a]">[ EVENTS ]</p>
           <h1 className="type-h1 mt-3 text-[#18171d]">Tournaments</h1>
           <p className="mt-3 max-w-[520px] text-[17px] leading-[26px] text-[#74717a]">
-            Switch between Tournaments, Scrims, and Champion Rush below.
+            Tournaments, scrims, and Champion Rush.
           </p>
         </div>
       </section>

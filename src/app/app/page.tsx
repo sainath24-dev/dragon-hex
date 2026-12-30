@@ -76,8 +76,7 @@ export default function AppCompanionPage() {
               Instant Room ID alerts on your phone.
             </h1>
             <p className="mt-4 max-w-[540px] text-[18px] leading-[26px] text-[#74717a]">
-              Install {SITE_CONFIG.shortName} directly onto your Android or iOS home screen for
-              lobby chat, voice channels, and instant Room ID alerts — zero APK downloads.
+              Install {SITE_CONFIG.shortName} on your phone for Room ID alerts, chat, and squad voice.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <button type="button" onClick={installPwa} className="btn-primary">
@@ -100,19 +99,19 @@ export default function AppCompanionPage() {
                 </span>
               </div>
               <div className="p-6">
-                <p className="type-h4 text-[#18171d]">Built for match drop</p>
+                <p className="type-h4 text-[#18171d]">What you get</p>
                 <ul className="mt-4 space-y-3 text-[14px] text-[#18171d]">
                   <li className="flex items-center gap-2.5 border-b border-[#e8e7eb] pb-2.5">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7759c2]" />
-                    Instant Room ID &amp; password push alerts
+                    Room ID &amp; password alerts
                   </li>
                   <li className="flex items-center gap-2.5 border-b border-[#e8e7eb] pb-2.5">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7759c2]" />
-                    Live Find Team &amp; Custom IDP channels
+                    Find Team &amp; Custom IDP chat
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7759c2]" />
-                    Duo / Trio / Squad voice rooms inside the app
+                    Duo, Trio &amp; Squad voice rooms
                   </li>
                 </ul>
               </div>

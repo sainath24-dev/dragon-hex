@@ -21,9 +21,9 @@ export default async function PlayersPage() {
       <section className="border-b border-[#d1d0d3] bg-[#fcfbfc] py-16">
         <div className="mx-auto max-w-[1170px] px-4 sm:px-6">
           <p className="type-eyebrow text-[#74717a]">[ ROSTER &amp; LFT ]</p>
-          <h1 className="type-h1 mt-3 text-[#18171d]">Players directory</h1>
+          <h1 className="type-h1 mt-3 text-[#18171d]">Players</h1>
           <p className="mt-4 max-w-[600px] text-[18px] leading-[26px] text-[#74717a]">
-            Filter players by role and Looking-For-Team status. Contact details remain private.
+            Filter by role or LFT status.
           </p>
         </div>
       </section>

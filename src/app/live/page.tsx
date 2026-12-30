@@ -21,9 +21,9 @@ export default async function LiveHubPage() {
       <section className="border-b border-[#d1d0d3] bg-[#fcfbfc] py-16">
         <div className="mx-auto max-w-[1170px] px-4 sm:px-6">
           <p className="type-eyebrow text-[#74717a]">[ LIVE STREAMS ]</p>
-          <h1 className="type-h1 mt-3 text-[#18171d]">Live broadcasts &amp; standings</h1>
+          <h1 className="type-h1 mt-3 text-[#18171d]">Live matches</h1>
           <p className="mt-4 max-w-[620px] text-[18px] leading-[26px] text-[#74717a]">
-            Watch live streams with real-time updating points tables and match standings.
+            Watch streams and follow live points.
           </p>
         </div>
       </section>

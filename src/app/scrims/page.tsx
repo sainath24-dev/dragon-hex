@@ -22,7 +22,7 @@ export default async function ScrimsPage() {
           <p className="type-eyebrow text-[#74717a]">[ DAILY SCRIMS ]</p>
           <h1 className="type-h1 mt-3 text-[#18171d]">Scrims</h1>
           <p className="mt-3 max-w-[540px] text-[17px] leading-[26px] text-[#74717a]">
-            Pick your time slot, tap Details for room rules, and register in one step.
+            Pick a slot and register your squad.
           </p>
         </div>
       </section>

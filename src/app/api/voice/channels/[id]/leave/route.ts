@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
 import { broadcastVoiceEvent } from "@/lib/realtime";
 import { mutateDb } from "@/lib/store";
-import { ensureSystemVoiceChannels, pruneStaleVoiceParticipants } from "@/lib/voice-channels";
+import {
+  deleteChannelIfEmptyPlayerVoice,
+  ensureSystemVoiceChannels,
+  pruneStaleVoiceParticipants,
+} from "@/lib/voice-channels";
 
 export async function POST(
   request: Request,
@@ -15,11 +19,22 @@ export async function POST(
   const channels = await mutateDb((db) => {
     ensureSystemVoiceChannels(db);
     pruneStaleVoiceParticipants(db);
+
+    const emptiedIds: string[] = [];
     for (const ch of db.voiceChannels) {
       if (ch.id === id || id === "all") {
+        const before = ch.participants.length;
         ch.participants = ch.participants.filter((p) => p.userId !== auth.user.id);
+        if (before > 0 && ch.participants.length === 0) {
+          emptiedIds.push(ch.id);
+        }
       }
     }
+
+    for (const emptiedId of emptiedIds) {
+      deleteChannelIfEmptyPlayerVoice(db, emptiedId);
+    }
+
     broadcastVoiceEvent({ type: "channels", channels: db.voiceChannels });
     return db.voiceChannels;
   });

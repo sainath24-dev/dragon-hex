@@ -91,6 +91,7 @@ export async function POST(request: Request) {
       isSystem: false,
       ownerId: auth.user.id,
       ownerIgn: auth.user.ign,
+      ownerRole: auth.user.role,
       participants: [],
       createdAt: new Date().toISOString(),
     };

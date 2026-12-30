@@ -86,6 +86,12 @@ export function DiscordVoiceServer() {
 
   const selectedChannel =
     channels.find((c) => c.id === selectedId) ?? channels[0] ?? null;
+
+  useEffect(() => {
+    if (channels.length > 0 && !channels.some((c) => c.id === selectedId)) {
+      setSelectedId("sys-find-team-chat");
+    }
+  }, [channels, selectedId]);
   const activeVoiceChannel = activeVoiceId
     ? channels.find((c) => c.id === activeVoiceId) ?? null
     : null;
@@ -427,10 +433,10 @@ export function DiscordVoiceServer() {
         if (roomRef.current === room) setAudioBlocked(!room.canPlaybackAudio);
       });
       room.on(RoomEvent.Reconnecting, () => {
-        if (roomRef.current === room) setVoiceNote("Reconnecting to voice server...");
+        if (roomRef.current === room) setVoiceNote("Reconnecting...");
       });
       room.on(RoomEvent.Reconnected, () => {
-        if (roomRef.current === room) setVoiceNote("LiveKit Cloud connected.");
+        if (roomRef.current === room) setVoiceNote("Connected.");
       });
       room.on(RoomEvent.Disconnected, () => {
         if (roomRef.current !== room) return;
@@ -445,7 +451,7 @@ export function DiscordVoiceServer() {
             ? err.message
             : "Could not reach LiveKit Cloud.";
         await teardownAudio(true);
-        setVoiceError(`LiveKit connection failed: ${detail}`);
+        setVoiceError(`Could not connect: ${detail}`);
         setVoiceConnecting(false);
         pushToast({
           tone: "error",
@@ -483,7 +489,7 @@ export function DiscordVoiceServer() {
             ? err.message
             : "Microphone permission blocked.";
         setMuted(true);
-        setVoiceNote(`Listening only — mic unavailable (${micMsg}). Allow mic access to talk.`);
+        setVoiceNote("Listening only. Allow mic access to talk.");
         apiFetch(`/api/voice/channels/${encodeURIComponent(ch.id)}/join`, {
           method: "POST",
           body: JSON.stringify({ action: "mute", muted: true }),
@@ -494,13 +500,12 @@ export function DiscordVoiceServer() {
       setVoiceMode("livekit");
       if (micReady) {
         setMuted(false);
-        setVoiceNote("LiveKit Cloud connected — two-way voice audio active.");
+        setVoiceNote("Connected. You can talk now.");
       }
     } else {
       setVoiceMode("preview");
       setVoiceNote(
-        tokenRes.data.message ||
-          "Local mic preview active. Add LIVEKIT_URL, LIVEKIT_API_KEY & LIVEKIT_API_SECRET for multi-player audio."
+        tokenRes.data.message || "Mic test mode. Voice server isn't configured yet."
       );
       try {
         if (navigator.mediaDevices?.getUserMedia) {
@@ -669,8 +674,7 @@ export function DiscordVoiceServer() {
               {SITE_CONFIG.shortName} Community Server
             </h1>
             <p className="mt-4 max-w-[620px] text-[18px] leading-[26px] text-[#74717a]">
-              Sign in to access Find Team Voice &amp; Chat, Custom IDP rooms, and create your own
-              Duo, Trio, or Squad voice channels with custom player limits.
+              Sign in to join voice rooms, chat, and create Duo, Trio, or Squad channels.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/login" className="btn-primary">
@@ -1136,10 +1140,7 @@ export function DiscordVoiceServer() {
                       </button>
                     )}
                     {voiceNote && activeVoiceId === selectedChannel.id && (
-                      <p className="text-[12px] text-[#a2a1a6]">
-                        {voiceNote}
-                        {!streamConnected && " · Syncing via fallback polling."}
-                      </p>
+                      <p className="text-[12px] text-[#a2a1a6]">{voiceNote}</p>
                     )}
                     {activeVoiceId === selectedChannel.id && (
                       <div className="flex flex-wrap gap-2">
@@ -1395,6 +1396,11 @@ export function DiscordVoiceServer() {
               >
                 {creating ? "Creating..." : "Create channel"}
               </button>
+              {newKind === "VOICE" && !isStaff && (
+                <p className="text-center text-[11px] text-[#a2a1a6]">
+                  Player voice rooms delete automatically when everyone leaves.
+                </p>
+              )}
             </form>
           </div>
         </div>

@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
 import { subscribeVoiceEvents } from "@/lib/realtime";
 import { isSupabaseBackend, mutateDb, readDb, readDbVersion } from "@/lib/store";
-import { ensureSystemVoiceChannels, pruneStaleVoiceParticipants } from "@/lib/voice-channels";
+import {
+  ensureSystemVoiceChannels,
+  hasStaleOrExpiredVoiceState,
+  pruneStaleVoiceParticipants,
+} from "@/lib/voice-channels";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -15,9 +19,7 @@ export async function GET(request: Request) {
   const needsWrite =
     !db.voiceChannels ||
     !db.voiceMessages ||
-    db.voiceChannels.some((ch) =>
-      ch.participants.some((p) => Date.parse(p.lastSeenAt) < Date.now() - 90_000)
-    ) ||
+    hasStaleOrExpiredVoiceState(db) ||
     ["sys-find-team-chat", "sys-custom-idp-chat", "sys-find-team-voice", "sys-custom-idp-voice"].some(
       (sysId) => !(db.voiceChannels ?? []).some((c) => c.id === sysId)
     );

@@ -308,6 +308,7 @@ export interface VoiceChannel {
   isSystem: boolean;
   ownerId: string;
   ownerIgn: string;
+  ownerRole?: UserRole;
   participants: VoiceChannelMember[];
   createdAt: string;
 }

@@ -15,7 +15,7 @@ export default function LeaderboardPage() {
           <p className="type-eyebrow text-[#74717a]">[ RANKINGS ]</p>
           <h1 className="type-h1 mt-3 text-[#18171d]">Leaderboard</h1>
           <p className="mt-4 max-w-[600px] text-[18px] leading-[26px] text-[#74717a]">
-            Top squads and fraggers across tournaments and daily scrims.
+            Top squads and fraggers.
           </p>
         </div>
       </section>

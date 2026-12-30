@@ -34,7 +34,7 @@ const OAUTH_ERRORS: Record<string, string> = {
   google_cancelled: "Google sign-in was cancelled.",
   oauth_not_configured: "Google sign-in is not configured on this server yet.",
   oauth_expired: "Sign-in session expired. Please try again.",
-  oauth_exchange_failed: "Could not complete Google sign-in. Enable Google provider in Supabase Auth.",
+  oauth_exchange_failed: "Google sign-in failed. Please try again.",
   google_email_unverified: "Your Google account email must be verified.",
   suspended: "This account has been suspended for violating fair-play rules.",
 };

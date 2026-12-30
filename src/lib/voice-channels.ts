@@ -1,6 +1,7 @@
 import type { DatabaseSchema, VoiceChannel } from "./types";
 
 const STALE_PARTICIPANT_MS = 90_000;
+export const EMPTY_PLAYER_ROOM_GRACE_MS = 120_000; // 2 min grace for brand-new empty room
 
 export const SYSTEM_VOICE_CHANNELS: VoiceChannel[] = [
   {
@@ -84,16 +85,84 @@ export function ensureSystemVoiceChannels(db: DatabaseSchema): boolean {
   return mutated;
 }
 
+export function isStaffOwnedVoiceChannel(db: DatabaseSchema, ch: VoiceChannel): boolean {
+  if (ch.isSystem) return true;
+  if (
+    ch.ownerRole === "ADMIN" ||
+    ch.ownerRole === "SUPER_ADMIN" ||
+    ch.ownerRole === "SCORER"
+  ) {
+    return true;
+  }
+  const owner = db.users?.find((u) => u.id === ch.ownerId);
+  return Boolean(
+    owner &&
+      (owner.role === "ADMIN" ||
+        owner.role === "SUPER_ADMIN" ||
+        owner.role === "SCORER")
+  );
+}
+
+export function deleteChannelIfEmptyPlayerVoice(
+  db: DatabaseSchema,
+  channelId: string
+): boolean {
+  const idx = (db.voiceChannels ?? []).findIndex((c) => c.id === channelId);
+  if (idx === -1) return false;
+  const ch = db.voiceChannels[idx];
+  if (ch.kind !== "VOICE" || isStaffOwnedVoiceChannel(db, ch)) return false;
+  if (ch.participants.length > 0) return false;
+
+  db.voiceChannels.splice(idx, 1);
+  db.voiceMessages = (db.voiceMessages ?? []).filter((m) => m.channelId !== channelId);
+  return true;
+}
+
+export function hasStaleOrExpiredVoiceState(db: DatabaseSchema): boolean {
+  const now = Date.now();
+  const cutoff = now - STALE_PARTICIPANT_MS;
+  const emptyCutoff = now - EMPTY_PLAYER_ROOM_GRACE_MS;
+
+  for (const ch of db.voiceChannels ?? []) {
+    if (ch.participants.some((p) => Date.parse(p.lastSeenAt) < cutoff)) return true;
+    if (
+      ch.kind === "VOICE" &&
+      !isStaffOwnedVoiceChannel(db, ch) &&
+      ch.participants.length === 0 &&
+      Date.parse(ch.createdAt) < emptyCutoff
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function pruneStaleVoiceParticipants(db: DatabaseSchema): boolean {
-  const cutoff = Date.now() - STALE_PARTICIPANT_MS;
+  const now = Date.now();
+  const cutoff = now - STALE_PARTICIPANT_MS;
+  const emptyCutoff = now - EMPTY_PLAYER_ROOM_GRACE_MS;
   let mutated = false;
+  const toDelete: string[] = [];
+
   for (const ch of db.voiceChannels ?? []) {
     const before = ch.participants.length;
     ch.participants = ch.participants.filter(
       (p) => Date.parse(p.lastSeenAt) >= cutoff
     );
-    if (ch.participants.length !== before) mutated = true;
+    const dropped = ch.participants.length !== before;
+    if (dropped) mutated = true;
+
+    if (ch.kind === "VOICE" && !isStaffOwnedVoiceChannel(db, ch) && ch.participants.length === 0) {
+      if (dropped || Date.parse(ch.createdAt) < emptyCutoff) {
+        toDelete.push(ch.id);
+      }
+    }
   }
+
+  for (const id of toDelete) {
+    if (deleteChannelIfEmptyPlayerVoice(db, id)) mutated = true;
+  }
+
   return mutated;
 }
 

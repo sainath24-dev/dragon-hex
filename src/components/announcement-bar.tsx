@@ -23,7 +23,7 @@ export function AnnouncementBar() {
         </span>
         <span className="truncate sm:hidden">Daily FF MAX scrims &amp; cups</span>
         <span className="hidden truncate sm:inline">
-          Daily Free Fire MAX scrims &amp; tournaments — register your squad directly
+          Daily Free Fire MAX scrims &amp; tournaments
         </span>
         <Link
           href="/tournaments"

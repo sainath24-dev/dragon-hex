@@ -43,7 +43,7 @@ export default async function HomePage() {
             <p className="type-eyebrow text-[#74717a]">[ PLATFORM ]</p>
             <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
               <h2 className="type-h1 max-w-[700px] text-[#18171d]">
-                Run every match in one place.
+                Play. Track. Win.
               </h2>
               <Link
                 href="/tournaments"
@@ -60,8 +60,8 @@ export default async function HomePage() {
               <article className="flex h-full flex-col border border-[#d1d0d3] bg-[#fcfbfc]">
                 <div className="dither-card-header flex h-[220px] flex-col justify-between p-6 text-[#fcfbfc]">
                   <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#fcfbfc]/80">
-                    <span>[ REALTIME SSE ]</span>
-                    <span>FFWS 12-TEAM</span>
+                    <span>[ LIVE TABLE ]</span>
+                    <span>12 TEAMS</span>
                   </div>
                   <div className="border border-white/15 bg-[#18171d]/90 p-4 font-mono text-[12px]">
                     <div className="flex justify-between border-b border-[#45424d] pb-2 text-[#a2a1a6]">
@@ -84,11 +84,10 @@ export default async function HomePage() {
                 <div className="flex flex-1 flex-col p-5 sm:p-8">
                   <p className="type-eyebrow-sm text-[#74717a]">[ LIVE STANDINGS ]</p>
                   <h3 className="type-h3 mt-2 text-[#18171d]">
-                    Auto-updating points table &amp; OBS overlays
+                    Live points table
                   </h3>
                   <p className="mt-3 text-[15px] leading-6 text-[#74717a]">
-                    Scores update live after every match with automatic Booyah, kill, and
-                    placement tiebreakers.
+                    Points update after every match with auto tiebreakers.
                   </p>
                   <div className="mt-auto pt-6">
                     <Link href="/live" className="btn-tertiary">
@@ -104,30 +103,28 @@ export default async function HomePage() {
               <article className="flex h-full flex-col border border-[#d1d0d3] bg-[#fcfbfc]">
                 <div className="dither-card-header flex h-[220px] flex-col justify-between p-6 text-[#fcfbfc]">
                   <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#fcfbfc]/80">
-                    <span>[ LOBBY CONTROL ]</span>
-                    <span>DIRECT SLOTS</span>
+                    <span>[ SCRIMS ]</span>
+                    <span>OPEN SLOTS</span>
                   </div>
                   <div className="border border-white/15 bg-[#18171d]/90 p-4 font-mono text-[12px]">
                     <div className="flex items-center justify-between text-[#fcfbfc]">
-                      <span>SQUAD REGISTRATION</span>
+                      <span>SQUAD SIGN-UP</span>
                       <span className="rounded-full bg-[#fcdfd2] px-2 py-0.5 text-[10px] font-[660] text-[#18171d]">
-                        DIRECT
+                        FREE
                       </span>
                     </div>
                     <p className="mt-2 text-[#a2a1a6]">
-                      Room ID &amp; password stay locked until admins release them to registered
-                      squads.
+                      Room ID unlocks before match start.
                     </p>
                   </div>
                 </div>
                 <div className="flex flex-1 flex-col p-5 sm:p-8">
                   <p className="type-eyebrow-sm text-[#74717a]">[ TOURNAMENTS &amp; SCRIMS ]</p>
                   <h3 className="type-h3 mt-2 text-[#18171d]">
-                    Direct squad sign-ups with Room ID vault
+                    Easy squad sign-ups
                   </h3>
                   <p className="mt-3 text-[15px] leading-6 text-[#74717a]">
-                    Create squads, book scrim slots, chat with lobby hosts, and submit POV links
-                    without payment gate clutter.
+                    Book scrim slots, get Room IDs, and chat with lobby hosts.
                   </p>
                   <div className="mt-auto pt-6">
                     <Link href="/scrims" className="btn-tertiary">
@@ -157,11 +154,10 @@ export default async function HomePage() {
               <div className="flex flex-col justify-center p-5 sm:p-8 lg:col-span-7 lg:p-10">
                 <p className="type-eyebrow-sm text-[#74717a]">[ LEADERBOARD ]</p>
                 <h3 className="type-h3 mt-2 text-[#18171d]">
-                  Track your squad rank across every cup and daily scrim
+                  Weekly &amp; all-time rankings
                 </h3>
                 <p className="mt-3 max-w-[540px] text-[15px] leading-6 text-[#74717a]">
-                  Compare weekly, monthly, and all-time standings, Booyahs, and kills. Find open
-                  players for your roster directly on the LFT directory.
+                  See top squads, top fraggers, and players looking for a team.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-6">
                   <Link href="/leaderboard" className="btn-primary">
@@ -180,9 +176,9 @@ export default async function HomePage() {
           <CinematicReveal delay={0.14}>
             <div className="mt-6 flex min-h-[150px] flex-col justify-between gap-5 bg-[#18171d] p-5 text-[#fcfbfc] sm:p-8 md:flex-row md:items-center md:p-10">
               <div>
-                <p className="type-eyebrow-sm text-[#a2a1a6]">[ VOICE &amp; MOBILE ALERTS ]</p>
+                <p className="type-eyebrow-sm text-[#a2a1a6]">[ VOICE &amp; ALERTS ]</p>
                 <h3 className="type-h4 mt-2 text-[#fcfbfc]">
-                  Squad voice rooms and instant Room ID notifications on your phone.
+                  Squad voice rooms &amp; Room ID alerts on your phone.
                 </h3>
               </div>
               <div className="flex shrink-0 flex-wrap gap-3">
@@ -283,22 +279,22 @@ export default async function HomePage() {
               {
                 icon: Trophy,
                 title: "Tournaments",
-                body: "Squad slots, custom rooms, and Room ID & password release.",
+                body: "Quick sign-ups and Room ID release.",
               },
               {
                 icon: Radio,
-                title: "Live Broadcast",
-                body: "Real-time points table updates with OBS browser overlays.",
+                title: "Live Scores",
+                body: "Points table updates after every match.",
               },
               {
                 icon: Mic,
                 title: "Voice Chat",
-                body: "Squad and lobby voice channels inside the browser.",
+                body: "Talk with your squad right in the browser.",
               },
               {
                 icon: ShieldCheck,
                 title: "Fair Play",
-                body: "Mobile-only rules, POV checks, and ban controls.",
+                body: "Mobile-only rules and POV checks.",
               },
             ].map((item) => {
               const Icon = item.icon;
@@ -318,13 +314,12 @@ export default async function HomePage() {
       <section className="relative bg-[#18171d] py-14 text-[#fcfbfc] sm:py-24 lg:py-28">
         <div className="mx-auto max-w-[1170px] px-4 sm:px-6">
           <CinematicReveal>
-            <p className="type-eyebrow text-[#a2a1a6]">[ SCORING ENGINE ]</p>
+            <p className="type-eyebrow text-[#a2a1a6]">[ POINTS SYSTEM ]</p>
             <h2 className="type-h1 mt-3 max-w-[760px] text-[#fcfbfc]">
-              One scoring table, zero manual math.
+              Simple scoring.
             </h2>
             <p className="mt-4 max-w-[600px] text-[18px] leading-[26px] text-[#a2a1a6]">
-              Official Free Fire 12-team placement points plus 1 point per kill. Tiebreakers run
-              automatically on every update.
+              12-team placement points + 1 point per kill.
             </p>
           </CinematicReveal>
 
@@ -387,8 +382,8 @@ export default async function HomePage() {
           <div className="mt-24 border-t border-[#45424d] pt-16">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="type-eyebrow text-[#a2a1a6]">[ PLATFORM TOTALS ]</p>
-                <h2 className="type-h2 mt-2 text-[#fcfbfc]">Live database counts</h2>
+                <p className="type-eyebrow text-[#a2a1a6]">[ STATS ]</p>
+                <h2 className="type-h2 mt-2 text-[#fcfbfc]">Live stats</h2>
               </div>
               <Link href="/leaderboard" className="btn-tertiary-on-dark">
                 <span>View rankings</span>
@@ -398,10 +393,10 @@ export default async function HomePage() {
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { label: "[ TOURNAMENTS ]", value: String(db.tournaments.length), caption: "Published lobbies" },
-                { label: "[ SQUADS ]", value: String(db.teams.length), caption: "Registered rosters" },
-                { label: "[ PLAYERS ]", value: String(playerCount), caption: "Verified player accounts" },
-                { label: "[ PRIZE POOLS ]", value: formatInr(totalPrizeInr), caption: "Admin-tracked totals" },
+                { label: "[ TOURNAMENTS ]", value: String(db.tournaments.length), caption: "Open & past" },
+                { label: "[ SQUADS ]", value: String(db.teams.length), caption: "Registered teams" },
+                { label: "[ PLAYERS ]", value: String(playerCount), caption: "Active accounts" },
+                { label: "[ PRIZE POOLS ]", value: formatInr(totalPrizeInr), caption: "Total prizes" },
               ].map((stat, idx) => (
                 <div
                   key={stat.label}
@@ -462,7 +457,7 @@ export default async function HomePage() {
             Ready to drop in?
           </h2>
           <p className="mx-auto mt-5 max-w-[540px] text-[20px] leading-[29px] text-[#74717a]">
-            Create your squad account, join daily scrims, and track live points in real time.
+            Sign up, join a scrim, and play.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-6">
             <Link href="/register" className="btn-primary">

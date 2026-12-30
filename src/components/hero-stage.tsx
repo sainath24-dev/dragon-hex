@@ -43,7 +43,7 @@ export function HeroStage({
         className="pointer-events-none absolute right-6 top-24 hidden select-none font-mono text-[11px] uppercase tracking-[0.35em] text-[#45424d] xl:block"
         style={{ writingMode: "vertical-rl" }}
       >
-        BUILD WITH DRAGONHEX
+        DRAGONHEX ESPORTS
       </div>
 
       <div className="relative z-10 mx-auto grid min-h-[540px] max-w-[1170px] items-center gap-10 px-4 py-14 sm:min-h-[640px] sm:gap-12 sm:px-6 sm:py-20 lg:min-h-[760px] lg:grid-cols-12 lg:py-28">
@@ -86,8 +86,7 @@ export function HeroStage({
             transition={{ duration: 0.5, delay: 0.16 }}
             className="mt-5 max-w-[540px] text-[17px] font-normal leading-[26px] tracking-[-0.015em] text-[#a2a1a6] sm:mt-6 sm:text-[22px] sm:leading-[31px] lg:text-[24px]"
           >
-            Tournaments, daily scrims, live points tables, and squad voice rooms — built in one
-            clean console.
+            Tournaments, daily scrims, live points, and squad voice.
           </motion.p>
 
           <motion.div
@@ -127,7 +126,7 @@ export function HeroStage({
               <span className="brand-gradient-text font-mono text-[13px] font-medium">LIVE</span>
             </div>
             <p className="mt-3 text-[18px] font-[660] leading-7 text-[#fcfbfc]">
-              Watch tournaments live and track auto-updating points tables in real time.
+              Watch matches live with instant points updates.
             </p>
             <span className="mt-4 inline-flex items-center gap-1 text-[14px] text-[#fcfbfc] opacity-80 transition group-hover:translate-x-0.5 group-hover:opacity-100">
               Watch live <ChevronRight className="h-4 w-4" />
@@ -143,7 +142,7 @@ export function HeroStage({
               <span className="font-mono text-[12px] text-[#fc6d26]">ROOMS</span>
             </div>
             <p className="mt-3 text-[18px] font-[660] leading-7 text-[#fcfbfc]">
-              Direct squad registration with Room ID &amp; password release for verified teams.
+              Quick squad sign-up with Room ID &amp; password.
             </p>
             <span className="mt-4 inline-flex items-center gap-1 text-[14px] text-[#fcfbfc] opacity-80 transition group-hover:translate-x-0.5 group-hover:opacity-100">
               View schedule <ChevronRight className="h-4 w-4" />

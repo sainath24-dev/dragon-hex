@@ -193,7 +193,7 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
       } catch (err) {
         const detail = err instanceof Error ? err.message : "Could not reach LiveKit Cloud.";
         pushToast({ tone: "error", title: "Connection failed", detail });
-        setStatusNote(`LiveKit error: ${detail}`);
+        setStatusNote(`Could not connect: ${detail}`);
         await cleanup();
         setConnecting(false);
         return;
@@ -221,7 +221,7 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
       } catch (err) {
         setMuted(true);
         const msg = err instanceof Error ? err.message : "Microphone blocked.";
-        setStatusNote(`Listening only — mic unavailable (${msg}).`);
+        setStatusNote("Listening only. Allow mic access to talk.");
       }
 
       syncParticipants(room);
@@ -229,7 +229,7 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
       setConnected(true);
       if (micOk) {
         setMuted(false);
-        setStatusNote(`LiveKit connected: ${res.data.roomName}`);
+        setStatusNote("Connected.");
       }
       pushToast({ tone: "success", title: "Voice connected", detail: `Joined ${title}` });
       setConnecting(false);
@@ -382,7 +382,7 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
           <div className="space-y-4">
             <div className="flex items-center justify-between border border-[#d1d0d3] bg-[#f2f1f5] px-4 py-2.5 text-[12px]">
               <span className="font-mono uppercase text-[#18171d]">
-                {mode === "livekit" ? "[ LIVEKIT CONNECTED ]" : "[ LOCAL MIC PREVIEW ]"}
+                {mode === "livekit" ? "[ CONNECTED ]" : "[ MIC TEST ]"}
               </span>
               <span className="flex items-center gap-2 font-mono text-[11px] text-[#74717a]">
                 <Volume2 className="h-3.5 w-3.5 text-[#7759c2]" />
@@ -445,7 +445,7 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
           </div>
         ) : (
           <p className="text-[14px] leading-[22px] text-[#74717a]">
-            Voice room for your squad, lobby check-in, or staff. Click Join voice to connect.
+            Click Join voice to talk with your squad.
           </p>
         )}
       </div>

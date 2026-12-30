@@ -3,7 +3,11 @@ import { requireAuth } from "@/lib/auth";
 import { broadcastVoiceEvent } from "@/lib/realtime";
 import { mutateDb } from "@/lib/store";
 import { voicePresenceSchema } from "@/lib/validation";
-import { ensureSystemVoiceChannels, pruneStaleVoiceParticipants } from "@/lib/voice-channels";
+import {
+  deleteChannelIfEmptyPlayerVoice,
+  ensureSystemVoiceChannels,
+  pruneStaleVoiceParticipants,
+} from "@/lib/voice-channels";
 
 export async function POST(
   request: Request,
@@ -47,10 +51,18 @@ export async function POST(
     }
 
     // Remove user from any other voice room first (single active voice channel like Discord)
+    const emptiedIds: string[] = [];
     for (const ch of db.voiceChannels) {
       if (ch.id !== target.id) {
+        const before = ch.participants.length;
         ch.participants = ch.participants.filter((p) => p.userId !== auth.user.id);
+        if (before > 0 && ch.participants.length === 0) {
+          emptiedIds.push(ch.id);
+        }
       }
+    }
+    for (const emptiedId of emptiedIds) {
+      deleteChannelIfEmptyPlayerVoice(db, emptiedId);
     }
 
     if (!existing) {

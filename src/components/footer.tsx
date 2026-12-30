@@ -103,8 +103,7 @@ export function Footer() {
         <div className="mt-14 border-t border-[#45424d] pt-6 text-[13px] leading-[22px] text-[#a2a1a6]">
           <p>{SITE_CONFIG.gameDisclaimer}</p>
           <p className="mt-2">
-            © {new Date().getFullYear()} {SITE_CONFIG.legalEntity}. All competitive events are
-            skill-based Free Fire tournaments with direct squad registration.
+            © {new Date().getFullYear()} {SITE_CONFIG.legalEntity}. Free Fire tournaments &amp; scrims.
           </p>
         </div>
       </div>
