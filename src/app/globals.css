@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap');
 @import "tailwindcss";
 
 @theme inline {
@@ -523,4 +524,57 @@ body.obs-overlay-mode {
     rgba(255, 255, 255, 0) 100%
   );
   animation: gfxSheenSweep 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* ===== FFWS / LAN Broadcast Geometry & Typography (OBS Overlays only) ===== */
+.bc-display {
+  font-family: 'Barlow Condensed', system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.bc-hud {
+  font-family: 'Rajdhani', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.bc-chamfer {
+  clip-path: polygon(
+    22px 0%,
+    100% 0%,
+    100% calc(100% - 22px),
+    calc(100% - 22px) 100%,
+    0% 100%,
+    0% 22px
+  );
+}
+
+.bc-chamfer-sm {
+  clip-path: polygon(
+    12px 0%,
+    100% 0%,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0% 100%,
+    0% 12px
+  );
+}
+
+.bc-slant-pill {
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+
+.bc-row-slant {
+  clip-path: polygon(0% 0%, calc(100% - 10px) 0%, 100% 100%, 0% 100%);
+}
+
+.bc-carbon {
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 2px,
+      transparent 2px,
+      transparent 10px
+    );
 }
