@@ -15,6 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { BroadcastFxLayer, type BroadcastFxLevel } from "@/components/broadcast-fx-layer";
 import { PixelMosaic } from "@/components/pixel-mosaic";
 import {
   resolveBroadcastScene,
@@ -49,6 +50,7 @@ export default function ObsOverlayPage({
   const [data, setData] = useState<LiveTournamentPayload | null>(null);
   const [scene, setScene] = useState<BroadcastSceneKey>("standings");
   const [themeSpec, setThemeSpec] = useState<BroadcastThemeSpec>(() => resolveBroadcastTheme("dark"));
+  const [fxLevel, setFxLevel] = useState<BroadcastFxLevel>("high");
   const [rushTarget, setRushTarget] = useState(80);
   const [casterNames, setCasterNames] = useState<[string, string]>(["Caster 01", "Analyst 02"]);
   const [secondsLeft, setSecondsLeft] = useState(300);
@@ -57,6 +59,10 @@ export default function ObsOverlayPage({
     const qs = new URLSearchParams(window.location.search);
     setScene(resolveBroadcastScene(qs.get("scene")));
     setThemeSpec(resolveBroadcastTheme(qs.get("theme")));
+    const rawFx = qs.get("fx");
+    if (rawFx === "off" || rawFx === "low" || rawFx === "high") {
+      setFxLevel(rawFx);
+    }
 
     const targetParam = Number(qs.get("target"));
     if (Number.isFinite(targetParam) && targetParam >= 10 && targetParam <= 500) {
@@ -144,15 +150,20 @@ export default function ObsOverlayPage({
   );
 
   return (
-    <div className="pointer-events-none fixed inset-0 overflow-hidden bg-transparent p-5 sm:p-7 font-sans">
+    <div className="gfx-3d-stage pointer-events-none fixed inset-0 overflow-hidden bg-transparent p-5 sm:p-7 font-sans">
+      <BroadcastFxLayer themeKey={t.key} level={fxLevel} />
+      <div className="relative z-10 h-full w-full">
       {/* 1. STARTING SOON / COUNTDOWN */}
       {scene === "starting" && (
         <div className="flex h-full w-full items-center justify-center">
           <motion.div
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="w-full max-w-[1260px] overflow-hidden border shadow-2xl backdrop-blur-md"
-            style={panelFrameStyle}
+            className={`${fxLevel === "high" ? "gfx-3d-card gfx-sheen-layer" : fxLevel === "low" ? "gfx-sheen-layer" : ""} w-full max-w-[1260px] overflow-hidden border shadow-2xl backdrop-blur-md`}
+            style={{
+              ...panelFrameStyle,
+              boxShadow: `0 24px 80px rgba(0,0,0,0.6), 0 0 42px ${t.accentHex}33`,
+            }}
           >
             {renderAccentRule(5)}
             <div
@@ -398,7 +409,7 @@ export default function ObsOverlayPage({
           <motion.div
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="w-full max-w-[1320px] overflow-hidden border shadow-2xl backdrop-blur-md"
+            className={`${fxLevel === "high" ? "gfx-3d-card gfx-sheen-layer" : fxLevel === "low" ? "gfx-sheen-layer" : ""} w-full max-w-[1320px] overflow-hidden border shadow-2xl backdrop-blur-md`}
             style={panelFrameStyle}
           >
             {renderAccentRule(4)}
@@ -639,7 +650,7 @@ export default function ObsOverlayPage({
           <motion.div
             initial={{ scale: 0.94, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-[980px] overflow-hidden border shadow-2xl"
+            className={`${fxLevel === "high" ? "gfx-3d-card gfx-sheen-layer" : fxLevel === "low" ? "gfx-sheen-layer" : ""} w-full max-w-[980px] overflow-hidden border shadow-2xl`}
             style={panelFrameStyle}
           >
             <div
@@ -690,7 +701,7 @@ export default function ObsOverlayPage({
           <motion.div
             initial={{ y: 28, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="w-full max-w-[1160px] overflow-hidden border shadow-2xl backdrop-blur-md"
+            className={`${fxLevel === "high" ? "gfx-3d-card gfx-sheen-layer" : fxLevel === "low" ? "gfx-sheen-layer" : ""} w-full max-w-[1160px] overflow-hidden border shadow-2xl backdrop-blur-md`}
             style={panelFrameStyle}
           >
             <div
@@ -924,7 +935,7 @@ export default function ObsOverlayPage({
           <motion.div
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="w-full max-w-[1320px] overflow-hidden border shadow-2xl backdrop-blur-md"
+            className={`${fxLevel === "high" ? "gfx-3d-card gfx-sheen-layer" : fxLevel === "low" ? "gfx-sheen-layer" : ""} w-full max-w-[1320px] overflow-hidden border shadow-2xl backdrop-blur-md`}
             style={panelFrameStyle}
           >
             {renderAccentRule(4)}
@@ -1013,7 +1024,7 @@ export default function ObsOverlayPage({
           <motion.div
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="w-full max-w-[1160px] overflow-hidden border shadow-2xl backdrop-blur-md"
+            className={`${fxLevel === "high" ? "gfx-3d-card gfx-sheen-layer" : fxLevel === "low" ? "gfx-sheen-layer" : ""} w-full max-w-[1160px] overflow-hidden border shadow-2xl backdrop-blur-md`}
             style={panelFrameStyle}
           >
             {renderAccentRule(5)}
@@ -1089,6 +1100,7 @@ export default function ObsOverlayPage({
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

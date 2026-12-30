@@ -399,6 +399,10 @@ export interface DatabaseSchema {
   povSubmissions: PovSubmission[];
   disputes?: DisputeReport[];
   newsPosts?: NewsPost[];
+  cafePhotos?: {
+    pcArena?: string;
+    consoleLounge?: string;
+  };
   voiceChannels: VoiceChannel[];
   voiceMessages: VoiceChannelMessage[];
   auditLogs: AuditLog[];

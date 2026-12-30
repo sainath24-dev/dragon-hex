@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Crosshair, Flame, Swords, Trophy } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { BroadcastFxLayer, type BroadcastFxLevel } from "@/components/broadcast-fx-layer";
 import { PixelMosaic } from "@/components/pixel-mosaic";
 import { resolveBroadcastTheme, type BroadcastThemeSpec } from "@/lib/broadcast-config";
 import type { DeskData } from "@/lib/garena-stats";
@@ -17,6 +18,7 @@ import type { DeskData } from "@/lib/garena-stats";
 export default function DeskOverlayPage() {
   const [view, setView] = useState("overall");
   const [themeSpec, setThemeSpec] = useState<BroadcastThemeSpec>(() => resolveBroadcastTheme("dark"));
+  const [fxLevel, setFxLevel] = useState<BroadcastFxLevel>("high");
   const [data, setData] = useState<
     (DeskData & { overlays?: Record<string, boolean>; replay?: Record<string, number> }) | null
   >(null);
@@ -27,6 +29,8 @@ export default function DeskOverlayPage() {
     const params = new URLSearchParams(window.location.search);
     setView(params.get("view") || "overall");
     setThemeSpec(resolveBroadcastTheme(params.get("theme")));
+    const rawFx = params.get("fx");
+    if (rawFx === "off" || rawFx === "low" || rawFx === "high") setFxLevel(rawFx);
 
     const apiQs = new URLSearchParams({
       overlay_token: params.get("token") || "",
@@ -93,15 +97,19 @@ export default function DeskOverlayPage() {
   return (
     <div
       key={animKey}
-      className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden bg-transparent p-8"
+      className="gfx-3d-stage pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden bg-transparent p-8"
     >
+      <BroadcastFxLayer themeKey={t.key} level={fxLevel} />
       {/* OVERALL / CURRENT MATCH STANDINGS */}
       {(view === "overall" || view === "current") && (
         <motion.div
           initial={{ y: 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="w-full max-w-[1320px] overflow-hidden border shadow-2xl backdrop-blur-md"
-          style={panelFrameStyle}
+          className={`${fxLevel === "high" ? "gfx-3d-card gfx-sheen-layer" : fxLevel === "low" ? "gfx-sheen-layer" : ""} relative z-10 w-full max-w-[1320px] overflow-hidden border shadow-2xl backdrop-blur-md`}
+          style={{
+            ...panelFrameStyle,
+            boxShadow: `0 24px 80px rgba(0,0,0,0.6), 0 0 42px ${t.accentHex}33`,
+          }}
         >
           <div style={{ height: 4, width: "100%", backgroundImage: t.headerRule }} />
           <div

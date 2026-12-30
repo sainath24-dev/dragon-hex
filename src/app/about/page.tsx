@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Gamepad2, MapPin, Monitor, Trophy, Users } from "lucide-react";
+import { ChevronRight, Gamepad2, ImagePlus, MapPin, Monitor, Trophy, Users } from "lucide-react";
 import { PixelMosaic } from "@/components/pixel-mosaic";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { readDb } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "About — DragonHex Gaming Cafe & Esports Arena",
@@ -19,7 +22,37 @@ const GAMES_LINEUP = [
   { name: "Tekken 8 & GTA V", tag: "CONSOLE / PC", desc: "Casual hangouts, fighters, and party sessions." },
 ];
 
-export default function AboutPage() {
+function PhotoSlot({
+  src,
+  alt,
+  label,
+}: {
+  src?: string;
+  alt: string;
+  label: string;
+}) {
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        className="aspect-[16/9] w-full border-b border-[#d1d0d3] object-cover"
+      />
+    );
+  }
+  return (
+    <div className="flex aspect-[16/9] w-full flex-col items-center justify-center border-b border-[#d1d0d3] bg-[#f2f1f5] px-6 text-center text-[#74717a]">
+      <ImagePlus className="h-7 w-7 text-[#fc6d26]" strokeWidth={1.6} />
+      <p className="mt-2 font-mono text-[11px] uppercase tracking-wider">[ {label} ]</p>
+      <p className="mt-1 text-[12px]">Upload real photo in Admin → People &amp; Logs → Cafe</p>
+    </div>
+  );
+}
+
+export default async function AboutPage() {
+  const db = await readDb();
+  const photos = db.cafePhotos ?? {};
+
   return (
     <div className="bg-[#fcfbfc] text-[#18171d]">
       {/* Dark Hero */}
@@ -28,54 +61,42 @@ export default function AboutPage() {
         <div className="pointer-events-none absolute bottom-0 right-0 opacity-85">
           <PixelMosaic variant="dark" align="right" />
         </div>
-        <div className="relative z-10 mx-auto grid max-w-[1170px] gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-6">
-            <p className="type-eyebrow text-[#a2a1a6]">[ ABOUT DRAGONHEX ]</p>
-            <h1 className="type-h1 mt-3 text-[#fcfbfc]">
-              Gaming cafe &amp; esports arena.
-            </h1>
-            <p className="mt-4 max-w-[520px] text-[17px] leading-[27px] text-[#a2a1a6]">
-              DragonHex is a gaming lounge and tournament hub in Cuttack, Odisha — built for PC,
-              console, and mobile esports players.
-            </p>
-            <p className="mt-4 inline-flex items-center gap-2 font-mono text-[12px] text-[#fcdfd2]">
-              <MapPin className="h-4 w-4 text-[#fc6d26]" />
-              CDA Sector-12 (Markat Nagar), Cuttack, Odisha 753014
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link href="/tournaments" className="btn-primary-inverse">
-                Browse events
-              </Link>
-              <Link href="/news" className="btn-tertiary-on-dark">
-                <span>Latest news</span>
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <div className="overflow-hidden border border-[#45424d] bg-[#24232a]">
-              <img
-                src="/images/cafe-pc-arena.jpg"
-                alt="DragonHex PC Gaming Arena"
-                className="aspect-[16/9] w-full object-cover"
-              />
-            </div>
+        <div className="relative z-10 mx-auto max-w-[1170px] px-4 sm:px-6">
+          <p className="type-eyebrow text-[#a2a1a6]">[ ABOUT DRAGONHEX ]</p>
+          <h1 className="type-h1 mt-3 max-w-[760px] text-[#fcfbfc]">
+            Gaming cafe &amp; esports arena.
+          </h1>
+          <p className="mt-4 max-w-[580px] text-[17px] leading-[27px] text-[#a2a1a6]">
+            DragonHex is a gaming lounge and tournament hub in Cuttack, Odisha — built for PC,
+            console, and mobile esports players.
+          </p>
+          <p className="mt-4 inline-flex items-center gap-2 font-mono text-[12px] text-[#fcdfd2]">
+            <MapPin className="h-4 w-4 text-[#fc6d26]" />
+            CDA Sector-12 (Markat Nagar), Cuttack, Odisha 753014
+          </p>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link href="/tournaments" className="btn-primary-inverse">
+              Browse events
+            </Link>
+            <Link href="/news" className="btn-tertiary-on-dark">
+              <span>Latest news</span>
+              <ChevronRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Cafe Zones */}
+      {/* Cafe Zones (Real Admin-Uploaded Photos Only) */}
       <section className="mx-auto max-w-[1170px] px-4 py-16 sm:px-6 sm:py-20">
         <p className="type-eyebrow text-[#74717a]">[ OUR SETUP ]</p>
         <h2 className="type-h2 mt-2 text-[#18171d]">Play your way</h2>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <article className="border border-[#d1d0d3] bg-[#fcfbfc]">
-            <img
-              src="/images/cafe-pc-arena.jpg"
-              alt="PC Arena"
-              className="aspect-[16/9] w-full border-b border-[#d1d0d3] object-cover"
+            <PhotoSlot
+              src={photos.pcArena}
+              alt="DragonHex PC Gaming Arena"
+              label="REAL PC ARENA PHOTO"
             />
             <div className="p-6 sm:p-8">
               <Monitor className="h-6 w-6 text-[#fc6d26]" strokeWidth={1.75} />
@@ -87,10 +108,10 @@ export default function AboutPage() {
           </article>
 
           <article className="border border-[#d1d0d3] bg-[#fcfbfc]">
-            <img
-              src="/images/cafe-console-lounge.jpg"
-              alt="Console Lounge"
-              className="aspect-[16/9] w-full border-b border-[#d1d0d3] object-cover"
+            <PhotoSlot
+              src={photos.consoleLounge}
+              alt="DragonHex Console Lounge"
+              label="REAL CONSOLE LOUNGE PHOTO"
             />
             <div className="p-6 sm:p-8">
               <Gamepad2 className="h-6 w-6 text-[#fc6d26]" strokeWidth={1.75} />
@@ -146,7 +167,7 @@ export default function AboutPage() {
             <p className="type-eyebrow-sm text-[#74717a]">[ FOLLOW US ]</p>
             <h2 className="type-h3 mt-2 text-[#18171d]">See the latest from the cafe</h2>
             <p className="mt-1 text-[14px] text-[#74717a]">
-              Event posters, LAN clips, and daily updates on Instagram and YouTube.
+              Event posters, real arena clips, and daily updates on Instagram and YouTube.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

@@ -27,7 +27,8 @@ export function AdminOverlayStudio({
 }) {
   const { pushToast } = useAuth();
   const [scene, setScene] = useState<BroadcastSceneKey>("standings");
-  const [theme, setTheme] = useState<BroadcastThemeKey>("dark");
+  const [theme, setTheme] = useState<BroadcastThemeKey>("ffws_fire");
+  const [fx, setFx] = useState<"high" | "low" | "off">("high");
   const [groupFilter, setGroupFilter] = useState<(typeof GROUPS)[number] | "ALL">("ALL");
   const [mins, setMins] = useState(5);
   const [rushTarget, setRushTarget] = useState(80);
@@ -52,7 +53,7 @@ export function AdminOverlayStudio({
   const activeSceneMeta = BROADCAST_SCENES.find((s) => s.key === scene) ?? BROADCAST_SCENES[0];
   const activeThemeMeta = BROADCAST_THEMES.find((th) => th.key === theme) ?? BROADCAST_THEMES[0];
 
-  const queryParams = new URLSearchParams({ scene, theme });
+  const queryParams = new URLSearchParams({ scene, theme, fx });
   if (activeSceneMeta.extraParam === "mins") queryParams.set("mins", String(mins));
   if (activeSceneMeta.extraParam === "target") queryParams.set("target", String(rushTarget));
   if (activeSceneMeta.extraParam === "casters" && casters.trim()) {
@@ -122,7 +123,7 @@ export function AdminOverlayStudio({
           {/* Compact Controls */}
           <div className="space-y-4 border border-[#45424d] bg-[#24232a] p-4 sm:p-5">
             <div className="grid gap-4 md:grid-cols-12 md:items-end">
-              <div className="md:col-span-5">
+              <div className="md:col-span-4">
                 <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
                   Tournament
                 </label>
@@ -139,7 +140,22 @@ export function AdminOverlayStudio({
                 </select>
               </div>
 
-              <div className="min-w-0 md:col-span-7">
+              <div className="md:col-span-2">
+                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+                  3D &amp; FX
+                </label>
+                <select
+                  value={fx}
+                  onChange={(e) => setFx(e.target.value as "high" | "low" | "off")}
+                  className="h-[42px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 font-mono text-[11px] uppercase text-[#fcfbfc]"
+                >
+                  <option value="high">High FX</option>
+                  <option value="low">Subtle</option>
+                  <option value="off">Off</option>
+                </select>
+              </div>
+
+              <div className="min-w-0 md:col-span-6">
                 <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
                   Theme
                 </label>

@@ -24,6 +24,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { AdminCafePhotos } from "@/components/admin-cafe-photos";
 import { AdminImagePicker } from "@/components/admin-image-picker";
 import { AdminLobbiesManager } from "@/components/admin-lobbies-manager";
 import { AdminNewsManager } from "@/components/admin-news-manager";
@@ -65,6 +66,7 @@ interface AdminOverviewData {
   povSubmissions?: PovSubmission[];
   disputes?: DisputeReport[];
   newsPosts?: NewsPost[];
+  cafePhotos?: { pcArena?: string; consoleLounge?: string };
   scrimSlots?: NormalizedLobby[];
   voiceChannels?: VoiceChannel[];
   auditLogs: AuditLog[];
@@ -108,7 +110,7 @@ const EMPTY_TOURNAMENT_FORM: TournamentFormState = {
 
 type SectionKey = "LIVE" | "TOURNAMENTS" | "LOBBIES" | "OVERLAYS" | "MANAGE";
 type LiveSubTab = "SCORING" | "ROOM" | "STANDINGS" | "COMMS";
-type ManageSubTab = "PLAYERS" | "VOICE" | "POV" | "REPORTS" | "NEWS" | "AUDIT";
+type ManageSubTab = "PLAYERS" | "VOICE" | "POV" | "REPORTS" | "NEWS" | "CAFE" | "AUDIT";
 
 export default function AdminPage() {
   const { user, loading, pushToast } = useAuth();
@@ -1593,6 +1595,7 @@ export default function AdminPage() {
                     { key: "POV", label: `POV (${data.povSubmissions?.length ?? 0})` },
                     { key: "REPORTS", label: `Reports (${openDisputesCount})` },
                     { key: "NEWS", label: `News (${data.newsPosts?.length ?? 0})` },
+                    { key: "CAFE", label: "Cafe Photos" },
                     { key: "AUDIT", label: "Audit Log" },
                   ] as const
                 ).map((st) => (
@@ -2066,6 +2069,15 @@ export default function AdminPage() {
               {manageSub === "NEWS" && (
                 <AdminNewsManager
                   posts={data.newsPosts ?? []}
+                  isAdmin={isAdmin}
+                  onReload={() => loadOverview()}
+                />
+              )}
+
+              {/* Real Cafe Photos */}
+              {manageSub === "CAFE" && (
+                <AdminCafePhotos
+                  initial={data.cafePhotos ?? {}}
                   isAdmin={isAdmin}
                   onReload={() => loadOverview()}
                 />

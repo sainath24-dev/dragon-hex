@@ -29,6 +29,7 @@ export async function GET() {
     povSubmissions: db.povSubmissions.slice(0, 80),
     disputes: (db.disputes ?? []).slice(0, 80),
     newsPosts: (db.newsPosts ?? []).slice(0, 80),
+    cafePhotos: db.cafePhotos ?? {},
     scrimSlots: db.scrimSlots.map(normalizeLobby),
     voiceChannels: db.voiceChannels,
     auditLogs: db.auditLogs.slice(0, 80),
