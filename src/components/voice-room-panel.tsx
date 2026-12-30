@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { HeadphoneOff, Headphones, Mic, MicOff, PhoneOff, Radio, Volume2 } from "lucide-react";
-import { Room, RoomEvent, type Participant } from "livekit-client";
+import { Room, RoomEvent, Track, type Participant, type RemoteTrack } from "livekit-client";
 import { apiFetch } from "@/lib/client-api";
 import { useAuth } from "./providers";
 
@@ -28,13 +28,39 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
   const [mode, setMode] = useState<"idle" | "livekit" | "preview">("idle");
   const [muted, setMuted] = useState(false);
   const [deafened, setDeafened] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
   const [participants, setParticipants] = useState<ParticipantView[]>([]);
   const [statusNote, setStatusNote] = useState("");
 
   const roomRef = useRef<Room | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const audioContainerRef = useRef<HTMLDivElement | null>(null);
+  const attachedAudioElsRef = useRef<Map<string, HTMLMediaElement>>(new Map());
+  const deafenedRef = useRef(false);
   const rafRef = useRef<number | null>(null);
+  deafenedRef.current = deafened;
+
+  const attachRemoteAudioTrack = (track: RemoteTrack) => {
+    if (track.kind !== Track.Kind.Audio || !audioContainerRef.current) return;
+    const key = track.sid || track.mediaStreamTrack?.id;
+    if (key && attachedAudioElsRef.current.has(key)) return;
+    const el = track.attach();
+    el.autoplay = true;
+    el.setAttribute("playsinline", "true");
+    el.muted = deafenedRef.current;
+    el.volume = 1;
+    audioContainerRef.current.appendChild(el);
+    if (key) attachedAudioElsRef.current.set(key, el);
+    void el.play().catch(() => setAudioBlocked(true));
+  };
+
+  const detachRemoteAudioTrack = (track: RemoteTrack) => {
+    const key = track.sid || track.mediaStreamTrack?.id;
+    track.detach().forEach((el) => el.remove());
+    if (key) attachedAudioElsRef.current.delete(key);
+  };
 
   const cleanup = async () => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -43,13 +69,33 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
       mediaStreamRef.current.getTracks().forEach((t) => t.stop());
       mediaStreamRef.current = null;
     }
+    if (audioCtxRef.current) {
+      audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+    attachedAudioElsRef.current.forEach((el) => {
+      el.pause();
+      el.srcObject = null;
+      el.remove();
+    });
+    attachedAudioElsRef.current.clear();
+    if (audioContainerRef.current) audioContainerRef.current.innerHTML = "";
     if (roomRef.current) {
-      await roomRef.current.disconnect();
+      const room = roomRef.current;
       roomRef.current = null;
+      try {
+        room.removeAllListeners();
+        await room.disconnect();
+      } catch {
+        // Ignore disconnect error
+      }
     }
     setConnected(false);
     setMode("idle");
     setMicLevel(0);
+    setMuted(false);
+    setDeafened(false);
+    setAudioBlocked(false);
     setParticipants([]);
   };
 
@@ -98,35 +144,94 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
     }
 
     if (res.data.mode === "livekit" && res.data.serverUrl && res.data.token) {
+      const room = new Room({
+        adaptiveStream: true,
+        dynacast: true,
+        audioCaptureDefaults: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      roomRef.current = room;
+
+      room.on(RoomEvent.TrackSubscribed, (track) => {
+        if (roomRef.current === room && track.kind === Track.Kind.Audio) {
+          attachRemoteAudioTrack(track as RemoteTrack);
+        }
+      });
+      room.on(RoomEvent.TrackUnsubscribed, (track) => {
+        if (roomRef.current === room && track.kind === Track.Kind.Audio) {
+          detachRemoteAudioTrack(track as RemoteTrack);
+        }
+      });
+      room.on(RoomEvent.ParticipantConnected, () => {
+        if (roomRef.current === room) syncParticipants(room);
+      });
+      room.on(RoomEvent.ParticipantDisconnected, () => {
+        if (roomRef.current === room) syncParticipants(room);
+      });
+      room.on(RoomEvent.ActiveSpeakersChanged, () => {
+        if (roomRef.current === room) syncParticipants(room);
+      });
+      room.on(RoomEvent.TrackMuted, () => {
+        if (roomRef.current === room) syncParticipants(room);
+      });
+      room.on(RoomEvent.TrackUnmuted, () => {
+        if (roomRef.current === room) syncParticipants(room);
+      });
+      room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
+        if (roomRef.current === room) setAudioBlocked(!room.canPlaybackAudio);
+      });
+      room.on(RoomEvent.Disconnected, () => {
+        if (roomRef.current !== room) return;
+        void cleanup();
+      });
+
       try {
-        const room = new Room({ adaptiveStream: true, dynacast: true });
-        roomRef.current = room;
-
-        room.on(RoomEvent.ParticipantConnected, () => syncParticipants(room));
-        room.on(RoomEvent.ParticipantDisconnected, () => syncParticipants(room));
-        room.on(RoomEvent.ActiveSpeakersChanged, () => syncParticipants(room));
-        room.on(RoomEvent.TrackMuted, () => syncParticipants(room));
-        room.on(RoomEvent.TrackUnmuted, () => syncParticipants(room));
-        room.on(RoomEvent.Disconnected, () => {
-          setConnected(false);
-          setMode("idle");
-        });
-
         await room.connect(res.data.serverUrl, res.data.token);
-        await room.localParticipant.setMicrophoneEnabled(true);
-        syncParticipants(room);
-        setMode("livekit");
-        setConnected(true);
-        setStatusNote(`LiveKit connected: ${res.data.roomName}`);
-        pushToast({ tone: "success", title: "Voice connected", detail: `Joined ${title}` });
-      } catch {
-        pushToast({
-          tone: "error",
-          title: "Connection failed",
-          detail: "Check microphone permissions and LiveKit Cloud URL.",
-        });
+      } catch (err) {
+        const detail = err instanceof Error ? err.message : "Could not reach LiveKit Cloud.";
+        pushToast({ tone: "error", title: "Connection failed", detail });
+        setStatusNote(`LiveKit error: ${detail}`);
         await cleanup();
+        setConnecting(false);
+        return;
       }
+
+      room.remoteParticipants.forEach((participant) => {
+        participant.audioTrackPublications.forEach((pub) => {
+          if (pub.track && pub.track.kind === Track.Kind.Audio) {
+            attachRemoteAudioTrack(pub.track as RemoteTrack);
+          }
+        });
+      });
+
+      try {
+        await room.startAudio();
+        setAudioBlocked(!room.canPlaybackAudio);
+      } catch {
+        setAudioBlocked(true);
+      }
+
+      let micOk = false;
+      try {
+        await room.localParticipant.setMicrophoneEnabled(true);
+        micOk = true;
+      } catch (err) {
+        setMuted(true);
+        const msg = err instanceof Error ? err.message : "Microphone blocked.";
+        setStatusNote(`Listening only — mic unavailable (${msg}).`);
+      }
+
+      syncParticipants(room);
+      setMode("livekit");
+      setConnected(true);
+      if (micOk) {
+        setMuted(false);
+        setStatusNote(`LiveKit connected: ${res.data.roomName}`);
+      }
+      pushToast({ tone: "success", title: "Voice connected", detail: `Joined ${title}` });
       setConnecting(false);
       return;
     }
@@ -145,6 +250,7 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         mediaStreamRef.current = stream;
         const audioCtx = new AudioContext();
+        audioCtxRef.current = audioCtx;
         const analyser = audioCtx.createAnalyser();
         const source = audioCtx.createMediaStreamSource(stream);
         source.connect(analyser);
@@ -171,11 +277,17 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
 
   const toggleMute = async () => {
     const next = !muted;
-    setMuted(next);
     if (roomRef.current && mode === "livekit") {
-      await roomRef.current.localParticipant.setMicrophoneEnabled(!next);
-      syncParticipants(roomRef.current);
+      try {
+        await roomRef.current.localParticipant.setMicrophoneEnabled(!next);
+        syncParticipants(roomRef.current);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Allow microphone permission.";
+        pushToast({ tone: "error", title: "Could not enable mic", detail: msg });
+        return;
+      }
     }
+    setMuted(next);
     if (mediaStreamRef.current) {
       mediaStreamRef.current.getAudioTracks().forEach((t) => {
         t.enabled = !next;
@@ -183,8 +295,31 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
     }
   };
 
+  const toggleDeafen = () => {
+    const next = !deafenedRef.current;
+    deafenedRef.current = next;
+    setDeafened(next);
+    attachedAudioElsRef.current.forEach((el) => {
+      el.muted = next;
+    });
+  };
+
+  const unlockAudio = async () => {
+    try {
+      if (roomRef.current) await roomRef.current.startAudio();
+      attachedAudioElsRef.current.forEach((el) => {
+        el.muted = deafenedRef.current;
+        void el.play().catch(() => {});
+      });
+      setAudioBlocked(false);
+    } catch {
+      pushToast({ tone: "error", title: "Audio blocked", detail: "Check browser sound settings." });
+    }
+  };
+
   return (
     <div className="border border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d]">
+      <div ref={audioContainerRef} className="sr-only" aria-hidden="true" />
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d1d0d3] bg-[#f2f1f5] px-5 py-4">
         <div>
           <div className="flex items-center gap-2.5">
@@ -220,7 +355,7 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
             </button>
             <button
               type="button"
-              onClick={() => setDeafened((v) => !v)}
+              onClick={toggleDeafen}
               className={`rounded-[4px] border px-3 py-2 text-xs transition ${
                 deafened
                   ? "border-[#fc6d26] bg-[#fcdfd2] text-[#18171d]"
@@ -295,6 +430,16 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
                 );
               })}
             </div>
+
+            {audioBlocked && mode === "livekit" && (
+              <button
+                type="button"
+                onClick={unlockAudio}
+                className="inline-flex h-[38px] items-center gap-2 rounded-[4px] bg-[#18171d] px-4 text-[13px] font-[600] text-[#fcfbfc]"
+              >
+                <Volume2 className="h-4 w-4" /> Enable speaker audio
+              </button>
+            )}
 
             {statusNote && <p className="text-[13px] text-[#74717a]">{statusNote}</p>}
           </div>

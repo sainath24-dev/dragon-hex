@@ -11,11 +11,24 @@ export async function GET(request: Request) {
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 
-  const initialChannels = await mutateDb((db) => {
-    ensureSystemVoiceChannels(db);
-    pruneStaleVoiceParticipants(db);
-    return db.voiceChannels;
-  });
+  const db = await readDb();
+  const needsWrite =
+    !db.voiceChannels ||
+    !db.voiceMessages ||
+    db.voiceChannels.some((ch) =>
+      ch.participants.some((p) => Date.parse(p.lastSeenAt) < Date.now() - 90_000)
+    ) ||
+    ["sys-find-team-chat", "sys-custom-idp-chat", "sys-find-team-voice", "sys-custom-idp-voice"].some(
+      (sysId) => !(db.voiceChannels ?? []).some((c) => c.id === sysId)
+    );
+
+  const initialChannels = needsWrite
+    ? await mutateDb((draft) => {
+        ensureSystemVoiceChannels(draft);
+        pruneStaleVoiceParticipants(draft);
+        return draft.voiceChannels;
+      })
+    : db.voiceChannels;
 
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | undefined;

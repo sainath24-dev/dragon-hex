@@ -19,9 +19,9 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { Room, RoomEvent } from "livekit-client";
+import { Room, RoomEvent, Track, type RemoteTrack } from "livekit-client";
 import { useAuth } from "./providers";
-import { apiFetch } from "@/lib/client-api";
+import { apiFetch, readCsrfCookie } from "@/lib/client-api";
 import { SITE_CONFIG } from "@/lib/site-config";
 import type { VoiceChannel, VoiceChannelMessage } from "@/lib/types";
 
@@ -59,17 +59,27 @@ export function DiscordVoiceServer() {
   const [voiceMode, setVoiceMode] = useState<"idle" | "livekit" | "preview">("idle");
   const [muted, setMuted] = useState(false);
   const [deafened, setDeafened] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
+  const [speakingIds, setSpeakingIds] = useState<Set<string>>(() => new Set());
+  const [lkParticipantMutes, setLkParticipantMutes] = useState<Record<string, boolean>>({});
   const [micLevel, setMicLevel] = useState(0);
   const [voiceNote, setVoiceNote] = useState("");
+  const [voiceError, setVoiceError] = useState("");
+  const [streamConnected, setStreamConnected] = useState(false);
 
   const roomRef = useRef<Room | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const audioContainerRef = useRef<HTMLDivElement | null>(null);
+  const attachedAudioElsRef = useRef<Map<string, HTMLMediaElement>>(new Map());
+  const deafenedRef = useRef(false);
   const rafRef = useRef<number | null>(null);
   const heartbeatRef = useRef<number | null>(null);
   const activeVoiceIdRef = useRef<string | null>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
   activeVoiceIdRef.current = activeVoiceId;
+  deafenedRef.current = deafened;
 
   const isStaff =
     user?.role === "ADMIN" || user?.role === "SUPER_ADMIN" || user?.role === "SCORER";
@@ -95,9 +105,25 @@ export function DiscordVoiceServer() {
     }
   }, []);
 
+  const refreshChannels = useCallback(async () => {
+    const res = await apiFetch<{ channels: VoiceChannel[] }>("/api/voice/channels");
+    if (res.ok && Array.isArray(res.data.channels)) {
+      setChannels(res.data.channels);
+    }
+  }, []);
+
   useEffect(() => {
     if (!user) return;
+    let alive = true;
+    refreshChannels();
+
     const es = new EventSource("/api/voice/stream");
+    es.onopen = () => {
+      if (alive) setStreamConnected(true);
+    };
+    es.onerror = () => {
+      if (alive) setStreamConnected(false);
+    };
     es.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data) as
@@ -120,10 +146,20 @@ export function DiscordVoiceServer() {
         // Ignore malformed frame
       }
     };
+
+    // Fallback poll so channel presence & chat stay synced on serverless even if SSE drops
+    const poll = window.setInterval(() => {
+      if (!alive || es.readyState === EventSource.OPEN) return;
+      refreshChannels();
+    }, 5000);
+
     return () => {
+      alive = false;
+      window.clearInterval(poll);
       es.close();
+      setStreamConnected(false);
     };
-  }, [user]);
+  }, [user, refreshChannels]);
 
   useEffect(() => {
     if (user && selectedChannel) {
@@ -135,44 +171,151 @@ export function DiscordVoiceServer() {
     chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [currentMessages.length, selectedChannel?.id]);
 
-  const teardownAudio = useCallback(async (notifyServer = true) => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
-    if (heartbeatRef.current) window.clearInterval(heartbeatRef.current);
-    heartbeatRef.current = null;
+  const attachRemoteAudioTrack = useCallback((track: RemoteTrack) => {
+    if (track.kind !== Track.Kind.Audio) return;
+    const container = audioContainerRef.current;
+    if (!container) return;
+    const key = track.sid || track.mediaStreamTrack?.id;
+    if (key && attachedAudioElsRef.current.has(key)) return;
 
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    }
-    if (roomRef.current) {
-      try {
-        await roomRef.current.disconnect();
-      } catch {
-        // Ignore
-      }
-      roomRef.current = null;
-    }
+    const el = track.attach();
+    el.autoplay = true;
+    el.setAttribute("playsinline", "true");
+    el.muted = deafenedRef.current;
+    el.volume = 1;
+    container.appendChild(el);
+    if (key) attachedAudioElsRef.current.set(key, el);
+    void el.play().catch(() => {
+      setAudioBlocked(true);
+    });
+  }, []);
 
-    const prevId = activeVoiceIdRef.current;
-    setActiveVoiceId(null);
-    setVoiceMode("idle");
-    setMicLevel(0);
-    setMuted(false);
-    setVoiceNote("");
+  const detachRemoteAudioTrack = useCallback((track: RemoteTrack) => {
+    const key = track.sid || track.mediaStreamTrack?.id;
+    track.detach().forEach((el) => el.remove());
+    if (key) attachedAudioElsRef.current.delete(key);
+  }, []);
 
-    if (notifyServer && prevId) {
-      await apiFetch(`/api/voice/channels/${encodeURIComponent(prevId)}/leave`, {
-        method: "POST",
-      });
+  const clearAttachedAudio = useCallback(() => {
+    attachedAudioElsRef.current.forEach((el) => {
+      el.pause();
+      el.srcObject = null;
+      el.remove();
+    });
+    attachedAudioElsRef.current.clear();
+    if (audioContainerRef.current) {
+      audioContainerRef.current.innerHTML = "";
     }
   }, []);
 
+  const syncLiveKitRoomState = useCallback((room: Room) => {
+    const speakers = new Set<string>();
+    const mutes: Record<string, boolean> = {};
+    const all = [room.localParticipant, ...Array.from(room.remoteParticipants.values())];
+    for (const p of all) {
+      if (p.isSpeaking) speakers.add(p.identity);
+      mutes[p.identity] = !p.isMicrophoneEnabled;
+    }
+    setSpeakingIds(speakers);
+    setLkParticipantMutes(mutes);
+  }, []);
+
+  const teardownAudio = useCallback(
+    async (notifyServer = true) => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+      if (heartbeatRef.current) window.clearInterval(heartbeatRef.current);
+      heartbeatRef.current = null;
+
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close().catch(() => {});
+        audioCtxRef.current = null;
+      }
+
+      clearAttachedAudio();
+
+      if (roomRef.current) {
+        const room = roomRef.current;
+        roomRef.current = null;
+        try {
+          room.removeAllListeners();
+          await room.disconnect();
+        } catch {
+          // Ignore disconnect errors
+        }
+      }
+
+      const prevId = activeVoiceIdRef.current;
+      activeVoiceIdRef.current = null;
+      setActiveVoiceId(null);
+      setVoiceMode("idle");
+      setMicLevel(0);
+      setMuted(false);
+      setDeafened(false);
+      setAudioBlocked(false);
+      setSpeakingIds(new Set());
+      setLkParticipantMutes({});
+      setVoiceNote("");
+
+      if (notifyServer && prevId) {
+        await apiFetch(`/api/voice/channels/${encodeURIComponent(prevId)}/leave`, {
+          method: "POST",
+        });
+      }
+    },
+    [clearAttachedAudio]
+  );
+
   useEffect(() => {
+    const handlePageHide = () => {
+      const chId = activeVoiceIdRef.current;
+      if (!chId) return;
+      const csrf = readCsrfCookie();
+      void fetch(`/api/voice/channels/${encodeURIComponent(chId)}/leave`, {
+        method: "POST",
+        keepalive: true,
+        credentials: "same-origin",
+        headers: csrf ? { "X-CSRF-Token": csrf } : {},
+      });
+    };
+    window.addEventListener("pagehide", handlePageHide);
     return () => {
-      teardownAudio(true);
+      window.removeEventListener("pagehide", handlePageHide);
+      void teardownAudio(true);
     };
   }, [teardownAudio]);
+
+  const toggleDeafen = () => {
+    const next = !deafenedRef.current;
+    deafenedRef.current = next;
+    setDeafened(next);
+    attachedAudioElsRef.current.forEach((el) => {
+      el.muted = next;
+    });
+  };
+
+  const unlockAudio = async () => {
+    try {
+      if (roomRef.current) {
+        await roomRef.current.startAudio();
+      }
+      attachedAudioElsRef.current.forEach((el) => {
+        el.muted = deafenedRef.current;
+        void el.play().catch(() => {});
+      });
+      setAudioBlocked(false);
+    } catch {
+      pushToast({
+        tone: "error",
+        title: "Audio blocked",
+        detail: "Tap anywhere on the page and check your browser sound permission.",
+      });
+    }
+  };
 
   const joinVoiceChannel = async (ch: VoiceChannel) => {
     if (!user || ch.kind !== "VOICE") return;
@@ -183,8 +326,10 @@ export function DiscordVoiceServer() {
 
     setVoiceConnecting(true);
     setVoiceNote("");
+    setVoiceError("");
+    setAudioBlocked(false);
 
-    if (activeVoiceId) {
+    if (activeVoiceIdRef.current) {
       await teardownAudio(false);
     }
 
@@ -198,6 +343,7 @@ export function DiscordVoiceServer() {
 
     if (!joinRes.ok) {
       setVoiceConnecting(false);
+      setVoiceError(joinRes.data.error || "Could not join channel.");
       pushToast({
         tone: "error",
         title: "Cannot join voice",
@@ -209,12 +355,14 @@ export function DiscordVoiceServer() {
     setChannels(joinRes.data.channels);
     setSelectedId(ch.id);
     setActiveVoiceId(ch.id);
+    activeVoiceIdRef.current = ch.id;
 
     const tokenRes = await apiFetch<{
       mode: "livekit" | "preview";
       roomName: string;
       serverUrl?: string;
       token?: string;
+      message?: string;
     }>("/api/voice/token", {
       method: "POST",
       body: JSON.stringify({
@@ -223,36 +371,143 @@ export function DiscordVoiceServer() {
       }),
     });
 
+    if (!tokenRes.ok) {
+      await teardownAudio(true);
+      const errMsg = tokenRes.data.error || "Could not get voice token.";
+      setVoiceError(errMsg);
+      setVoiceConnecting(false);
+      pushToast({ tone: "error", title: "Voice access failed", detail: errMsg });
+      return;
+    }
+
     if (
-      tokenRes.ok &&
       tokenRes.data.mode === "livekit" &&
       tokenRes.data.serverUrl &&
       tokenRes.data.token
     ) {
+      const room = new Room({
+        adaptiveStream: true,
+        dynacast: true,
+        audioCaptureDefaults: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      roomRef.current = room;
+
+      room.on(RoomEvent.TrackSubscribed, (track) => {
+        if (roomRef.current !== room) return;
+        if (track.kind === Track.Kind.Audio) {
+          attachRemoteAudioTrack(track as RemoteTrack);
+        }
+      });
+      room.on(RoomEvent.TrackUnsubscribed, (track) => {
+        if (roomRef.current !== room) return;
+        if (track.kind === Track.Kind.Audio) {
+          detachRemoteAudioTrack(track as RemoteTrack);
+        }
+      });
+      room.on(RoomEvent.ActiveSpeakersChanged, () => {
+        if (roomRef.current === room) syncLiveKitRoomState(room);
+      });
+      room.on(RoomEvent.ParticipantConnected, () => {
+        if (roomRef.current === room) syncLiveKitRoomState(room);
+      });
+      room.on(RoomEvent.ParticipantDisconnected, () => {
+        if (roomRef.current === room) syncLiveKitRoomState(room);
+      });
+      room.on(RoomEvent.TrackMuted, () => {
+        if (roomRef.current === room) syncLiveKitRoomState(room);
+      });
+      room.on(RoomEvent.TrackUnmuted, () => {
+        if (roomRef.current === room) syncLiveKitRoomState(room);
+      });
+      room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
+        if (roomRef.current === room) setAudioBlocked(!room.canPlaybackAudio);
+      });
+      room.on(RoomEvent.Reconnecting, () => {
+        if (roomRef.current === room) setVoiceNote("Reconnecting to voice server...");
+      });
+      room.on(RoomEvent.Reconnected, () => {
+        if (roomRef.current === room) setVoiceNote("LiveKit Cloud connected.");
+      });
+      room.on(RoomEvent.Disconnected, () => {
+        if (roomRef.current !== room) return;
+        void teardownAudio(true);
+      });
+
       try {
-        const room = new Room({ adaptiveStream: true, dynacast: true });
-        roomRef.current = room;
-        room.on(RoomEvent.Disconnected, () => {
-          teardownAudio(true);
-        });
         await room.connect(tokenRes.data.serverUrl, tokenRes.data.token);
-        await room.localParticipant.setMicrophoneEnabled(true);
-        setVoiceMode("livekit");
-        setVoiceNote("LiveKit Cloud connected.");
+      } catch (err) {
+        const detail =
+          err instanceof Error && err.message
+            ? err.message
+            : "Could not reach LiveKit Cloud.";
+        await teardownAudio(true);
+        setVoiceError(`LiveKit connection failed: ${detail}`);
+        setVoiceConnecting(false);
+        pushToast({
+          tone: "error",
+          title: "Voice connection failed",
+          detail,
+        });
+        return;
+      }
+
+      // Attach any remote audio tracks already published before we joined
+      room.remoteParticipants.forEach((participant) => {
+        participant.audioTrackPublications.forEach((pub) => {
+          if (pub.track && pub.track.kind === Track.Kind.Audio) {
+            attachRemoteAudioTrack(pub.track as RemoteTrack);
+          }
+        });
+      });
+
+      // Attempt audio playback unlock within the join button user gesture
+      try {
+        await room.startAudio();
+        setAudioBlocked(!room.canPlaybackAudio);
       } catch {
-        setVoiceMode("preview");
-        setVoiceNote("LiveKit unavailable — using local mic preview.");
+        setAudioBlocked(true);
+      }
+
+      // Enable microphone separately so denied mic still lets user listen to teammates!
+      let micReady = false;
+      try {
+        await room.localParticipant.setMicrophoneEnabled(true);
+        micReady = true;
+      } catch (err) {
+        const micMsg =
+          err instanceof Error && err.message
+            ? err.message
+            : "Microphone permission blocked.";
+        setMuted(true);
+        setVoiceNote(`Listening only — mic unavailable (${micMsg}). Allow mic access to talk.`);
+        apiFetch(`/api/voice/channels/${encodeURIComponent(ch.id)}/join`, {
+          method: "POST",
+          body: JSON.stringify({ action: "mute", muted: true }),
+        });
+      }
+
+      syncLiveKitRoomState(room);
+      setVoiceMode("livekit");
+      if (micReady) {
+        setMuted(false);
+        setVoiceNote("LiveKit Cloud connected — two-way voice audio active.");
       }
     } else {
       setVoiceMode("preview");
       setVoiceNote(
-        "Local mic preview active. Add LIVEKIT_URL, LIVEKIT_API_KEY & LIVEKIT_API_SECRET for multi-player audio."
+        tokenRes.data.message ||
+          "Local mic preview active. Add LIVEKIT_URL, LIVEKIT_API_KEY & LIVEKIT_API_SECRET for multi-player audio."
       );
       try {
         if (navigator.mediaDevices?.getUserMedia) {
           const media = await navigator.mediaDevices.getUserMedia({ audio: true });
           streamRef.current = media;
           const ctx = new AudioContext();
+          audioCtxRef.current = ctx;
           const analyser = ctx.createAnalyser();
           analyser.fftSize = 256;
           const source = ctx.createMediaStreamSource(media);
@@ -267,11 +522,13 @@ export function DiscordVoiceServer() {
           rafRef.current = requestAnimationFrame(tick);
         }
       } catch {
+        setMuted(true);
         setVoiceNote("Mic permission denied — connected as listener.");
       }
     }
 
     heartbeatRef.current = window.setInterval(() => {
+      if (!activeVoiceIdRef.current) return;
       apiFetch(`/api/voice/channels/${encodeURIComponent(ch.id)}/join`, {
         method: "POST",
         body: JSON.stringify({ action: "heartbeat" }),
@@ -284,10 +541,17 @@ export function DiscordVoiceServer() {
 
   const toggleMute = async () => {
     const next = !muted;
-    setMuted(next);
     if (roomRef.current && voiceMode === "livekit") {
-      await roomRef.current.localParticipant.setMicrophoneEnabled(!next);
+      try {
+        await roomRef.current.localParticipant.setMicrophoneEnabled(!next);
+        syncLiveKitRoomState(roomRef.current);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Allow microphone permission in browser.";
+        pushToast({ tone: "error", title: "Could not enable mic", detail: msg });
+        return;
+      }
     }
+    setMuted(next);
     if (streamRef.current) {
       streamRef.current.getAudioTracks().forEach((t) => {
         t.enabled = !next;
@@ -305,8 +569,9 @@ export function DiscordVoiceServer() {
     e.preventDefault();
     if (!selectedChannel || !chatInput.trim()) return;
     setSending(true);
+    const channelId = selectedChannel.id;
     const res = await apiFetch<{ message: VoiceChannelMessage }>(
-      `/api/voice/channels/${encodeURIComponent(selectedChannel.id)}/messages`,
+      `/api/voice/channels/${encodeURIComponent(channelId)}/messages`,
       {
         method: "POST",
         body: JSON.stringify({ body: chatInput.trim() }),
@@ -316,6 +581,16 @@ export function DiscordVoiceServer() {
     if (!res.ok) {
       pushToast({ tone: "error", title: "Message failed", detail: res.data.error });
       return;
+    }
+    if (res.data.message) {
+      setMessagesByChannel((prev) => {
+        const existing = prev[channelId] ?? [];
+        if (existing.some((m) => m.id === res.data.message.id)) return prev;
+        return {
+          ...prev,
+          [channelId]: [...existing.slice(-99), res.data.message],
+        };
+      });
     }
     setChatInput("");
   };
@@ -518,6 +793,8 @@ export function DiscordVoiceServer() {
      ============================================================ */
   return (
     <div className="min-h-[calc(100vh-120px)] bg-[#18171d] text-[#fcfbfc]">
+      {/* Hidden container for attached LiveKit remote <audio> tracks */}
+      <div ref={audioContainerRef} className="sr-only" aria-hidden="true" />
       {/* Mobile Header */}
       <div className="flex items-center justify-between border-b border-[#45424d] bg-[#24232a] px-4 py-3 lg:hidden">
         <button
@@ -686,7 +963,7 @@ export function DiscordVoiceServer() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setDeafened((v) => !v)}
+                    onClick={toggleDeafen}
                     className={`rounded-[4px] p-1.5 ${
                       deafened ? "bg-[#fcdfd2] text-[#18171d]" : "text-[#fcfbfc] hover:bg-[#3a3a3f]"
                     }`}
@@ -779,8 +1056,13 @@ export function DiscordVoiceServer() {
                     <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3">
                       {selectedChannel.participants.map((p) => {
                         const isMe = p.userId === user.id;
-                        const speaking =
-                          isMe && activeVoiceId === selectedChannel.id && !muted && micLevel > 12;
+                        const inThisLiveKit = activeVoiceId === selectedChannel.id && voiceMode === "livekit";
+                        const participantMuted = inThisLiveKit && p.userId in lkParticipantMutes
+                          ? lkParticipantMutes[p.userId]
+                          : p.muted;
+                        const speaking = inThisLiveKit
+                          ? speakingIds.has(p.userId) && !participantMuted
+                          : isMe && activeVoiceId === selectedChannel.id && !muted && micLevel > 12;
                         return (
                           <div
                             key={p.userId}
@@ -799,7 +1081,7 @@ export function DiscordVoiceServer() {
                             </div>
                             <p className="mt-3 flex items-center gap-1.5 text-[14px] font-[660] text-[#fcfbfc]">
                               {p.ign}
-                              {p.muted && <MicOff className="h-3.5 w-3.5 text-[#e53c97]" />}
+                              {participantMuted && <MicOff className="h-3.5 w-3.5 text-[#e53c97]" />}
                             </p>
                             <span className="mt-1 font-mono text-[10px] uppercase text-[#a2a1a6]">
                               {p.role === "SUPER_ADMIN" || p.role === "ADMIN" ? "HOST" : "PLAYER"}
@@ -839,8 +1121,25 @@ export function DiscordVoiceServer() {
                         </div>
                       </div>
                     )}
+                    {voiceError && (
+                      <div className="border border-[#e53c97] bg-[#e53c97]/15 px-3.5 py-2.5 text-[12px] text-[#fcfbfc]">
+                        {voiceError}
+                      </div>
+                    )}
+                    {audioBlocked && activeVoiceId === selectedChannel.id && (
+                      <button
+                        type="button"
+                        onClick={unlockAudio}
+                        className="inline-flex h-[40px] items-center gap-2 rounded-[4px] bg-[#fcdfd2] px-4 text-[13px] font-[660] text-[#18171d]"
+                      >
+                        <Volume2 className="h-4 w-4" /> Enable speaker audio
+                      </button>
+                    )}
                     {voiceNote && activeVoiceId === selectedChannel.id && (
-                      <p className="text-[12px] text-[#a2a1a6]">{voiceNote}</p>
+                      <p className="text-[12px] text-[#a2a1a6]">
+                        {voiceNote}
+                        {!streamConnected && " · Syncing via fallback polling."}
+                      </p>
                     )}
                     {activeVoiceId === selectedChannel.id && (
                       <div className="flex flex-wrap gap-2">
@@ -858,7 +1157,7 @@ export function DiscordVoiceServer() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setDeafened((v) => !v)}
+                          onClick={toggleDeafen}
                           className={`inline-flex h-[40px] items-center gap-2 rounded-[4px] px-4 text-[13px] font-[600] ${
                             deafened
                               ? "bg-[#fcdfd2] text-[#18171d]"

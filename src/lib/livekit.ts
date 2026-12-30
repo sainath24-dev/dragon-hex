@@ -5,10 +5,16 @@ export interface LiveKitConfigStatus {
   serverUrl: string | null;
 }
 
+function readLiveKitEnv() {
+  const rawUrl = (process.env.LIVEKIT_URL || process.env.NEXT_PUBLIC_LIVEKIT_URL || "").trim();
+  const serverUrl = rawUrl.replace(/\/+$/, "").replace(/^http:/i, "ws:").replace(/^https:/i, "wss:");
+  const apiKey = (process.env.LIVEKIT_API_KEY || "").trim();
+  const apiSecret = (process.env.LIVEKIT_API_SECRET || "").trim();
+  return { serverUrl, apiKey, apiSecret };
+}
+
 export function getLiveKitStatus(): LiveKitConfigStatus {
-  const serverUrl = process.env.LIVEKIT_URL || process.env.NEXT_PUBLIC_LIVEKIT_URL || "";
-  const apiKey = process.env.LIVEKIT_API_KEY || "";
-  const apiSecret = process.env.LIVEKIT_API_SECRET || "";
+  const { serverUrl, apiKey, apiSecret } = readLiveKitEnv();
   const configured = Boolean(serverUrl && apiKey && apiSecret);
   return {
     configured,
@@ -23,9 +29,7 @@ export async function mintVoiceToken(params: {
   canPublishData?: boolean;
   roleBadge: string;
 }): Promise<{ token: string; serverUrl: string }> {
-  const apiKey = process.env.LIVEKIT_API_KEY;
-  const apiSecret = process.env.LIVEKIT_API_SECRET;
-  const serverUrl = process.env.LIVEKIT_URL || process.env.NEXT_PUBLIC_LIVEKIT_URL;
+  const { serverUrl, apiKey, apiSecret } = readLiveKitEnv();
 
   if (!apiKey || !apiSecret || !serverUrl) {
     throw new Error("LiveKit Cloud environment variables are not configured.");
