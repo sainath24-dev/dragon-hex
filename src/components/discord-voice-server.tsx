@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AtSign,
+  Check,
   Hash,
   HeadphoneOff,
   Headphones,
@@ -12,9 +14,10 @@ import {
   MessageSquare,
   Mic,
   MicOff,
+  Pencil,
   PhoneOff,
   Plus,
-  Radio,
+  Reply,
   Send,
   Trash2,
   Users,
@@ -25,9 +28,21 @@ import { Room, RoomEvent, Track, type RemoteTrack } from "livekit-client";
 import { useAuth } from "./providers";
 import { apiFetch, readCsrfCookie } from "@/lib/client-api";
 import { SITE_CONFIG } from "@/lib/site-config";
-import type { VoiceChannel, VoiceChannelMessage } from "@/lib/types";
+import type { UserRole, VoiceChannel, VoiceChannelMessage } from "@/lib/types";
 
 type PresetChoice = "DUO" | "TRIO" | "SQUAD" | "CUSTOM";
+
+interface MentionMember {
+  id: string;
+  ign: string;
+  role: UserRole;
+  avatarUrl?: string;
+}
+
+interface TypingUser {
+  userId: string;
+  ign: string;
+}
 
 function presetDefaultLimit(p: PresetChoice) {
   if (p === "DUO") return 2;
@@ -36,19 +51,110 @@ function presetDefaultLimit(p: PresetChoice) {
   return 6;
 }
 
+function renderMessageWithMentions(
+  body: string,
+  myIgn: string | undefined,
+  onClickMention: (ign: string) => void
+) {
+  const parts = body.split(/(@[a-zA-Z0-9._-]+)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("@") && part.length > 1) {
+      const target = part.slice(1);
+      const isMe = myIgn && target.toLowerCase() === myIgn.toLowerCase();
+      return (
+        <button
+          key={idx}
+          type="button"
+          onClick={() => onClickMention(target)}
+          className={`mx-0.5 inline rounded-[4px] px-1 py-0.5 text-[14px] font-medium transition ${
+            isMe
+              ? "bg-[#f0b232]/25 text-[#ffd57e] hover:bg-[#f0b232]/40"
+              : "bg-[#5865f2]/25 text-[#c9cdfb] hover:bg-[#5865f2] hover:text-white"
+          }`}
+        >
+          {part}
+        </button>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function AvatarCircle({
+  src,
+  ign,
+  size = "md",
+  ring = false,
+  statusDot,
+}: {
+  src?: string;
+  ign: string;
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  ring?: boolean;
+  statusDot?: "online" | "muted";
+}) {
+  const dims =
+    size === "xs"
+      ? "h-5 w-5 text-[9px]"
+      : size === "sm"
+      ? "h-7 w-7 text-[11px]"
+      : size === "md"
+      ? "h-9 w-9 text-[13px]"
+      : size === "lg"
+      ? "h-10 w-10 text-[14px]"
+      : "h-16 w-16 text-[20px]";
+
+  return (
+    <div className={`relative shrink-0 ${dims}`}>
+      <div
+        className={`h-full w-full overflow-hidden rounded-full bg-[#5865f2] transition-shadow ${
+          ring ? "ring-[3px] ring-[#23a55a] shadow-[0_0_16px_rgba(35,165,90,0.55)]" : ""
+        }`}
+      >
+        {src ? (
+          <img src={src} alt={ign} className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center font-semibold text-white">
+            {ign.slice(0, 2).toUpperCase()}
+          </div>
+        )}
+      </div>
+      {statusDot && (
+        <span
+          className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#232428] ${
+            statusDot === "online" ? "bg-[#23a55a]" : "bg-[#f23f43]"
+          }`}
+        />
+      )}
+    </div>
+  );
+}
+
 export function DiscordVoiceServer() {
   const { user, loading, pushToast } = useAuth();
 
   const [channels, setChannels] = useState<VoiceChannel[]>([]);
+  const [members, setMembers] = useState<MentionMember[]>([]);
+  const [bootstrapping, setBootstrapping] = useState(true);
   const [selectedId, setSelectedId] = useState<string>("sys-find-team-chat");
   const [messagesByChannel, setMessagesByChannel] = useState<
     Record<string, VoiceChannelMessage[]>
   >({});
+  const [typingByChannel, setTypingByChannel] = useState<Record<string, TypingUser[]>>({});
+
+  // Composer state
   const [chatInput, setChatInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [replyTo, setReplyTo] = useState<VoiceChannelMessage | null>(null);
+  const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [highlightMsgId, setHighlightMsgId] = useState<string | null>(null);
+  const [mentionQuery, setMentionQuery] = useState<string | null>(null);
+  const [mentionIdx, setMentionIdx] = useState(0);
+
+  // Layout & modal state
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
-
   const [newName, setNewName] = useState("");
   const [newKind, setNewKind] = useState<"VOICE" | "TEXT">("VOICE");
   const [newPreset, setNewPreset] = useState<PresetChoice>("SQUAD");
@@ -56,6 +162,7 @@ export function DiscordVoiceServer() {
   const [newDesc, setNewDesc] = useState("");
   const [creating, setCreating] = useState(false);
 
+  // Voice connection state
   const [activeVoiceId, setActiveVoiceId] = useState<string | null>(null);
   const [voiceConnecting, setVoiceConnecting] = useState(false);
   const [voiceMode, setVoiceMode] = useState<"idle" | "livekit" | "preview">("idle");
@@ -76,11 +183,17 @@ export function DiscordVoiceServer() {
   const attachedAudioElsRef = useRef<Map<string, HTMLMediaElement>>(new Map());
   const deafenedRef = useRef(false);
   const rafRef = useRef<number | null>(null);
+  const lastMicUpdateRef = useRef(0);
+  const lastTypingPingRef = useRef(0);
   const heartbeatRef = useRef<number | null>(null);
   const activeVoiceIdRef = useRef<string | null>(null);
+  const selectedIdRef = useRef<string>(selectedId);
   const chatScrollRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLInputElement>(null);
+  const msgRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   activeVoiceIdRef.current = activeVoiceId;
+  selectedIdRef.current = selectedId;
   deafenedRef.current = deafened;
 
   const isStaff =
@@ -94,6 +207,7 @@ export function DiscordVoiceServer() {
       setSelectedId("sys-find-team-chat");
     }
   }, [channels, selectedId]);
+
   const activeVoiceChannel = activeVoiceId
     ? channels.find((c) => c.id === activeVoiceId) ?? null
     : null;
@@ -101,11 +215,45 @@ export function DiscordVoiceServer() {
     ? messagesByChannel[selectedChannel.id] ?? []
     : [];
 
+  const activeTypers = useMemo(() => {
+    if (!selectedChannel || !user) return [];
+    return (typingByChannel[selectedChannel.id] ?? []).filter((t) => t.userId !== user.id);
+  }, [typingByChannel, selectedChannel, user]);
+
+  // Combine server users + active voice members + message senders for instant @mentions
+  const mentionCandidates = useMemo(() => {
+    const map = new Map<string, MentionMember>();
+    for (const m of members) map.set(m.id, m);
+    for (const ch of channels) {
+      for (const p of ch.participants) {
+        if (!map.has(p.userId)) {
+          map.set(p.userId, { id: p.userId, ign: p.ign, role: p.role, avatarUrl: p.avatarUrl });
+        }
+      }
+    }
+    for (const msg of currentMessages) {
+      if (!map.has(msg.senderId)) {
+        map.set(msg.senderId, {
+          id: msg.senderId,
+          ign: msg.senderIgn,
+          role: msg.senderRole,
+          avatarUrl: msg.senderAvatarUrl,
+        });
+      }
+    }
+    const list = Array.from(map.values()).filter((m) => m.id !== user?.id);
+    if (mentionQuery === null) return [];
+    const q = mentionQuery.toLowerCase();
+    return list
+      .filter((m) => m.ign.toLowerCase().includes(q))
+      .slice(0, 6);
+  }, [members, channels, currentMessages, user?.id, mentionQuery]);
+
   const loadMessages = useCallback(async (channelId: string) => {
     const res = await apiFetch<{ messages: VoiceChannelMessage[] }>(
       `/api/voice/channels/${encodeURIComponent(channelId)}/messages`
     );
-    if (res.ok) {
+    if (res.ok && Array.isArray(res.data.messages)) {
       setMessagesByChannel((prev) => ({
         ...prev,
         [channelId]: res.data.messages,
@@ -113,17 +261,33 @@ export function DiscordVoiceServer() {
     }
   }, []);
 
-  const refreshChannels = useCallback(async () => {
-    const res = await apiFetch<{ channels: VoiceChannel[] }>("/api/voice/channels");
+  const refreshChannels = useCallback(async (includeMessagesFor?: string) => {
+    const qs = includeMessagesFor
+      ? `?channelId=${encodeURIComponent(includeMessagesFor)}`
+      : "";
+    const res = await apiFetch<{
+      channels: VoiceChannel[];
+      members?: MentionMember[];
+      messages?: VoiceChannelMessage[];
+    }>(`/api/voice/channels${qs}`);
     if (res.ok && Array.isArray(res.data.channels)) {
       setChannels(res.data.channels);
+      if (Array.isArray(res.data.members)) setMembers(res.data.members);
+      if (includeMessagesFor && Array.isArray(res.data.messages)) {
+        setMessagesByChannel((prev) => ({
+          ...prev,
+          [includeMessagesFor]: res.data.messages!,
+        }));
+      }
     }
+    setBootstrapping(false);
   }, []);
 
+  // Single parallel bootstrap + SSE real-time subscription
   useEffect(() => {
     if (!user) return;
     let alive = true;
-    refreshChannels();
+    void refreshChannels(selectedIdRef.current);
 
     const es = new EventSource("/api/voice/stream");
     es.onopen = () => {
@@ -136,7 +300,11 @@ export function DiscordVoiceServer() {
       try {
         const data = JSON.parse(event.data) as
           | { type: "channels"; channels: VoiceChannel[] }
-          | { type: "message"; channelId: string; message: VoiceChannelMessage };
+          | { type: "message"; channelId: string; message: VoiceChannelMessage }
+          | { type: "message_update"; channelId: string; message: VoiceChannelMessage }
+          | { type: "message_delete"; channelId: string; messageId: string }
+          | { type: "typing"; channelId: string; typers: TypingUser[] }
+          | { type: "sync" };
 
         if (data.type === "channels" && Array.isArray(data.channels)) {
           setChannels(data.channels);
@@ -144,37 +312,72 @@ export function DiscordVoiceServer() {
           setMessagesByChannel((prev) => {
             const existing = prev[data.channelId] ?? [];
             if (existing.some((m) => m.id === data.message.id)) return prev;
+            return { ...prev, [data.channelId]: [...existing.slice(-99), data.message] };
+          });
+        } else if (data.type === "message_update" && data.message) {
+          setMessagesByChannel((prev) => {
+            const existing = prev[data.channelId];
+            if (!existing) return prev;
             return {
               ...prev,
-              [data.channelId]: [...existing.slice(-99), data.message],
+              [data.channelId]: existing.map((m) =>
+                m.id === data.message.id ? data.message : m
+              ),
             };
           });
+        } else if (data.type === "message_delete") {
+          setMessagesByChannel((prev) => {
+            const existing = prev[data.channelId];
+            if (!existing) return prev;
+            return {
+              ...prev,
+              [data.channelId]: existing.filter((m) => m.id !== data.messageId),
+            };
+          });
+        } else if (data.type === "typing") {
+          setTypingByChannel((prev) => ({ ...prev, [data.channelId]: data.typers }));
+        } else if (data.type === "sync" && selectedIdRef.current) {
+          void loadMessages(selectedIdRef.current);
         }
       } catch {
         // Ignore malformed frame
       }
     };
 
-    // Fallback poll so channel presence & chat stay synced on serverless even if SSE drops
     const poll = window.setInterval(() => {
       if (!alive || es.readyState === EventSource.OPEN) return;
-      refreshChannels();
-    }, 5000);
+      void refreshChannels(selectedIdRef.current);
+    }, 6000);
+
+    // Periodically expire stale local typing indicators
+    const typingSweep = window.setInterval(() => {
+      setTypingByChannel((prev) => {
+        if (Object.keys(prev).length === 0) return prev;
+        return {};
+      });
+    }, 7000);
 
     return () => {
       alive = false;
       window.clearInterval(poll);
+      window.clearInterval(typingSweep);
       es.close();
       setStreamConnected(false);
     };
-  }, [user, refreshChannels]);
+  }, [user, refreshChannels, loadMessages]);
 
+  // Fetch messages when switching channels if not already cached
   useEffect(() => {
-    if (user && selectedChannel) {
-      loadMessages(selectedChannel.id);
+    if (user && selectedChannel && !messagesByChannel[selectedChannel.id]) {
+      void loadMessages(selectedChannel.id);
     }
-  }, [user, selectedChannel?.id, loadMessages]);
+    setReplyTo(null);
+    setEditingMsgId(null);
+    setMentionQuery(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, selectedChannel?.id]);
 
+  // Scoped auto-scroll only inside chat container
   useEffect(() => {
     const el = chatScrollRef.current;
     if (el) {
@@ -182,23 +385,29 @@ export function DiscordVoiceServer() {
     }
   }, [currentMessages.length, selectedChannel?.id]);
 
+  // Jump & briefly highlight replied-to message
+  const scrollToMessage = (id?: string) => {
+    if (!id) return;
+    const node = msgRefs.current.get(id);
+    if (!node) return;
+    node.scrollIntoView({ behavior: "smooth", block: "center" });
+    setHighlightMsgId(id);
+    window.setTimeout(() => setHighlightMsgId((cur) => (cur === id ? null : cur)), 1600);
+  };
+
+  // LiveKit audio helpers
   const attachRemoteAudioTrack = useCallback((track: RemoteTrack) => {
-    if (track.kind !== Track.Kind.Audio) return;
-    const container = audioContainerRef.current;
-    if (!container) return;
+    if (track.kind !== Track.Kind.Audio || !audioContainerRef.current) return;
     const key = track.sid || track.mediaStreamTrack?.id;
     if (key && attachedAudioElsRef.current.has(key)) return;
-
     const el = track.attach();
     el.autoplay = true;
     el.setAttribute("playsinline", "true");
     el.muted = deafenedRef.current;
     el.volume = 1;
-    container.appendChild(el);
+    audioContainerRef.current.appendChild(el);
     if (key) attachedAudioElsRef.current.set(key, el);
-    void el.play().catch(() => {
-      setAudioBlocked(true);
-    });
+    void el.play().catch(() => setAudioBlocked(true));
   }, []);
 
   const detachRemoteAudioTrack = useCallback((track: RemoteTrack) => {
@@ -214,9 +423,7 @@ export function DiscordVoiceServer() {
       el.remove();
     });
     attachedAudioElsRef.current.clear();
-    if (audioContainerRef.current) {
-      audioContainerRef.current.innerHTML = "";
-    }
+    if (audioContainerRef.current) audioContainerRef.current.innerHTML = "";
   }, []);
 
   const syncLiveKitRoomState = useCallback((room: Room) => {
@@ -237,7 +444,6 @@ export function DiscordVoiceServer() {
       rafRef.current = null;
       if (heartbeatRef.current) window.clearInterval(heartbeatRef.current);
       heartbeatRef.current = null;
-
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
@@ -246,9 +452,7 @@ export function DiscordVoiceServer() {
         audioCtxRef.current.close().catch(() => {});
         audioCtxRef.current = null;
       }
-
       clearAttachedAudio();
-
       if (roomRef.current) {
         const room = roomRef.current;
         roomRef.current = null;
@@ -311,20 +515,14 @@ export function DiscordVoiceServer() {
 
   const unlockAudio = async () => {
     try {
-      if (roomRef.current) {
-        await roomRef.current.startAudio();
-      }
+      if (roomRef.current) await roomRef.current.startAudio();
       attachedAudioElsRef.current.forEach((el) => {
         el.muted = deafenedRef.current;
         void el.play().catch(() => {});
       });
       setAudioBlocked(false);
     } catch {
-      pushToast({
-        tone: "error",
-        title: "Audio blocked",
-        detail: "Tap anywhere on the page and check your browser sound permission.",
-      });
+      pushToast({ tone: "error", title: "Audio blocked", detail: "Allow sound in your browser." });
     }
   };
 
@@ -340,26 +538,17 @@ export function DiscordVoiceServer() {
     setVoiceError("");
     setAudioBlocked(false);
 
-    if (activeVoiceIdRef.current) {
-      await teardownAudio(false);
-    }
+    if (activeVoiceIdRef.current) await teardownAudio(false);
 
-    const joinRes = await apiFetch<{
-      channel: VoiceChannel;
-      channels: VoiceChannel[];
-    }>(`/api/voice/channels/${encodeURIComponent(ch.id)}/join`, {
-      method: "POST",
-      body: JSON.stringify({ action: "join", muted: false }),
-    });
+    const joinRes = await apiFetch<{ channel: VoiceChannel; channels: VoiceChannel[] }>(
+      `/api/voice/channels/${encodeURIComponent(ch.id)}/join`,
+      { method: "POST", body: JSON.stringify({ action: "join", muted: false }) }
+    );
 
     if (!joinRes.ok) {
       setVoiceConnecting(false);
       setVoiceError(joinRes.data.error || "Could not join channel.");
-      pushToast({
-        tone: "error",
-        title: "Cannot join voice",
-        detail: joinRes.data.error || "Channel is full.",
-      });
+      pushToast({ tone: "error", title: "Cannot join voice", detail: joinRes.data.error });
       return;
     }
 
@@ -384,18 +573,12 @@ export function DiscordVoiceServer() {
 
     if (!tokenRes.ok) {
       await teardownAudio(true);
-      const errMsg = tokenRes.data.error || "Could not get voice token.";
-      setVoiceError(errMsg);
+      setVoiceError(tokenRes.data.error || "Could not get voice token.");
       setVoiceConnecting(false);
-      pushToast({ tone: "error", title: "Voice access failed", detail: errMsg });
       return;
     }
 
-    if (
-      tokenRes.data.mode === "livekit" &&
-      tokenRes.data.serverUrl &&
-      tokenRes.data.token
-    ) {
+    if (tokenRes.data.mode === "livekit" && tokenRes.data.serverUrl && tokenRes.data.token) {
       const room = new Room({
         adaptiveStream: true,
         dynacast: true,
@@ -408,14 +591,12 @@ export function DiscordVoiceServer() {
       roomRef.current = room;
 
       room.on(RoomEvent.TrackSubscribed, (track) => {
-        if (roomRef.current !== room) return;
-        if (track.kind === Track.Kind.Audio) {
+        if (roomRef.current === room && track.kind === Track.Kind.Audio) {
           attachRemoteAudioTrack(track as RemoteTrack);
         }
       });
       room.on(RoomEvent.TrackUnsubscribed, (track) => {
-        if (roomRef.current !== room) return;
-        if (track.kind === Track.Kind.Audio) {
+        if (roomRef.current === room && track.kind === Track.Kind.Audio) {
           detachRemoteAudioTrack(track as RemoteTrack);
         }
       });
@@ -438,35 +619,25 @@ export function DiscordVoiceServer() {
         if (roomRef.current === room) setAudioBlocked(!room.canPlaybackAudio);
       });
       room.on(RoomEvent.Reconnecting, () => {
-        if (roomRef.current === room) setVoiceNote("Reconnecting...");
+        if (roomRef.current === room) setVoiceNote("RTC Reconnecting...");
       });
       room.on(RoomEvent.Reconnected, () => {
-        if (roomRef.current === room) setVoiceNote("Connected.");
+        if (roomRef.current === room) setVoiceNote("RTC Connected");
       });
       room.on(RoomEvent.Disconnected, () => {
-        if (roomRef.current !== room) return;
-        void teardownAudio(true);
+        if (roomRef.current === room) void teardownAudio(true);
       });
 
       try {
         await room.connect(tokenRes.data.serverUrl, tokenRes.data.token);
       } catch (err) {
-        const detail =
-          err instanceof Error && err.message
-            ? err.message
-            : "Could not reach LiveKit Cloud.";
+        const detail = err instanceof Error ? err.message : "Could not reach LiveKit Cloud.";
         await teardownAudio(true);
         setVoiceError(`Could not connect: ${detail}`);
         setVoiceConnecting(false);
-        pushToast({
-          tone: "error",
-          title: "Voice connection failed",
-          detail,
-        });
         return;
       }
 
-      // Attach any remote audio tracks already published before we joined
       room.remoteParticipants.forEach((participant) => {
         participant.audioTrackPublications.forEach((pub) => {
           if (pub.track && pub.track.kind === Track.Kind.Audio) {
@@ -475,7 +646,6 @@ export function DiscordVoiceServer() {
         });
       });
 
-      // Attempt audio playback unlock within the join button user gesture
       try {
         await room.startAudio();
         setAudioBlocked(!room.canPlaybackAudio);
@@ -483,19 +653,14 @@ export function DiscordVoiceServer() {
         setAudioBlocked(true);
       }
 
-      // Enable microphone separately so denied mic still lets user listen to teammates!
       let micReady = false;
       try {
         await room.localParticipant.setMicrophoneEnabled(true);
         micReady = true;
-      } catch (err) {
-        const micMsg =
-          err instanceof Error && err.message
-            ? err.message
-            : "Microphone permission blocked.";
+      } catch {
         setMuted(true);
-        setVoiceNote("Listening only. Allow mic access to talk.");
-        apiFetch(`/api/voice/channels/${encodeURIComponent(ch.id)}/join`, {
+        setVoiceNote("Listening only — allow mic permission to talk.");
+        void apiFetch(`/api/voice/channels/${encodeURIComponent(ch.id)}/join`, {
           method: "POST",
           body: JSON.stringify({ action: "mute", muted: true }),
         });
@@ -505,13 +670,11 @@ export function DiscordVoiceServer() {
       setVoiceMode("livekit");
       if (micReady) {
         setMuted(false);
-        setVoiceNote("Connected. You can talk now.");
+        setVoiceNote("RTC Connected");
       }
     } else {
       setVoiceMode("preview");
-      setVoiceNote(
-        tokenRes.data.message || "Mic test mode. Voice server isn't configured yet."
-      );
+      setVoiceNote(tokenRes.data.message || "Preview mic monitor");
       try {
         if (navigator.mediaDevices?.getUserMedia) {
           const media = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -520,26 +683,28 @@ export function DiscordVoiceServer() {
           audioCtxRef.current = ctx;
           const analyser = ctx.createAnalyser();
           analyser.fftSize = 256;
-          const source = ctx.createMediaStreamSource(media);
-          source.connect(analyser);
+          ctx.createMediaStreamSource(media).connect(analyser);
           const dataArr = new Uint8Array(analyser.frequencyBinCount);
-          const tick = () => {
-            analyser.getByteFrequencyData(dataArr);
-            const avg = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
-            setMicLevel(Math.min(100, Math.round(avg * 1.8)));
+          const tick = (ts: number) => {
+            if (ts - lastMicUpdateRef.current > 80) {
+              lastMicUpdateRef.current = ts;
+              analyser.getByteFrequencyData(dataArr);
+              const avg = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
+              setMicLevel(Math.min(100, Math.round(avg * 1.8)));
+            }
             rafRef.current = requestAnimationFrame(tick);
           };
           rafRef.current = requestAnimationFrame(tick);
         }
       } catch {
         setMuted(true);
-        setVoiceNote("Mic permission denied — connected as listener.");
+        setVoiceNote("Mic blocked — listening only.");
       }
     }
 
     heartbeatRef.current = window.setInterval(() => {
       if (!activeVoiceIdRef.current) return;
-      apiFetch(`/api/voice/channels/${encodeURIComponent(ch.id)}/join`, {
+      void apiFetch(`/api/voice/channels/${encodeURIComponent(ch.id)}/join`, {
         method: "POST",
         body: JSON.stringify({ action: "heartbeat" }),
       });
@@ -556,8 +721,8 @@ export function DiscordVoiceServer() {
         await roomRef.current.localParticipant.setMicrophoneEnabled(!next);
         syncLiveKitRoomState(roomRef.current);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Allow microphone permission in browser.";
-        pushToast({ tone: "error", title: "Could not enable mic", detail: msg });
+        const msg = err instanceof Error ? err.message : "Allow mic permission.";
+        pushToast({ tone: "error", title: "Mic error", detail: msg });
         return;
       }
     }
@@ -568,27 +733,81 @@ export function DiscordVoiceServer() {
       });
     }
     if (activeVoiceId) {
-      apiFetch(`/api/voice/channels/${encodeURIComponent(activeVoiceId)}/join`, {
+      void apiFetch(`/api/voice/channels/${encodeURIComponent(activeVoiceId)}/join`, {
         method: "POST",
         body: JSON.stringify({ action: "mute", muted: next }),
       });
     }
   };
 
+  // Handle composer input + @mention trigger + throttled typing ping
+  const handleComposerChange = (val: string) => {
+    setChatInput(val);
+
+    // Detect @mention token before cursor
+    const match = val.match(/(?:^|\s)@([a-zA-Z0-9._-]*)$/);
+    if (match) {
+      setMentionQuery(match[1]);
+      setMentionIdx(0);
+    } else {
+      setMentionQuery(null);
+    }
+
+    // Fire ephemeral typing event at most once every 2.5s
+    if (selectedChannel && val.trim().length > 0) {
+      const now = Date.now();
+      if (now - lastTypingPingRef.current > 2500) {
+        lastTypingPingRef.current = now;
+        void apiFetch(`/api/voice/channels/${encodeURIComponent(selectedChannel.id)}/typing`, {
+          method: "POST",
+          body: JSON.stringify({ typing: true }),
+        });
+      }
+    }
+  };
+
+  const insertMention = (ign: string) => {
+    if (mentionQuery !== null) {
+      setChatInput((prev) => prev.replace(/@([a-zA-Z0-9._-]*)$/, `@${ign} `));
+    } else {
+      setChatInput((prev) => `${prev}${prev && !prev.endsWith(" ") ? " " : ""}@${ign} `);
+    }
+    setMentionQuery(null);
+    composerRef.current?.focus();
+  };
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedChannel || !chatInput.trim()) return;
-    setSending(true);
+    const bodyText = chatInput.trim();
     const channelId = selectedChannel.id;
+    const replySnapshot = replyTo;
+
+    setSending(true);
+    setChatInput("");
+    setReplyTo(null);
+    setMentionQuery(null);
+
     const res = await apiFetch<{ message: VoiceChannelMessage }>(
       `/api/voice/channels/${encodeURIComponent(channelId)}/messages`,
       {
         method: "POST",
-        body: JSON.stringify({ body: chatInput.trim() }),
+        body: JSON.stringify({
+          body: bodyText,
+          ...(replySnapshot
+            ? {
+                replyToId: replySnapshot.id,
+                replyToIgn: replySnapshot.senderIgn,
+                replyToSnippet: replySnapshot.body.slice(0, 100),
+              }
+            : {}),
+        }),
       }
     );
     setSending(false);
     if (!res.ok) {
+      setChatInput(bodyText);
+      if (replySnapshot) setReplyTo(replySnapshot);
       pushToast({ tone: "error", title: "Message failed", detail: res.data.error });
       return;
     }
@@ -596,13 +815,47 @@ export function DiscordVoiceServer() {
       setMessagesByChannel((prev) => {
         const existing = prev[channelId] ?? [];
         if (existing.some((m) => m.id === res.data.message.id)) return prev;
-        return {
-          ...prev,
-          [channelId]: [...existing.slice(-99), res.data.message],
-        };
+        return { ...prev, [channelId]: [...existing.slice(-99), res.data.message] };
       });
     }
-    setChatInput("");
+  };
+
+  const handleSaveEdit = async (msg: VoiceChannelMessage) => {
+    const trimmed = editDraft.trim();
+    if (!trimmed || trimmed === msg.body) {
+      setEditingMsgId(null);
+      return;
+    }
+    const res = await apiFetch<{ message: VoiceChannelMessage }>(
+      `/api/voice/channels/${encodeURIComponent(msg.channelId)}/messages/${encodeURIComponent(msg.id)}`,
+      { method: "PATCH", body: JSON.stringify({ body: trimmed }) }
+    );
+    if (!res.ok) {
+      pushToast({ tone: "error", title: "Edit failed", detail: res.data.error });
+      return;
+    }
+    setMessagesByChannel((prev) => ({
+      ...prev,
+      [msg.channelId]: (prev[msg.channelId] ?? []).map((m) =>
+        m.id === msg.id ? res.data.message : m
+      ),
+    }));
+    setEditingMsgId(null);
+  };
+
+  const handleDeleteMessage = async (msg: VoiceChannelMessage) => {
+    const res = await apiFetch(
+      `/api/voice/channels/${encodeURIComponent(msg.channelId)}/messages/${encodeURIComponent(msg.id)}`,
+      { method: "DELETE" }
+    );
+    if (!res.ok) {
+      pushToast({ tone: "error", title: "Delete failed", detail: res.data.error });
+      return;
+    }
+    setMessagesByChannel((prev) => ({
+      ...prev,
+      [msg.channelId]: (prev[msg.channelId] ?? []).filter((m) => m.id !== msg.id),
+    }));
   };
 
   const handleCreateChannel = async (e: React.FormEvent) => {
@@ -631,14 +884,7 @@ export function DiscordVoiceServer() {
     setShowCreate(false);
     setNewName("");
     setNewDesc("");
-    pushToast({
-      tone: "success",
-      title: `Created ${res.data.channel.name}`,
-      detail:
-        res.data.channel.kind === "VOICE"
-          ? `Limit: ${res.data.channel.maxUsers} players`
-          : "Text channel ready",
-    });
+    pushToast({ tone: "success", title: `Created ${res.data.channel.name}` });
   };
 
   const handleDeleteChannel = async (ch: VoiceChannel) => {
@@ -650,67 +896,74 @@ export function DiscordVoiceServer() {
       pushToast({ tone: "error", title: "Delete failed", detail: res.data.error });
       return;
     }
-    if (activeVoiceId === ch.id) {
-      await teardownAudio(false);
-    }
+    if (activeVoiceId === ch.id) await teardownAudio(false);
     setChannels(res.data.channels);
     if (selectedId === ch.id) setSelectedId("sys-find-team-chat");
     pushToast({ tone: "success", title: `Deleted ${ch.name}` });
   };
 
+  /* ============================================================
+     LOADING / SIGNED-OUT STATE — STRICT DISCORD THEME
+     ============================================================ */
   if (loading) {
     return (
-      <div className="bg-[#18171d] px-4 py-24 text-center font-mono text-[13px] text-[#a2a1a6]">
-        Loading server...
+      <div className="flex min-h-[calc(100vh-68px)] items-center justify-center bg-[#313338] text-[#949ba4]">
+        <div className="flex items-center gap-3 text-sm font-medium">
+          <span className="h-3 w-3 animate-ping rounded-full bg-[#5865f2]" />
+          Connecting to {SITE_CONFIG.shortName} Voice...
+        </div>
       </div>
     );
   }
 
-  /* ============================================================
-     SIGNED-OUT STATE — Clean GitLab Theme Gate
-     ============================================================ */
   if (!user) {
     return (
-      <div className="bg-[#fcfbfc] text-[#18171d]">
-        <section className="border-b border-[#d1d0d3] py-16">
-          <div className="mx-auto max-w-[1170px] px-4 sm:px-6">
-            <p className="type-eyebrow text-[#74717a]">[ VOICE &amp; CHAT SERVER ]</p>
-            <h1 className="type-h1 mt-3 text-[#18171d]">
-              {SITE_CONFIG.shortName} Community Server
+      <div className="min-h-[calc(100vh-68px)] bg-[#1e1f22] px-4 py-20 text-[#f2f3f5]">
+        <div className="mx-auto max-w-[1040px]">
+          <div className="rounded-2xl bg-[#2b2d31] p-8 shadow-2xl sm:p-12">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#5865f2]/20 px-3 py-1 text-xs font-semibold text-[#c9cdfb]">
+              <Volume2 className="h-3.5 w-3.5" /> {SITE_CONFIG.shortName} COMMUNITY SERVER
+            </div>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+              Hang out, find squads &amp; talk live.
             </h1>
-            <p className="mt-4 max-w-[620px] text-[18px] leading-[26px] text-[#74717a]">
-              Sign in to join voice rooms, chat, and create Duo, Trio, or Squad channels.
+            <p className="mt-4 max-w-[600px] text-base text-[#b5bac1]">
+              Sign in to join Find Team &amp; Custom IDP channels, create Duo / Trio / Squad voice rooms, reply, @tag, edit, and chat in real time.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/login" className="btn-primary">
-                Sign in to join server
+              <Link
+                href="/login"
+                className="inline-flex h-11 items-center rounded-lg bg-[#5865f2] px-6 text-sm font-semibold text-white transition hover:bg-[#4752c4]"
+              >
+                Sign in to Discord Server
               </Link>
-              <Link href="/register" className="btn-outline">
-                Create player account
+              <Link
+                href="/register"
+                className="inline-flex h-11 items-center rounded-lg bg-[#23a55a] px-6 text-sm font-semibold text-[#0b120d] transition hover:bg-[#1e904d]"
+              >
+                Create free account
               </Link>
             </div>
           </div>
-        </section>
 
-        <section className="mx-auto max-w-[1170px] px-4 py-14 sm:px-6">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { tag: "[ TEXT ]", name: "# find-team", desc: "Post your IGN, UID & find squads." },
-              { tag: "[ TEXT ]", name: "# custom-idp", desc: "Live Custom Room ID & Password chat." },
-              { tag: "[ VOICE · 24 ]", name: "Find Team Voice", desc: "Open lobby mic channel." },
-              { tag: "[ CUSTOM ]", name: "Duo / Trio / Squad", desc: "Create your own limited room." },
-            ].map((item) => (
-              <div key={item.name} className="border border-[#d1d0d3] bg-[#f2f1f5] p-6">
-                <p className="flex items-center justify-between font-mono text-[11px] uppercase text-[#74717a]">
-                  <span>{item.tag}</span>
-                  <Lock className="h-3.5 w-3.5 text-[#fc6d26]" />
-                </p>
-                <p className="type-h4 mt-3 text-[#18171d]">{item.name}</p>
-                <p className="mt-2 text-[14px] text-[#74717a]">{item.desc}</p>
-              </div>
-            ))}
+              { icon: Hash, name: "find-team", desc: "Post IGN, UID & squad roles." },
+              { icon: Hash, name: "custom-idp", desc: "Live Room ID & password feed." },
+              { icon: Volume2, name: "Find Team Voice", desc: "Open 24-slot lobby mic room." },
+              { icon: Lock, name: "Duo / Trio / Squad", desc: "Auto-deleting player rooms." },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.name} className="rounded-xl bg-[#2b2d31] p-5">
+                  <Icon className="h-5 w-5 text-[#5865f2]" />
+                  <p className="mt-3 text-base font-bold text-white">{item.name}</p>
+                  <p className="mt-1 text-sm text-[#949ba4]">{item.desc}</p>
+                </div>
+              );
+            })}
           </div>
-        </section>
+        </div>
       </div>
     );
   }
@@ -728,12 +981,12 @@ export function DiscordVoiceServer() {
     return (
       <div key={ch.id} className="space-y-0.5">
         <div
-          className={`group flex items-center justify-between gap-1.5 rounded-[4px] border-l-2 px-2.5 py-2 text-[14px] transition-colors ${
+          className={`group flex items-center justify-between gap-1 rounded-[6px] px-2 py-1.5 text-[15px] transition-colors ${
             active
-              ? "border-[#7225ba] bg-[#3a3a3f] font-[600] text-[#fcfbfc]"
+              ? "bg-[#404249] font-medium text-white"
               : isConnectedHere
-              ? "border-[#fc6d26] bg-[#2d2b35] text-[#fcfbfc]"
-              : "border-transparent text-[#a2a1a6] hover:bg-white/[0.06] hover:text-[#fcfbfc]"
+              ? "bg-[#35373c] text-white"
+              : "text-[#949ba4] hover:bg-[#35373c] hover:text-[#dbdee1]"
           }`}
         >
           <button
@@ -745,26 +998,22 @@ export function DiscordVoiceServer() {
             className="flex min-w-0 flex-1 items-center gap-2 text-left"
           >
             {ch.kind === "TEXT" ? (
-              <Hash className="h-4 w-4 shrink-0 text-[#a2a1a6]" />
+              <Hash className="h-[18px] w-[18px] shrink-0 text-[#80848e]" />
             ) : (
               <Volume2
-                className={`h-4 w-4 shrink-0 transition-colors ${
-                  isConnectedHere ? "text-[#fc6d26]" : "text-[#a2a1a6] group-hover:text-[#fcfbfc]"
+                className={`h-[18px] w-[18px] shrink-0 ${
+                  isConnectedHere ? "text-[#23a55a]" : "text-[#80848e]"
                 }`}
               />
             )}
             <span className="truncate">{ch.name}</span>
           </button>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             {ch.kind === "VOICE" && (
               <span
-                className={`rounded-[3px] px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
-                  isFull
-                    ? "bg-[#e53c97]/20 text-[#e53c97]"
-                    : ch.participants.length > 0
-                    ? "bg-[#7759c2]/25 text-[#fcfbfc]"
-                    : "text-[#a2a1a6]"
+                className={`rounded bg-[#1e1f22] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                  isFull ? "text-[#f23f43]" : "text-[#b5bac1]"
                 }`}
               >
                 {ch.participants.length}/{ch.maxUsers}
@@ -778,7 +1027,7 @@ export function DiscordVoiceServer() {
                   void handleDeleteChannel(ch);
                 }}
                 title="Delete channel"
-                className="rounded-[3px] p-0.5 text-[#a2a1a6] opacity-70 transition hover:bg-[#e53c97]/20 hover:text-[#e53c97] hover:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                className="rounded p-1 text-[#949ba4] opacity-80 transition hover:bg-[#1e1f22] hover:text-[#f23f43] lg:opacity-0 lg:group-hover:opacity-100"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -787,7 +1036,7 @@ export function DiscordVoiceServer() {
         </div>
 
         {ch.kind === "VOICE" && ch.participants.length > 0 && (
-          <div className="space-y-1 pb-1.5 pl-6 pr-2 pt-0.5">
+          <div className="space-y-0.5 pb-1 pl-7 pr-2">
             {ch.participants.map((p) => {
               const inThisLk = activeVoiceId === ch.id && voiceMode === "livekit";
               const pMuted =
@@ -798,34 +1047,22 @@ export function DiscordVoiceServer() {
               return (
                 <div
                   key={p.userId}
-                  className="flex items-center justify-between gap-2 rounded-[3px] px-1.5 py-1 text-[12px] text-[#f7f7f5]"
+                  className="flex items-center justify-between gap-2 rounded px-1.5 py-1 text-[13px] hover:bg-[#35373c]/60"
                 >
                   <span className="flex min-w-0 items-center gap-2">
-                    <span
-                      className={`h-5 w-5 shrink-0 overflow-hidden rounded-[3px] bg-[#3a3a3f] ${
-                        pSpeaking ? "ring-2 ring-[#7759c2]" : ""
-                      }`}
-                    >
-                      {p.avatarUrl ? (
-                        <img src={p.avatarUrl} alt={p.ign} className="h-full w-full object-cover" />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center font-mono text-[9px] text-[#fcfbfc]">
-                          {p.ign.slice(0, 2).toUpperCase()}
-                        </span>
-                      )}
-                    </span>
-                    <span className={`truncate ${pSpeaking ? "font-[600] text-[#fcfbfc]" : "text-[#d1d0d3]"}`}>
+                    <AvatarCircle src={p.avatarUrl} ign={p.ign} size="xs" ring={pSpeaking} />
+                    <span className={`truncate ${pSpeaking ? "font-medium text-white" : "text-[#b5bac1]"}`}>
                       {p.ign}
                     </span>
                   </span>
                   {pSpeaking ? (
-                    <span className="flex h-3 items-end gap-[2px]" aria-label="Speaking">
-                      <span className="voice-eq-bar h-full w-[2px] bg-[#7759c2]" />
-                      <span className="voice-eq-bar h-full w-[2px] bg-[#e53c97]" style={{ animationDelay: "0.18s" }} />
-                      <span className="voice-eq-bar h-full w-[2px] bg-[#fc6d26]" style={{ animationDelay: "0.35s" }} />
+                    <span className="flex h-3 items-end gap-[2px]">
+                      <span className="voice-eq-bar h-full w-[2px] rounded-full bg-[#23a55a]" />
+                      <span className="voice-eq-bar h-full w-[2px] rounded-full bg-[#23a55a]" style={{ animationDelay: "0.18s" }} />
+                      <span className="voice-eq-bar h-full w-[2px] rounded-full bg-[#23a55a]" style={{ animationDelay: "0.35s" }} />
                     </span>
                   ) : pMuted ? (
-                    <MicOff className="h-3 w-3 shrink-0 text-[#e53c97]" />
+                    <MicOff className="h-3.5 w-3.5 shrink-0 text-[#f23f43]" />
                   ) : null}
                 </div>
               );
@@ -837,41 +1074,65 @@ export function DiscordVoiceServer() {
   };
 
   /* ============================================================
-     SIGNED-IN DISCORD-LAYOUT SERVER IN EXACT GITLAB THEME
+     AUTHENTIC DISCORD DESKTOP / MOBILE UI SHELL
      ============================================================ */
   return (
-    <div className="min-h-[calc(100vh-120px)] bg-[#18171d] text-[#fcfbfc]">
-      {/* Hidden container for attached LiveKit remote <audio> tracks */}
+    <div className="bg-[#1e1f22] text-[#dbdee1]">
       <div ref={audioContainerRef} className="sr-only" aria-hidden="true" />
-      {/* Mobile Header */}
-      <div className="flex items-center justify-between border-b border-[#45424d] bg-[#24232a] px-4 py-3 lg:hidden">
+
+      {/* Mobile Top Bar */}
+      <div className="flex h-12 items-center justify-between border-b border-[#1e1f22] bg-[#2b2d31] px-3 lg:hidden">
         <button
           type="button"
-          onClick={() => setMobileRailOpen((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 py-1.5 text-[13px] font-[600]"
+          onClick={() => setMobileRailOpen(true)}
+          className="inline-flex items-center gap-2 rounded-md bg-[#383a40] px-3 py-1.5 text-sm font-medium text-white"
         >
-          <Menu className="h-4 w-4 text-[#fc6d26]" /> Channels
+          <Menu className="h-4 w-4" /> Channels
         </button>
-        <div className="flex items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[9px] uppercase ${
-              streamConnected ? "bg-[#7759c2]/25 text-[#fcfbfc]" : "bg-[#3a3a3f] text-[#a2a1a6]"
-            }`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${streamConnected ? "bg-[#fc6d26] animate-pulse" : "bg-[#74717a]"}`} />
-            {streamConnected ? "Live" : "Sync"}
-          </span>
+        <span className="truncate text-sm font-semibold text-white">
+          {selectedChannel ? `${selectedChannel.kind === "TEXT" ? "#" : ""}${selectedChannel.name}` : SITE_CONFIG.shortName}
+        </span>
+        <button
+          type="button"
+          onClick={() => setShowCreate(true)}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#5865f2] text-white"
+          aria-label="Create room"
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="flex lg:h-[calc(100vh-68px)] lg:min-h-[600px] lg:overflow-hidden">
+        {/* Far-Left Discord Server Rail */}
+        <nav
+          aria-label="Server rail"
+          className="hidden w-[72px] shrink-0 flex-col items-center gap-2 bg-[#1e1f22] py-3 lg:flex"
+        >
+          <div className="relative flex w-full items-center justify-center">
+            <span className="absolute left-0 h-10 w-1 rounded-r-full bg-white" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-[#5865f2] text-sm font-extrabold text-white shadow-lg">
+              DHX
+            </div>
+          </div>
+          <div className="mx-auto my-1 h-[2px] w-8 rounded-full bg-[#35373c]" />
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-1 rounded-[4px] bg-[#fcfbfc] px-3 py-1.5 text-[13px] font-[660] text-[#18171d]"
+            title="Create Voice or Text Room"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#313338] text-[#23a55a] transition-all hover:rounded-[16px] hover:bg-[#23a55a] hover:text-white"
           >
-            <Plus className="h-4 w-4" /> Room
+            <Plus className="h-6 w-6" />
           </button>
-        </div>
-      </div>
+          <div className="mt-auto flex flex-col items-center gap-2">
+            <span
+              title={streamConnected ? "Realtime Connected" : "Syncing"}
+              className={`h-2.5 w-2.5 rounded-full ${
+                streamConnected ? "bg-[#23a55a]" : "bg-[#f0b232]"
+              }`}
+            />
+          </div>
+        </nav>
 
-      <div className="mx-auto grid max-w-[1440px] border-x border-[#45424d] lg:h-[calc(100vh-116px)] lg:max-h-[860px] lg:min-h-[600px] lg:grid-cols-[276px_1fr] lg:overflow-hidden">
         {/* Mobile Drawer Backdrop */}
         <AnimatePresence>
           {mobileRailOpen && (
@@ -879,122 +1140,115 @@ export function DiscordVoiceServer() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[65] bg-[#18171d]/80 backdrop-blur-xs lg:hidden"
+              className="fixed inset-0 z-[65] bg-black/70 lg:hidden"
               onClick={() => setMobileRailOpen(false)}
             />
           )}
         </AnimatePresence>
 
-        {/* LEFT CHANNEL SIDEBAR */}
+        {/* Channel Sidebar (#2b2d31) */}
         <aside
-          className={`flex flex-col justify-between border-r border-[#45424d] bg-[#24232a] lg:min-h-0 lg:overflow-hidden ${
+          className={`flex w-[248px] shrink-0 flex-col bg-[#2b2d31] ${
             mobileRailOpen
-              ? "fixed inset-y-0 left-0 z-[70] flex w-[284px] max-w-[85vw] shadow-2xl lg:static lg:z-auto lg:w-auto lg:max-w-none lg:shadow-none"
+              ? "fixed inset-y-0 left-0 z-[70] flex shadow-2xl lg:static lg:z-auto lg:shadow-none"
               : "hidden lg:flex"
           }`}
         >
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="shrink-0 border-b border-[#45424d]">
-              <div
-                aria-hidden="true"
-                className="h-[3px] w-full"
-                style={{
-                  backgroundImage: "linear-gradient(90deg, #7759c2 0%, #e53c97 50%, #fc6d26 100%)",
+          <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#1e1f22] px-4 shadow-sm">
+            <span className="truncate text-[15px] font-bold text-white">
+              {SITE_CONFIG.shortName} Esports
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileRailOpen(false);
+                  setShowCreate(true);
                 }}
-              />
-              <div className="flex items-center justify-between px-4 py-3.5">
-                <div>
-                  <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#a2a1a6]">
-                    <span className={`h-1.5 w-1.5 rounded-full ${streamConnected ? "bg-[#fc6d26] animate-pulse" : "bg-[#74717a]"}`} />
-                    {streamConnected ? "ONLINE SERVER" : "CONNECTING"}
-                  </p>
-                  <p className="text-[16px] font-[660] text-[#fcfbfc]">
-                    {SITE_CONFIG.shortName} VOICE
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileRailOpen(false);
-                      setShowCreate(true);
-                    }}
-                    title="Create channel"
-                    className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#fcfbfc] text-[#18171d] transition hover:bg-[#e8e7eb]"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMobileRailOpen(false)}
-                    aria-label="Close channels"
-                    className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#45424d] text-[#a2a1a6] hover:text-[#fcfbfc] lg:hidden"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
-              <div>
-                <p className="mb-1.5 px-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#a2a1a6]">
-                  Find Team
-                </p>
-                <div className="space-y-0.5">{findTeamChannels.map(renderChannelRow)}</div>
-              </div>
-
-              <div>
-                <p className="mb-1.5 px-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#a2a1a6]">
-                  Custom IDP
-                </p>
-                <div className="space-y-0.5">{customIdpChannels.map(renderChannelRow)}</div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 flex items-center justify-between px-2">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#a2a1a6]">
-                    Player Rooms ({playerRooms.length})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowCreate(true)}
-                    className="font-mono text-[10px] uppercase text-[#fcdfd2] hover:underline"
-                  >
-                    + Create
-                  </button>
-                </div>
-                {playerRooms.length > 0 ? (
-                  <div className="space-y-0.5">{playerRooms.map(renderChannelRow)}</div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setShowCreate(true)}
-                    className="w-full rounded-[4px] border border-dashed border-[#45424d] px-3 py-3 text-left text-[12px] text-[#a2a1a6] transition hover:border-[#fcfbfc] hover:text-[#fcfbfc]"
-                  >
-                    + Create Duo / Trio / Squad room
-                  </button>
-                )}
-              </div>
+                title="Create room"
+                className="rounded p-1 text-[#b5bac1] hover:bg-[#35373c] hover:text-white"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileRailOpen(false)}
+                className="rounded p-1 text-[#b5bac1] hover:text-white lg:hidden"
+                aria-label="Close channels"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
           </div>
 
-          {/* BOTTOM USER & VOICE DOCK */}
-          <div className="border-t border-[#45424d] bg-[#1e1d24]">
-            {activeVoiceChannel && (
-              <div className="flex items-center justify-between border-b border-[#45424d] px-3.5 py-2.5">
-                <div className="min-w-0">
-                  <p className="font-mono text-[10px] uppercase text-[#fcdfd2]">
-                    ● Voice Connected
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-2 py-3">
+            {bootstrapping && channels.length === 0 ? (
+              <div className="space-y-2 px-2">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="h-8 animate-pulse rounded-md bg-[#35373c]" />
+                ))}
+              </div>
+            ) : (
+              <>
+                <div>
+                  <p className="mb-1 px-2 text-[11px] font-bold uppercase tracking-wide text-[#949ba4]">
+                    Find Team
                   </p>
-                  <p className="truncate text-[13px] font-[600] text-[#fcfbfc]">
+                  <div className="space-y-0.5">{findTeamChannels.map(renderChannelRow)}</div>
+                </div>
+
+                <div>
+                  <p className="mb-1 px-2 text-[11px] font-bold uppercase tracking-wide text-[#949ba4]">
+                    Custom IDP
+                  </p>
+                  <div className="space-y-0.5">{customIdpChannels.map(renderChannelRow)}</div>
+                </div>
+
+                <div>
+                  <div className="mb-1 flex items-center justify-between px-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-[#949ba4]">
+                      Player Rooms ({playerRooms.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowCreate(true)}
+                      className="text-[#949ba4] hover:text-white"
+                      title="Create room"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  {playerRooms.length > 0 ? (
+                    <div className="space-y-0.5">{playerRooms.map(renderChannelRow)}</div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowCreate(true)}
+                      className="w-full rounded-md border border-dashed border-[#4e5058] px-3 py-2 text-left text-xs text-[#949ba4] transition hover:border-[#5865f2] hover:text-white"
+                    >
+                      + Create Duo / Trio / Squad
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Bottom Voice Status + User Dock (#232428) */}
+          <div className="shrink-0 bg-[#232428]">
+            {activeVoiceChannel && (
+              <div className="flex items-center justify-between border-b border-[#1e1f22] px-3 py-2">
+                <div className="min-w-0">
+                  <p className="text-[12px] font-semibold text-[#23a55a]">Voice Connected</p>
+                  <p className="truncate text-[11px] text-[#b5bac1]">
                     {activeVoiceChannel.name}
+                    {voiceNote ? ` · ${voiceNote}` : ""}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => teardownAudio(true)}
-                  className="rounded-[4px] border border-[#e53c97]/60 p-1.5 text-[#fcfbfc] hover:bg-[#e53c97]/20"
+                  className="rounded-md p-1.5 text-[#dbdee1] hover:bg-[#35373c] hover:text-[#f23f43]"
                   title="Disconnect"
                 >
                   <PhoneOff className="h-4 w-4" />
@@ -1002,531 +1256,753 @@ export function DiscordVoiceServer() {
               </div>
             )}
 
-            <div className="flex items-center justify-between px-3.5 py-3">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <div
-                  className={`h-9 w-9 shrink-0 overflow-hidden rounded-[4px] border border-[#45424d] bg-[#3a3a3f] font-mono text-[12px] font-medium text-[#fcfbfc] ${
-                    activeVoiceId && !muted && speakingIds.has(user.id) ? "voice-speaking-ring" : ""
-                  }`}
-                >
-                  {user.avatarUrl ? (
-                    <img src={user.avatarUrl} alt={user.ign} className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      {user.ign.slice(0, 2).toUpperCase()}
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-[660] text-[#fcfbfc]">{user.ign}</p>
-                  <p className="font-mono text-[10px] text-[#a2a1a6]">UID {user.ffUid}</p>
+            <div className="flex h-[52px] items-center justify-between gap-2 px-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <AvatarCircle
+                  src={user.avatarUrl}
+                  ign={user.ign}
+                  size="md"
+                  ring={Boolean(activeVoiceId && !muted && speakingIds.has(user.id))}
+                  statusDot={muted ? "muted" : "online"}
+                />
+                <div className="min-w-0 leading-tight">
+                  <p className="truncate text-[13px] font-semibold text-white">{user.ign}</p>
+                  <p className="truncate text-[11px] text-[#949ba4]">UID {user.ffUid}</p>
                 </div>
               </div>
 
-              {activeVoiceId && (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    className={`rounded-[4px] p-1.5 ${
-                      muted ? "bg-[#fcdfd2] text-[#18171d]" : "text-[#fcfbfc] hover:bg-[#3a3a3f]"
-                    }`}
-                    title={muted ? "Unmute" : "Mute"}
-                  >
-                    {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={toggleDeafen}
-                    className={`rounded-[4px] p-1.5 ${
-                      deafened ? "bg-[#fcdfd2] text-[#18171d]" : "text-[#fcfbfc] hover:bg-[#3a3a3f]"
-                    }`}
-                    title={deafened ? "Undeafen" : "Deafen"}
-                  >
-                    {deafened ? <HeadphoneOff className="h-4 w-4" /> : <Headphones className="h-4 w-4" />}
-                  </button>
-                </div>
-              )}
+              <div className="flex items-center gap-0.5">
+                {activeVoiceId && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={toggleMute}
+                      className={`rounded p-1.5 transition ${
+                        muted ? "text-[#f23f43] hover:bg-[#35373c]" : "text-[#b5bac1] hover:bg-[#35373c] hover:text-white"
+                      }`}
+                      title={muted ? "Unmute" : "Mute"}
+                    >
+                      {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleDeafen}
+                      className={`rounded p-1.5 transition ${
+                        deafened ? "text-[#f23f43] hover:bg-[#35373c]" : "text-[#b5bac1] hover:bg-[#35373c] hover:text-white"
+                      }`}
+                      title={deafened ? "Undeafen" : "Deafen"}
+                    >
+                      {deafened ? <HeadphoneOff className="h-4 w-4" /> : <Headphones className="h-4 w-4" />}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </aside>
 
-        {/* CENTER STAGE + CHANNEL CHAT */}
-        {selectedChannel ? (
-          <div className="flex min-h-[calc(100vh-160px)] flex-col bg-[#18171d] lg:h-full lg:min-h-0 lg:overflow-hidden">
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#45424d] bg-[#212028] px-4 py-3 sm:px-6 sm:py-3.5">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2.5">
+        {/* Main Content Area (#313338) */}
+        <section className="flex min-h-[calc(100vh-120px)] min-w-0 flex-1 flex-col bg-[#313338] lg:h-full lg:min-h-0">
+          {selectedChannel ? (
+            <>
+              {/* Channel Header */}
+              <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#1e1f22] px-4 shadow-sm">
+                <div className="flex min-w-0 items-center gap-2.5">
                   {selectedChannel.kind === "TEXT" ? (
-                    <Hash className="h-5 w-5 text-[#fc6d26]" />
+                    <Hash className="h-5 w-5 shrink-0 text-[#80848e]" />
                   ) : (
-                    <Volume2 className="h-5 w-5 text-[#fc6d26]" />
+                    <Volume2 className="h-5 w-5 shrink-0 text-[#80848e]" />
                   )}
-                  <h1 className="truncate text-[20px] font-[660] text-[#fcfbfc]">
+                  <h1 className="truncate text-[16px] font-bold text-white">
                     {selectedChannel.name}
                   </h1>
-                  <span className="border border-[#45424d] bg-[#18171d] px-2 py-0.5 font-mono text-[10px] uppercase text-[#fcdfd2]">
-                    {selectedChannel.preset}
-                  </span>
+                  <span className="hidden h-5 w-px bg-[#3f4147] sm:block" />
+                  <p className="hidden truncate text-[13px] text-[#949ba4] sm:block">
+                    {selectedChannel.description}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
                   {selectedChannel.kind === "VOICE" && (
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#a2a1a6]">
+                    <span className="hidden items-center gap-1 rounded bg-[#2b2d31] px-2 py-1 text-xs font-medium text-[#b5bac1] sm:inline-flex">
                       <Users className="h-3.5 w-3.5" />
                       {selectedChannel.participants.length}/{selectedChannel.maxUsers}
                     </span>
                   )}
-                </div>
-                <p className="mt-1 truncate text-[13px] text-[#a2a1a6]">
-                  {selectedChannel.description}
-                </p>
-              </div>
 
-              {selectedChannel.kind === "VOICE" &&
-                (activeVoiceId === selectedChannel.id ? (
-                  <button
-                    type="button"
-                    onClick={() => teardownAudio(true)}
-                    className="inline-flex h-[40px] items-center gap-2 rounded-[4px] border border-[#e53c97] px-4 text-[13px] font-[600] text-[#fcfbfc] hover:bg-[#e53c97]/20"
-                  >
-                    <PhoneOff className="h-4 w-4" /> Leave voice
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={
-                      voiceConnecting ||
-                      (selectedChannel.maxUsers > 0 &&
-                        selectedChannel.participants.length >= selectedChannel.maxUsers)
-                    }
-                    onClick={() => joinVoiceChannel(selectedChannel)}
-                    className="btn-primary-inverse !h-[40px] !text-[13px] disabled:opacity-40"
-                  >
-                    <Mic className="h-4 w-4" />
-                    {voiceConnecting
-                      ? "Joining..."
-                      : selectedChannel.maxUsers > 0 &&
-                        selectedChannel.participants.length >= selectedChannel.maxUsers
-                      ? "Channel full"
-                      : "Join voice"}
-                  </button>
-                ))}
-            </div>
-
-            <div
-              className={`grid flex-1 lg:min-h-0 lg:overflow-hidden ${
-                selectedChannel.kind === "VOICE" ? "xl:grid-cols-12" : "grid-cols-1"
-              }`}
-            >
-              {selectedChannel.kind === "VOICE" && (
-                <div className="relative flex flex-col justify-between overflow-hidden border-b border-[#45424d] bg-[#18171d] p-4 sm:p-6 xl:col-span-7 xl:min-h-0 xl:overflow-y-auto xl:border-b-0 xl:border-r">
-                  {/* Subtle ambient dot grid matching GitLab design.md */}
-                  <div className="pointer-events-none absolute inset-0 hero-dot-grid opacity-30" />
-                  <div className="relative z-10">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase text-[#a2a1a6]">
-                      <span className="inline-flex items-center gap-2">
-                        <Radio className={`h-3.5 w-3.5 ${activeVoiceId === selectedChannel.id ? "text-[#fc6d26] animate-pulse" : "text-[#74717a]"}`} />
-                        VOICE MEMBERS · {selectedChannel.participants.length}/
-                        {selectedChannel.maxUsers}
-                      </span>
-                      <span>HOST: {selectedChannel.ownerIgn}</span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 sm:gap-3.5 md:grid-cols-3">
-                      <AnimatePresence initial={false}>
-                        {selectedChannel.participants.map((p) => {
-                          const isMe = p.userId === user.id;
-                          const inThisLiveKit = activeVoiceId === selectedChannel.id && voiceMode === "livekit";
-                          const participantMuted = inThisLiveKit && p.userId in lkParticipantMutes
-                            ? lkParticipantMutes[p.userId]
-                            : p.muted;
-                          const speaking = inThisLiveKit
-                            ? speakingIds.has(p.userId) && !participantMuted
-                            : isMe && activeVoiceId === selectedChannel.id && !muted && micLevel > 12;
-                          return (
-                            <motion.div
-                              layout
-                              key={p.userId}
-                              initial={{ opacity: 0, scale: 0.92 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              exit={{ opacity: 0, scale: 0.9 }}
-                              transition={{ duration: 0.2 }}
-                              className={`relative flex flex-col items-center justify-center border p-5 text-center transition-colors ${
-                                speaking
-                                  ? "border-[#7759c2] bg-[#2a2738]"
-                                  : "border-[#45424d] bg-[#24232a] hover:border-[#fcfbfc]/35"
-                              }`}
-                            >
-                              {isMe && (
-                                <span className="absolute right-2 top-2 bg-[#18171d] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#fcdfd2]">
-                                  YOU
-                                </span>
-                              )}
-
-                              <div
-                                className={`relative h-16 w-16 overflow-hidden rounded-[6px] border bg-[#3a3a3f] transition ${
-                                  speaking ? "voice-speaking-ring border-[#7759c2]" : "border-[#45424d]"
-                                }`}
-                              >
-                                {p.avatarUrl ? (
-                                  <img
-                                    src={p.avatarUrl}
-                                    alt={p.ign}
-                                    className="h-full w-full object-cover"
-                                  />
-                                ) : (
-                                  <div className="flex h-full w-full items-center justify-center font-mono text-[20px] font-medium text-[#fcfbfc]">
-                                    {p.ign.slice(0, 2).toUpperCase()}
-                                  </div>
-                                )}
-                              </div>
-
-                              <p className="mt-3 flex max-w-full items-center gap-1.5 truncate text-[14px] font-[660] text-[#fcfbfc]">
-                                <span className="truncate">{p.ign}</span>
-                                {participantMuted && <MicOff className="h-3.5 w-3.5 shrink-0 text-[#e53c97]" />}
-                              </p>
-
-                              <div className="mt-1.5 flex h-4 items-center gap-1.5">
-                                {speaking ? (
-                                  <span className="inline-flex h-3 items-end gap-[2px]">
-                                    <span className="voice-eq-bar h-full w-[2.5px] bg-[#7759c2]" />
-                                    <span className="voice-eq-bar h-full w-[2.5px] bg-[#e53c97]" style={{ animationDelay: "0.14s" }} />
-                                    <span className="voice-eq-bar h-full w-[2.5px] bg-[#fc6d26]" style={{ animationDelay: "0.28s" }} />
-                                    <span className="voice-eq-bar h-full w-[2.5px] bg-[#7759c2]" style={{ animationDelay: "0.42s" }} />
-                                  </span>
-                                ) : (
-                                  <span className="font-mono text-[10px] uppercase text-[#a2a1a6]">
-                                    {p.role === "SUPER_ADMIN" || p.role === "ADMIN" ? "HOST" : "PLAYER"}
-                                  </span>
-                                )}
-                              </div>
-                            </motion.div>
-                          );
-                        })}
-                      </AnimatePresence>
-
-                      {Array.from({
-                        length: Math.max(
-                          0,
-                          Math.min(selectedChannel.maxUsers, 6) - selectedChannel.participants.length
-                        ),
-                      }).map((_, i) => (
-                        <button
-                          type="button"
-                          key={`empty-${i}`}
-                          disabled={voiceConnecting || activeVoiceId === selectedChannel.id}
-                          onClick={() => joinVoiceChannel(selectedChannel)}
-                          className="flex min-h-[158px] flex-col items-center justify-center gap-1 border border-dashed border-[#45424d] bg-[#18171d]/60 text-[12px] text-[#a2a1a6] transition hover:border-[#7759c2] hover:bg-[#24232a]/60 hover:text-[#fcfbfc] disabled:pointer-events-none disabled:opacity-70"
-                        >
-                          <Plus className="h-4 w-4 text-[#74717a]" />
-                          <span>Open slot</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="relative z-10 mt-6 space-y-3 border-t border-[#45424d] pt-5">
-                    {activeVoiceId === selectedChannel.id && voiceMode === "preview" && (
-                      <div className="space-y-1">
-                        <div className="flex justify-between font-mono text-[10px] uppercase text-[#a2a1a6]">
-                          <span>Mic input level</span>
-                          <span>{muted ? 0 : micLevel}%</span>
-                        </div>
-                        <div className="h-1.5 w-full bg-[#3a3a3f]">
-                          <div
-                            className="h-full bg-[#7759c2] transition-all duration-75"
-                            style={{ width: `${muted ? 0 : micLevel}%` }}
-                          />
-                        </div>
-                      </div>
-                    )}
-                    {voiceError && (
-                      <div className="border border-[#e53c97] bg-[#e53c97]/15 px-3.5 py-2.5 text-[12px] text-[#fcfbfc]">
-                        {voiceError}
-                      </div>
-                    )}
-                    {audioBlocked && activeVoiceId === selectedChannel.id && (
+                  {selectedChannel.kind === "VOICE" &&
+                    (activeVoiceId === selectedChannel.id ? (
                       <button
                         type="button"
-                        onClick={unlockAudio}
-                        className="inline-flex h-[40px] items-center gap-2 rounded-[4px] bg-[#fcdfd2] px-4 text-[13px] font-[660] text-[#18171d]"
+                        onClick={() => teardownAudio(true)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#da373c] px-3 text-xs font-semibold text-white transition hover:bg-[#a12829]"
                       >
-                        <Volume2 className="h-4 w-4" /> Enable speaker audio
+                        <PhoneOff className="h-3.5 w-3.5" /> Disconnect
                       </button>
-                    )}
-                    {voiceNote && activeVoiceId === selectedChannel.id && (
-                      <p className="text-[12px] text-[#a2a1a6]">{voiceNote}</p>
-                    )}
-                    {activeVoiceId === selectedChannel.id && (
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={toggleMute}
-                          className={`inline-flex h-[40px] items-center gap-2 rounded-[4px] px-4 text-[13px] font-[600] ${
-                            muted
-                              ? "bg-[#fcdfd2] text-[#18171d]"
-                              : "border border-[#45424d] bg-[#24232a] text-[#fcfbfc]"
-                          }`}
-                        >
-                          {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                          {muted ? "Unmute" : "Mute"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={toggleDeafen}
-                          className={`inline-flex h-[40px] items-center gap-2 rounded-[4px] px-4 text-[13px] font-[600] ${
-                            deafened
-                              ? "bg-[#fcdfd2] text-[#18171d]"
-                              : "border border-[#45424d] bg-[#24232a] text-[#fcfbfc]"
-                          }`}
-                        >
-                          {deafened ? (
-                            <HeadphoneOff className="h-4 w-4" />
-                          ) : (
-                            <Headphones className="h-4 w-4" />
-                          )}
-                          {deafened ? "Undeafen" : "Deafen"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => teardownAudio(true)}
-                          className="inline-flex h-[40px] items-center gap-2 rounded-[4px] border border-[#e53c97] px-4 text-[13px] font-[600] text-[#fcfbfc]"
-                        >
-                          <PhoneOff className="h-4 w-4" /> Disconnect
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={
+                          voiceConnecting ||
+                          (selectedChannel.maxUsers > 0 &&
+                            selectedChannel.participants.length >= selectedChannel.maxUsers)
+                        }
+                        onClick={() => joinVoiceChannel(selectedChannel)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#23a55a] px-3 text-xs font-semibold text-[#0b120d] transition hover:bg-[#1e904d] disabled:opacity-45"
+                      >
+                        <Mic className="h-3.5 w-3.5" />
+                        {voiceConnecting
+                          ? "Joining..."
+                          : selectedChannel.maxUsers > 0 &&
+                            selectedChannel.participants.length >= selectedChannel.maxUsers
+                          ? "Room Full"
+                          : "Join Voice"}
+                      </button>
+                    ))}
                 </div>
-              )}
+              </header>
 
+              {/* Split Voice Stage + Chat */}
               <div
-                className={`flex flex-col lg:min-h-0 lg:overflow-hidden ${
-                  selectedChannel.kind === "VOICE" ? "xl:col-span-5" : "min-h-[540px] lg:min-h-0"
+                className={`grid min-h-0 flex-1 ${
+                  selectedChannel.kind === "VOICE" ? "xl:grid-cols-12" : "grid-cols-1"
                 }`}
               >
+                {/* Voice Tiles Stage */}
                 {selectedChannel.kind === "VOICE" && (
-                  <div className="flex shrink-0 items-center gap-2 border-b border-[#45424d] bg-[#212028] px-4 py-2.5 font-mono text-[11px] uppercase text-[#a2a1a6]">
-                    <MessageSquare className="h-3.5 w-3.5 text-[#fc6d26]" />
-                    Room Chat — paste Room ID / UID
+                  <div className="flex flex-col justify-between border-b border-[#1e1f22] bg-[#1e1f22]/65 p-4 xl:col-span-6 xl:min-h-0 xl:overflow-y-auto xl:border-b-0 xl:border-r">
+                    <div>
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        <AnimatePresence initial={false}>
+                          {selectedChannel.participants.map((p) => {
+                            const isMe = p.userId === user.id;
+                            const inThisLk = activeVoiceId === selectedChannel.id && voiceMode === "livekit";
+                            const pMuted =
+                              inThisLk && p.userId in lkParticipantMutes
+                                ? lkParticipantMutes[p.userId]
+                                : p.muted;
+                            const speaking = inThisLk
+                              ? speakingIds.has(p.userId) && !pMuted
+                              : isMe && activeVoiceId === selectedChannel.id && !muted && micLevel > 12;
+
+                            return (
+                              <motion.div
+                                layout
+                                key={p.userId}
+                                initial={{ opacity: 0, scale: 0.92 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.92 }}
+                                className={`relative flex aspect-[4/3] flex-col items-center justify-center rounded-xl bg-[#2b2d31] p-4 transition-shadow ${
+                                  speaking ? "ring-[3px] ring-[#23a55a] shadow-[0_0_24px_rgba(35,165,90,0.3)]" : ""
+                                }`}
+                              >
+                                <AvatarCircle src={p.avatarUrl} ign={p.ign} size="xl" ring={speaking} />
+                                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 rounded-md bg-black/60 px-2 py-1">
+                                  <span className="truncate text-xs font-semibold text-white">
+                                    {p.ign}
+                                    {isMe ? " (You)" : ""}
+                                  </span>
+                                  {pMuted && <MicOff className="h-3.5 w-3.5 shrink-0 text-[#f23f43]" />}
+                                </div>
+                              </motion.div>
+                            );
+                          })}
+                        </AnimatePresence>
+
+                        {Array.from({
+                          length: Math.max(
+                            0,
+                            Math.min(selectedChannel.maxUsers, 6) - selectedChannel.participants.length
+                          ),
+                        }).map((_, i) => (
+                          <button
+                            key={`open-${i}`}
+                            type="button"
+                            disabled={voiceConnecting || activeVoiceId === selectedChannel.id}
+                            onClick={() => joinVoiceChannel(selectedChannel)}
+                            className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[#3f4147] bg-[#2b2d31]/40 text-xs font-medium text-[#949ba4] transition hover:border-[#23a55a] hover:bg-[#2b2d31] hover:text-white disabled:pointer-events-none disabled:opacity-60"
+                          >
+                            <Plus className="h-5 w-5" />
+                            Join Slot
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Voice Control Bar */}
+                    <div className="mt-4 space-y-2.5">
+                      {voiceError && (
+                        <div className="rounded-lg bg-[#da373c]/20 px-3 py-2 text-xs text-[#ffb4b6]">
+                          {voiceError}
+                        </div>
+                      )}
+                      {audioBlocked && activeVoiceId === selectedChannel.id && (
+                        <button
+                          type="button"
+                          onClick={unlockAudio}
+                          className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#f0b232] px-3.5 text-xs font-bold text-[#1e1f22]"
+                        >
+                          <Volume2 className="h-4 w-4" /> Enable speaker audio
+                        </button>
+                      )}
+                      {activeVoiceId === selectedChannel.id && voiceMode === "preview" && (
+                        <div className="rounded-lg bg-[#2b2d31] p-2.5">
+                          <div className="mb-1 flex justify-between text-[11px] font-medium text-[#b5bac1]">
+                            <span>Mic Level (Preview)</span>
+                            <span>{muted ? 0 : micLevel}%</span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1e1f22]">
+                            <div
+                              className="h-full bg-[#23a55a] transition-all duration-75"
+                              style={{ width: `${muted ? 0 : micLevel}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {activeVoiceId === selectedChannel.id && (
+                        <div className="flex items-center justify-center gap-3 rounded-xl bg-[#2b2d31] py-2.5">
+                          <button
+                            type="button"
+                            onClick={toggleMute}
+                            className={`flex h-11 w-11 items-center justify-center rounded-full transition ${
+                              muted ? "bg-white text-[#1e1f22]" : "bg-[#3f4147] text-white hover:bg-[#4e5058]"
+                            }`}
+                            title={muted ? "Unmute" : "Mute"}
+                          >
+                            {muted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={toggleDeafen}
+                            className={`flex h-11 w-11 items-center justify-center rounded-full transition ${
+                              deafened ? "bg-white text-[#1e1f22]" : "bg-[#3f4147] text-white hover:bg-[#4e5058]"
+                            }`}
+                            title={deafened ? "Undeafen" : "Deafen"}
+                          >
+                            {deafened ? <HeadphoneOff className="h-5 w-5" /> : <Headphones className="h-5 w-5" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => teardownAudio(true)}
+                            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#da373c] text-white transition hover:bg-[#a12829]"
+                            title="Disconnect"
+                          >
+                            <PhoneOff className="h-5 w-5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
 
+                {/* Discord Chat Column */}
                 <div
-                  ref={chatScrollRef}
-                  className="max-h-[420px] flex-1 space-y-3 overflow-y-auto p-4 sm:p-5 lg:max-h-none lg:min-h-0"
+                  className={`flex min-h-0 flex-col bg-[#313338] ${
+                    selectedChannel.kind === "VOICE" ? "xl:col-span-6" : ""
+                  }`}
                 >
-                  {currentMessages.map((m) => {
-                    const isHost =
-                      m.senderRole === "ADMIN" ||
-                      m.senderRole === "SUPER_ADMIN" ||
-                      m.senderRole === "SCORER";
-                    const avatarSrc = m.senderAvatarUrl || (m.senderId === user.id ? user.avatarUrl : undefined);
-                    return (
-                      <div key={m.id} className="group flex items-start gap-3 rounded-[4px] px-2 py-1.5 transition hover:bg-white/[0.03]">
-                        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-[4px] border border-[#45424d] bg-[#3a3a3f] font-mono text-[11px] font-medium text-[#fcfbfc]">
-                          {avatarSrc ? (
-                            <img src={avatarSrc} alt={m.senderIgn} className="h-full w-full object-cover" />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center">
-                              {m.senderIgn.slice(0, 2).toUpperCase()}
-                            </div>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[14px] font-[660] text-[#fcfbfc]">
-                              {m.senderIgn}
-                            </span>
-                            {isHost && (
-                              <span className="bg-[#fcdfd2] px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#18171d]">
-                                ADMIN
-                              </span>
-                            )}
-                            <span className="font-mono text-[10px] text-[#a2a1a6]">
-                              {new Date(m.timestamp).toLocaleTimeString("en-IN", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 break-words text-[14px] leading-[22px] text-[#f7f7f5]">
-                            {m.body}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {currentMessages.length === 0 && (
-                    <div className="py-12 text-center">
-                      <p className="text-[15px] font-[600] text-[#fcfbfc]">
-                        Welcome to {selectedChannel.kind === "TEXT" ? "#" : ""}
-                        {selectedChannel.name}
-                      </p>
-                      <p className="mt-1 text-[13px] text-[#a2a1a6]">
-                        {selectedChannel.description}
-                      </p>
+                  {selectedChannel.kind === "VOICE" && (
+                    <div className="flex h-9 shrink-0 items-center gap-2 border-b border-[#1e1f22]/60 px-4 text-xs font-semibold text-[#949ba4]">
+                      <MessageSquare className="h-3.5 w-3.5" /> Voice Chat
                     </div>
                   )}
-                </div>
 
-                <form
-                  onSubmit={handleSendMessage}
-                  className="flex shrink-0 gap-2 border-t border-[#45424d] bg-[#212028] p-3.5 sm:p-4"
-                >
-                  <input
-                    type="text"
-                    maxLength={500}
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    placeholder={`Message ${selectedChannel.kind === "TEXT" ? "#" : ""}${selectedChannel.name}...`}
-                    className="h-[44px] flex-1 rounded-[4px] border border-[#45424d] bg-[#18171d] px-3.5 text-[14px] text-[#fcfbfc] placeholder:text-[#a2a1a6] focus:border-[#7759c2] focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={sending || !chatInput.trim()}
-                    className="btn-primary-inverse !h-[44px] !px-4 disabled:opacity-40"
-                    aria-label="Send message"
+                  {/* Messages List */}
+                  <div
+                    ref={chatScrollRef}
+                    className="max-h-[500px] min-h-[260px] flex-1 overflow-y-auto px-4 py-4 lg:max-h-none lg:min-h-0"
                   >
-                    <Send className="h-4 w-4" />
-                  </button>
-                </form>
+                    <div className="mb-5 border-b border-[#3f4147] pb-4">
+                      <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#41434a] text-white">
+                        {selectedChannel.kind === "TEXT" ? (
+                          <Hash className="h-6 w-6" />
+                        ) : (
+                          <Volume2 className="h-6 w-6" />
+                        )}
+                      </div>
+                      <h2 className="text-xl font-extrabold text-white">
+                        Welcome to {selectedChannel.kind === "TEXT" ? "#" : ""}
+                        {selectedChannel.name}!
+                      </h2>
+                      <p className="mt-1 text-sm text-[#949ba4]">
+                        {selectedChannel.description} Type <span className="rounded bg-[#2b2d31] px-1 text-[#c9cdfb]">@</span> to tag a player.
+                      </p>
+                    </div>
+
+                    <div className="space-y-0.5">
+                      {currentMessages.map((m, idx) => {
+                        const prev = idx > 0 ? currentMessages[idx - 1] : null;
+                        const grouped =
+                          Boolean(prev) &&
+                          !m.replyToId &&
+                          prev!.senderId === m.senderId &&
+                          Date.parse(m.timestamp) - Date.parse(prev!.timestamp) < 5 * 60 * 1000;
+                        const isMe = m.senderId === user.id;
+                        const isHost =
+                          m.senderRole === "ADMIN" ||
+                          m.senderRole === "SUPER_ADMIN" ||
+                          m.senderRole === "SCORER";
+                        const mentionsMe = m.body
+                          .toLowerCase()
+                          .includes(`@${user.ign.toLowerCase()}`);
+                        const canEdit = isMe;
+                        const canDelete = isMe || isStaff;
+                        const avatarSrc =
+                          m.senderAvatarUrl || (isMe ? user.avatarUrl : undefined);
+                        const isHighlighted = highlightMsgId === m.id;
+
+                        return (
+                          <div
+                            key={m.id}
+                            ref={(el) => {
+                              if (el) msgRefs.current.set(m.id, el);
+                              else msgRefs.current.delete(m.id);
+                            }}
+                            className={`group relative rounded px-2 transition-colors ${
+                              grouped ? "py-0.5" : "mt-3 pt-1"
+                            } ${
+                              isHighlighted
+                                ? "bg-[#5865f2]/25"
+                                : mentionsMe
+                                ? "border-l-2 border-[#f0b232] bg-[#f0b232]/10 pl-2"
+                                : "hover:bg-[#2e3035]"
+                            }`}
+                          >
+                            {/* Discord Hover Action Toolbar */}
+                            <div className="absolute -top-3 right-2 z-10 hidden items-center gap-0.5 rounded-md border border-[#1e1f22] bg-[#2b2d31] p-0.5 shadow-lg group-hover:flex">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReplyTo(m);
+                                  composerRef.current?.focus();
+                                }}
+                                title="Reply"
+                                className="rounded p-1.5 text-[#b5bac1] hover:bg-[#3f4147] hover:text-white"
+                              >
+                                <Reply className="h-3.5 w-3.5" />
+                              </button>
+                              {!isMe && (
+                                <button
+                                  type="button"
+                                  onClick={() => insertMention(m.senderIgn)}
+                                  title={`Tag @${m.senderIgn}`}
+                                  className="rounded p-1.5 text-[#b5bac1] hover:bg-[#3f4147] hover:text-[#c9cdfb]"
+                                >
+                                  <AtSign className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                              {canEdit && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingMsgId(m.id);
+                                    setEditDraft(m.body);
+                                  }}
+                                  title="Edit"
+                                  className="rounded p-1.5 text-[#b5bac1] hover:bg-[#3f4147] hover:text-white"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                              {canDelete && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteMessage(m)}
+                                  title="Delete"
+                                  className="rounded p-1.5 text-[#b5bac1] hover:bg-[#da373c] hover:text-white"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+
+                            {/* Reply Preview Connector */}
+                            {m.replyToId && (
+                              <button
+                                type="button"
+                                onClick={() => scrollToMessage(m.replyToId)}
+                                className="mb-0.5 ml-4 flex max-w-full items-center gap-1.5 text-left text-xs text-[#949ba4] hover:text-white"
+                              >
+                                <span className="h-2.5 w-5 rounded-tl-[6px] border-l-2 border-t-2 border-[#4e5058]" />
+                                <span className="font-semibold text-[#c9cdfb]">
+                                  @{m.replyToIgn || "player"}
+                                </span>
+                                <span className="truncate">{m.replyToSnippet || "Original message"}</span>
+                              </button>
+                            )}
+
+                            <div className="flex items-start gap-3">
+                              {grouped ? (
+                                <span className="w-10 shrink-0 text-right text-[10px] leading-[22px] text-[#949ba4] opacity-0 group-hover:opacity-100">
+                                  {new Date(m.timestamp).toLocaleTimeString("en-IN", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </span>
+                              ) : (
+                                <AvatarCircle src={avatarSrc} ign={m.senderIgn} size="lg" />
+                              )}
+
+                              <div className="min-w-0 flex-1">
+                                {!grouped && (
+                                  <div className="flex flex-wrap items-baseline gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => !isMe && insertMention(m.senderIgn)}
+                                      className={`text-[15px] font-semibold hover:underline ${
+                                        isHost ? "text-[#faa81a]" : "text-white"
+                                      }`}
+                                    >
+                                      {m.senderIgn}
+                                    </button>
+                                    {isHost && (
+                                      <span className="inline-flex items-center gap-0.5 rounded bg-[#5865f2] px-1.5 py-[1px] text-[10px] font-bold uppercase text-white">
+                                        <Check className="h-2.5 w-2.5" /> STAFF
+                                      </span>
+                                    )}
+                                    <span className="text-[11px] text-[#949ba4]">
+                                      {new Date(m.timestamp).toLocaleTimeString("en-IN", {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      })}
+                                    </span>
+                                  </div>
+                                )}
+
+                                {editingMsgId === m.id ? (
+                                  <div className="mt-1 space-y-1.5">
+                                    <input
+                                      autoFocus
+                                      maxLength={500}
+                                      value={editDraft}
+                                      onChange={(e) => setEditDraft(e.target.value)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                          e.preventDefault();
+                                          void handleSaveEdit(m);
+                                        } else if (e.key === "Escape") {
+                                          setEditingMsgId(null);
+                                        }
+                                      }}
+                                      className="w-full rounded-lg bg-[#383a40] px-3 py-2 text-[14px] text-[#dbdee1] outline-none ring-1 ring-[#5865f2]"
+                                    />
+                                    <p className="text-[11px] text-[#949ba4]">
+                                      escape to{" "}
+                                      <button
+                                        type="button"
+                                        onClick={() => setEditingMsgId(null)}
+                                        className="text-[#00a8fc] hover:underline"
+                                      >
+                                        cancel
+                                      </button>{" "}
+                                      • enter to{" "}
+                                      <button
+                                        type="button"
+                                        onClick={() => void handleSaveEdit(m)}
+                                        className="text-[#00a8fc] hover:underline"
+                                      >
+                                        save
+                                      </button>
+                                    </p>
+                                  </div>
+                                ) : (
+                                  <p className="break-words text-[15px] leading-[22px] text-[#dbdee1]">
+                                    {renderMessageWithMentions(m.body, user.ign, insertMention)}
+                                    {m.editedAt && (
+                                      <span className="ml-1.5 text-[10px] text-[#949ba4]">
+                                        (edited)
+                                      </span>
+                                    )}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Composer Area (#383a40) */}
+                  <div className="relative shrink-0 px-4 pb-3 pt-1">
+                    {/* @Mention Autocomplete Popover */}
+                    {mentionCandidates.length > 0 && (
+                      <div className="absolute bottom-full left-4 right-4 z-20 mb-2 overflow-hidden rounded-lg border border-[#1e1f22] bg-[#2b2d31] p-1.5 shadow-2xl">
+                        <p className="px-2 py-1 text-[10px] font-bold uppercase text-[#949ba4]">
+                          Members matching @{mentionQuery}
+                        </p>
+                        {mentionCandidates.map((cand, i) => (
+                          <button
+                            key={cand.id}
+                            type="button"
+                            onClick={() => insertMention(cand.ign)}
+                            className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm ${
+                              i === mentionIdx
+                                ? "bg-[#404249] text-white"
+                                : "text-[#dbdee1] hover:bg-[#35373c]"
+                            }`}
+                          >
+                            <AvatarCircle src={cand.avatarUrl} ign={cand.ign} size="xs" />
+                            <span className="font-medium">{cand.ign}</span>
+                            <span className="ml-auto text-[10px] uppercase text-[#949ba4]">
+                              {cand.role}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Active Reply Banner */}
+                    {replyTo && (
+                      <div className="flex items-center justify-between rounded-t-lg border-b border-[#1e1f22] bg-[#2b2d31] px-3.5 py-2 text-xs text-[#b5bac1]">
+                        <span className="truncate">
+                          Replying to <strong className="text-white">@{replyTo.senderIgn}</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setReplyTo(null)}
+                          className="rounded p-0.5 text-[#949ba4] hover:text-white"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+
+                    <form
+                      onSubmit={handleSendMessage}
+                      className={`flex items-center gap-2 bg-[#383a40] px-3.5 py-2.5 ${
+                        replyTo ? "rounded-b-lg" : "rounded-lg"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setChatInput((prev) => `${prev}@`);
+                          setMentionQuery("");
+                          composerRef.current?.focus();
+                        }}
+                        title="Tag a player"
+                        className="rounded-full p-1 text-[#b5bac1] hover:bg-[#4e5058] hover:text-white"
+                      >
+                        <AtSign className="h-4 w-4" />
+                      </button>
+                      <input
+                        ref={composerRef}
+                        type="text"
+                        maxLength={500}
+                        value={chatInput}
+                        onChange={(e) => handleComposerChange(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (mentionCandidates.length > 0) {
+                            if (e.key === "ArrowDown") {
+                              e.preventDefault();
+                              setMentionIdx((i) => (i + 1) % mentionCandidates.length);
+                            } else if (e.key === "ArrowUp") {
+                              e.preventDefault();
+                              setMentionIdx(
+                                (i) => (i - 1 + mentionCandidates.length) % mentionCandidates.length
+                              );
+                            } else if (e.key === "Tab" || e.key === "Enter") {
+                              e.preventDefault();
+                              insertMention(mentionCandidates[mentionIdx].ign);
+                            } else if (e.key === "Escape") {
+                              setMentionQuery(null);
+                            }
+                          }
+                        }}
+                        placeholder={`Message ${selectedChannel.kind === "TEXT" ? "#" : ""}${selectedChannel.name}`}
+                        className="min-w-0 flex-1 bg-transparent text-[15px] text-[#dbdee1] placeholder:text-[#80848e] focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        disabled={sending || !chatInput.trim()}
+                        className="flex h-8 w-8 items-center justify-center rounded-md bg-[#5865f2] text-white transition hover:bg-[#4752c4] disabled:opacity-35"
+                        aria-label="Send message"
+                      >
+                        <Send className="h-4 w-4" />
+                      </button>
+                    </form>
+
+                    {/* Live Typing Indicator Row */}
+                    <div className="mt-1 flex h-4 items-center gap-1.5 px-1 text-[12px] text-[#b5bac1]">
+                      {activeTypers.length > 0 && (
+                        <>
+                          <span className="inline-flex items-center gap-0.5">
+                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white" />
+                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white" style={{ animationDelay: "0.12s" }} />
+                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white" style={{ animationDelay: "0.24s" }} />
+                          </span>
+                          <span>
+                            <strong className="text-white">
+                              {activeTypers.map((t) => t.ign).join(", ")}
+                            </strong>{" "}
+                            {activeTypers.length > 1 ? "are" : "is"} typing...
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
+            </>
+          ) : (
+            <div className="flex flex-1 items-center justify-center text-[#949ba4]">
+              Select a channel to get started.
             </div>
-          </div>
-        ) : (
-          <div className="flex items-center justify-center p-12 text-[#a2a1a6]">
-            Select a channel from the sidebar.
-          </div>
-        )}
+          )}
+        </section>
       </div>
 
-      {/* CREATE CUSTOM CHANNEL MODAL */}
-      {showCreate && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#18171d]/80 p-3 backdrop-blur-sm sm:p-4">
-          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto border border-[#45424d] bg-[#24232a] text-[#fcfbfc]">
-            <div className="flex items-center justify-between border-b border-[#45424d] px-6 py-4">
-              <div>
-                <p className="font-mono text-[10px] uppercase text-[#a2a1a6]">[ NEW CHANNEL ]</p>
-                <h2 className="text-[20px] font-[660]">Create your own room</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowCreate(false)}
-                className="rounded-[4px] border border-[#45424d] p-1.5 text-[#a2a1a6] hover:text-[#fcfbfc]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateChannel} className="space-y-4 p-6">
-              <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase text-[#a2a1a6]">
-                  Channel type
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(["VOICE", "TEXT"] as const).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setNewKind(k)}
-                      className={`flex h-[42px] items-center justify-center gap-2 rounded-[4px] text-[13px] font-[600] ${
-                        newKind === k
-                          ? "bg-[#fcfbfc] text-[#18171d]"
-                          : "border border-[#45424d] bg-[#18171d] text-[#a2a1a6]"
-                      }`}
-                    >
-                      {k === "VOICE" ? <Volume2 className="h-4 w-4" /> : <Hash className="h-4 w-4" />}
-                      {k === "VOICE" ? "Voice + Chat" : "Text Only"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase text-[#a2a1a6]">
-                  Squad preset
-                </label>
-                <div className="grid grid-cols-4 gap-1.5">
-                  {(["DUO", "TRIO", "SQUAD", "CUSTOM"] as const).map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => {
-                        setNewPreset(p);
-                        setNewLimit(presetDefaultLimit(p));
-                      }}
-                      className={`h-[38px] rounded-[4px] font-mono text-[11px] font-medium ${
-                        newPreset === p
-                          ? "bg-[#fcfbfc] text-[#18171d]"
-                          : "border border-[#45424d] bg-[#18171d] text-[#a2a1a6]"
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase text-[#a2a1a6]">
-                  Channel name
-                </label>
-                <input
-                  required
-                  minLength={2}
-                  maxLength={36}
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="e.g. BR Rank Push Squad"
-                  className="h-[44px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3.5 text-[14px] text-[#fcfbfc] focus:border-[#7759c2] focus:outline-none"
-                />
-              </div>
-
-              {newKind === "VOICE" && (
+      {/* Create Room Modal (Discord Style) */}
+      <AnimatePresence>
+        {showCreate && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              className="w-full max-w-md overflow-hidden rounded-xl bg-[#313338] text-[#dbdee1] shadow-2xl"
+            >
+              <div className="flex items-center justify-between px-6 pt-5">
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] uppercase text-[#a2a1a6]">
-                    <span>Player limit</span>
-                    <span className="text-[#fcfbfc]">{newLimit} players max</span>
+                  <h2 className="text-xl font-bold text-white">Create Channel</h2>
+                  <p className="text-xs text-[#949ba4]">in DragonHex Voice Server</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(false)}
+                  className="rounded-full p-1.5 text-[#949ba4] hover:bg-[#3f4147] hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleCreateChannel} className="space-y-4 p-6">
+                <div>
+                  <label className="mb-2 block text-[11px] font-bold uppercase text-[#b5bac1]">
+                    Channel Type
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["VOICE", "TEXT"] as const).map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setNewKind(k)}
+                        className={`flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition ${
+                          newKind === k
+                            ? "bg-[#5865f2] text-white"
+                            : "bg-[#2b2d31] text-[#b5bac1] hover:bg-[#3f4147]"
+                        }`}
+                      >
+                        {k === "VOICE" ? <Volume2 className="h-4 w-4" /> : <Hash className="h-4 w-4" />}
+                        {k === "VOICE" ? "Voice" : "Text"}
+                      </button>
+                    ))}
                   </div>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-[11px] font-bold uppercase text-[#b5bac1]">
+                    Squad Size Preset
+                  </label>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {(["DUO", "TRIO", "SQUAD", "CUSTOM"] as const).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => {
+                          setNewPreset(p);
+                          setNewLimit(presetDefaultLimit(p));
+                        }}
+                        className={`h-9 rounded-md text-xs font-bold transition ${
+                          newPreset === p
+                            ? "bg-[#5865f2] text-white"
+                            : "bg-[#2b2d31] text-[#b5bac1] hover:bg-[#3f4147]"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase text-[#b5bac1]">
+                    Channel Name
+                  </label>
                   <input
-                    type="range"
-                    min={2}
-                    max={24}
-                    value={newLimit}
-                    onChange={(e) => setNewLimit(Number(e.target.value))}
-                    className="w-full accent-[#7759c2]"
+                    required
+                    minLength={2}
+                    maxLength={36}
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="e.g. rank-push-squad"
+                    className="h-10 w-full rounded-md bg-[#1e1f22] px-3 text-sm text-white outline-none ring-1 ring-transparent focus:ring-[#5865f2]"
                   />
                 </div>
-              )}
 
-              <div>
-                <label className="mb-1.5 block font-mono text-[11px] uppercase text-[#a2a1a6]">
-                  Short description (optional)
-                </label>
-                <input
-                  maxLength={120}
-                  value={newDesc}
-                  onChange={(e) => setNewDesc(e.target.value)}
-                  placeholder="e.g. Need 1 sniper for evening scrims"
-                  className="h-[42px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3.5 text-[13px] text-[#fcfbfc] focus:border-[#7759c2] focus:outline-none"
-                />
-              </div>
+                {newKind === "VOICE" && (
+                  <div>
+                    <div className="mb-1.5 flex justify-between text-[11px] font-bold uppercase text-[#b5bac1]">
+                      <span>User Limit</span>
+                      <span className="text-white">{newLimit} players</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={2}
+                      max={24}
+                      value={newLimit}
+                      onChange={(e) => setNewLimit(Number(e.target.value))}
+                      className="w-full accent-[#5865f2]"
+                    />
+                  </div>
+                )}
 
-              <button
-                type="submit"
-                disabled={creating}
-                className="btn-primary-inverse w-full !h-[44px] !text-[14px]"
-              >
-                {creating ? "Creating..." : "Create channel"}
-              </button>
-              {newKind === "VOICE" && !isStaff && (
-                <p className="text-center text-[11px] text-[#a2a1a6]">
-                  Player voice rooms delete automatically when everyone leaves.
-                </p>
-              )}
-            </form>
-          </div>
-        </div>
-      )}
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase text-[#b5bac1]">
+                    Topic (Optional)
+                  </label>
+                  <input
+                    maxLength={120}
+                    value={newDesc}
+                    onChange={(e) => setNewDesc(e.target.value)}
+                    placeholder="e.g. Need 1 sniper for evening scrims"
+                    className="h-10 w-full rounded-md bg-[#1e1f22] px-3 text-sm text-white outline-none focus:ring-1 focus:ring-[#5865f2]"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreate(false)}
+                    className="h-10 rounded-md px-4 text-sm font-medium text-white hover:underline"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creating}
+                    className="h-10 rounded-md bg-[#5865f2] px-5 text-sm font-semibold text-white transition hover:bg-[#4752c4] disabled:opacity-50"
+                  >
+                    {creating ? "Creating..." : "Create Channel"}
+                  </button>
+                </div>
+                {newKind === "VOICE" && !isStaff && (
+                  <p className="text-center text-[11px] text-[#949ba4]">
+                    Empty player voice rooms auto-delete when everyone leaves.
+                  </p>
+                )}
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

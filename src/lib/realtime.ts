@@ -85,7 +85,50 @@ export function subscribeChatMessages(
 
 export type VoiceServerEvent =
   | { type: "channels"; channels: VoiceChannel[] }
-  | { type: "message"; channelId: string; message: VoiceChannelMessage };
+  | { type: "message"; channelId: string; message: VoiceChannelMessage }
+  | { type: "message_update"; channelId: string; message: VoiceChannelMessage }
+  | { type: "message_delete"; channelId: string; messageId: string }
+  | { type: "typing"; channelId: string; typers: { userId: string; ign: string }[] }
+  | { type: "sync" };
+
+const globalForTyping = globalThis as unknown as {
+  __dhxTyping?: Map<string, Map<string, { ign: string; expiresAt: number }>>;
+};
+const typingStore =
+  globalForTyping.__dhxTyping ??
+  new Map<string, Map<string, { ign: string; expiresAt: number }>>();
+if (!globalForTyping.__dhxTyping) {
+  globalForTyping.__dhxTyping = typingStore;
+}
+
+export function setChannelTyping(
+  channelId: string,
+  userId: string,
+  ign: string,
+  isTyping = true
+): { userId: string; ign: string }[] {
+  let chMap = typingStore.get(channelId);
+  if (!chMap) {
+    chMap = new Map();
+    typingStore.set(channelId, chMap);
+  }
+  const now = Date.now();
+  if (isTyping) {
+    chMap.set(userId, { ign, expiresAt: now + 5000 });
+  } else {
+    chMap.delete(userId);
+  }
+  const active: { userId: string; ign: string }[] = [];
+  for (const [uid, info] of chMap.entries()) {
+    if (info.expiresAt <= now) {
+      chMap.delete(uid);
+    } else {
+      active.push({ userId: uid, ign: info.ign });
+    }
+  }
+  broadcastVoiceEvent({ type: "typing", channelId, typers: active });
+  return active;
+}
 
 export function broadcastVoiceEvent(event: VoiceServerEvent) {
   emitter.emit("voice:server", event);

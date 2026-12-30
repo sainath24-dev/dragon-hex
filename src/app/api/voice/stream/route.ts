@@ -86,11 +86,13 @@ export async function GET(request: Request) {
                   send({ type: "message", channelId: m.channelId, message: m });
                 }
               }
+              // Prompt clients to refresh active channel so edits & deletes propagate across lambdas
+              send({ type: "sync" });
             }
           } catch {
             // Keep stream open
           }
-        }, 2500);
+        }, 4000);
       }
 
       heartbeat = setInterval(() => {

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { MotionConfig } from "framer-motion";
-import { AnnouncementBar } from "@/components/announcement-bar";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { AppProviders } from "@/components/providers";
@@ -77,7 +76,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <MotionConfig reducedMotion="user">
           <AppProviders>
-            <AnnouncementBar />
             <Navbar />
             <main className="min-h-[calc(100vh-4rem)]">{children}</main>
             <Footer />

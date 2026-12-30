@@ -288,6 +288,13 @@ export const createVoiceChannelSchema = z.object({
 
 export const voiceChannelMessageSchema = z.object({
   body: z.string().trim().min(1, "Message cannot be empty").max(500),
+  replyToId: z.string().trim().max(64).optional(),
+  replyToIgn: z.string().trim().max(32).optional(),
+  replyToSnippet: z.string().trim().max(120).optional(),
+});
+
+export const voiceChannelMessageEditSchema = z.object({
+  body: z.string().trim().min(1, "Message cannot be empty").max(500),
 });
 
 export const voicePresenceSchema = z.object({

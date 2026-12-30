@@ -3,28 +3,63 @@ import { requireAuth } from "@/lib/auth";
 import { checkRateLimit, getClientIp, tooManyRequestsResponse } from "@/lib/rate-limit";
 import { broadcastVoiceEvent } from "@/lib/realtime";
 import { generateToken, isAdminRole } from "@/lib/security";
-import { mutateDb } from "@/lib/store";
+import { mutateDb, readDb } from "@/lib/store";
 import { createVoiceChannelSchema } from "@/lib/validation";
 import {
   defaultLimitForPreset,
   ensureSystemVoiceChannels,
+  hasStaleOrExpiredVoiceState,
   hydrateVoiceChannels,
+  hydrateVoiceMessages,
   pruneStaleVoiceParticipants,
 } from "@/lib/voice-channels";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 
-  const channels = await mutateDb((db) => {
-    ensureSystemVoiceChannels(db);
-    pruneStaleVoiceParticipants(db);
-    return hydrateVoiceChannels(db);
-  });
+  const { searchParams } = new URL(request.url);
+  const bootstrapChannelId = searchParams.get("channelId") || "";
 
-  return NextResponse.json({ channels });
+  // Read-only fast path — only write to DB when system channels are missing or participants expired
+  const db = await readDb();
+  const needsWrite =
+    !db.voiceChannels ||
+    !db.voiceMessages ||
+    hasStaleOrExpiredVoiceState(db) ||
+    ["sys-find-team-chat", "sys-custom-idp-chat", "sys-find-team-voice", "sys-custom-idp-voice"].some(
+      (sysId) => !(db.voiceChannels ?? []).some((c) => c.id === sysId)
+    );
+
+  const activeDb = needsWrite
+    ? await mutateDb((draft) => {
+        ensureSystemVoiceChannels(draft);
+        pruneStaleVoiceParticipants(draft);
+        return draft;
+      })
+    : db;
+
+  const channels = hydrateVoiceChannels(activeDb);
+  const members = (activeDb.users ?? [])
+    .filter((u) => !u.banned)
+    .slice(0, 80)
+    .map((u) => ({
+      id: u.id,
+      ign: u.ign,
+      role: u.role,
+      avatarUrl: u.avatarUrl || undefined,
+    }));
+
+  const messages = bootstrapChannelId
+    ? hydrateVoiceMessages(
+        activeDb,
+        (activeDb.voiceMessages ?? []).filter((m) => m.channelId === bootstrapChannelId).slice(-100)
+      )
+    : undefined;
+
+  return NextResponse.json({ channels, members, messages });
 }
 
 export async function POST(request: Request) {

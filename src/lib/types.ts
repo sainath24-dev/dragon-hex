@@ -342,6 +342,10 @@ export interface VoiceChannelMessage {
   senderRole: UserRole;
   senderAvatarUrl?: string;
   body: string;
+  replyToId?: string;
+  replyToIgn?: string;
+  replyToSnippet?: string;
+  editedAt?: string;
   timestamp: string;
 }
 

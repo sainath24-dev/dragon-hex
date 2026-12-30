@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
 import { checkRateLimit, getClientIp, tooManyRequestsResponse } from "@/lib/rate-limit";
-import { broadcastVoiceEvent } from "@/lib/realtime";
+import { broadcastVoiceEvent, setChannelTyping } from "@/lib/realtime";
 import { generateToken } from "@/lib/security";
 import { mutateDb, readDb } from "@/lib/store";
 import { voiceChannelMessageSchema } from "@/lib/validation";
@@ -65,12 +65,20 @@ export async function POST(
       senderRole: auth.user.role,
       senderAvatarUrl: auth.user.avatarUrl || undefined,
       body: parsed.data.body,
+      ...(parsed.data.replyToId
+        ? {
+            replyToId: parsed.data.replyToId,
+            replyToIgn: parsed.data.replyToIgn,
+            replyToSnippet: parsed.data.replyToSnippet,
+          }
+        : {}),
       timestamp: new Date().toISOString(),
     };
     db.voiceMessages.push(message);
     if (db.voiceMessages.length > 1000) {
       db.voiceMessages = db.voiceMessages.slice(-1000);
     }
+    setChannelTyping(id, auth.user.id, auth.user.ign, false);
     broadcastVoiceEvent({ type: "message", channelId: id, message });
     return { status: 201 as const, message };
   });
