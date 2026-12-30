@@ -127,12 +127,12 @@ export default async function LegalPage({
   if (!doc) notFound();
 
   return (
-    <div className="bg-[#0c0d14] text-[#f4f5f8]">
-      <section className="border-b border-white/12 bg-[#0c0d14] py-16">
+    <div className="bg-[#11131a] text-[#f4f5f8]">
+      <section className="border-b border-white/12 bg-[#11131a] py-16">
         <div className="mx-auto max-w-[920px] px-4 sm:px-6">
-          <p className="type-eyebrow text-[#9aa0b4]">[ LEGAL · UPDATED {doc.updated} ]</p>
+          <p className="type-eyebrow text-[#b8c0d4]">[ LEGAL · UPDATED {doc.updated} ]</p>
           <h1 className="type-h1 mt-3 text-[#f4f5f8]">{doc.title}</h1>
-          <p className="mt-4 text-[18px] leading-[26px] text-[#9aa0b4]">{doc.summary}</p>
+          <p className="mt-4 text-[18px] leading-[26px] text-[#b8c0d4]">{doc.summary}</p>
         </div>
       </section>
 
@@ -141,12 +141,12 @@ export default async function LegalPage({
           {doc.sections.map((s) => (
             <section key={s.heading} className="py-8">
               <h2 className="type-h4 text-[#f4f5f8]">{s.heading}</h2>
-              <p className="mt-3 text-[15px] leading-[24px] text-[#9aa0b4]">{s.body}</p>
+              <p className="mt-3 text-[15px] leading-[24px] text-[#b8c0d4]">{s.body}</p>
             </section>
           ))}
         </div>
 
-        <div className="mt-10 border border-white/12 bg-[#141622] p-6 text-[13px] leading-6 text-[#9aa0b4]">
+        <div className="mt-10 border border-white/12 bg-[#1c202c] p-6 text-[13px] leading-6 text-[#b8c0d4]">
           Template notice: Have a qualified advocate and Chartered Accountant review and finalize
           these documents with your organization details before public launch.{" "}
           <Link href="/" className="text-[#38bdf8] underline underline-offset-4">

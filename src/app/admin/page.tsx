@@ -228,7 +228,7 @@ export default function AdminPage() {
   if (loading) {
     return (
       <div className="min-h-[calc(100vh-120px)] bg-[#18171d]">
-        <div className="mx-auto max-w-[1440px] px-4 py-20 font-mono text-[13px] text-[#a2a1a6]">
+        <div className="mx-auto max-w-[1440px] px-4 py-20 font-mono text-[13px] text-[#c4cbe0]">
           Loading admin console...
         </div>
       </div>
@@ -260,8 +260,8 @@ export default function AdminPage() {
   const pendingPovCount = (data?.povSubmissions ?? []).filter((p) => p.status === "PENDING").length;
 
   const inputCls =
-    "h-[42px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 text-[13px] text-[#fcfbfc] placeholder:text-[#a2a1a6] focus:border-[#7759c2] focus:outline-none";
-  const labelCls = "mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]";
+    "h-[42px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 text-[13px] text-[#fcfbfc] placeholder:text-[#c4cbe0] focus:border-[#7759c2] focus:outline-none";
+  const labelCls = "mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]";
 
   // Handlers
   const handleSelectTournament = (slug: string) => {
@@ -653,7 +653,7 @@ export default function AdminPage() {
             <p className="truncate text-[14px] font-[660] text-[#fcfbfc]">{activeNavLabel}</p>
           </div>
         </div>
-        <span className="shrink-0 font-mono text-[10px] uppercase text-[#a2a1a6]">{user.ign}</span>
+        <span className="shrink-0 font-mono text-[10px] uppercase text-[#c4cbe0]">{user.ign}</span>
       </div>
 
       <div className="mx-auto flex min-h-[calc(100vh-120px)] max-w-[1440px]">
@@ -679,7 +679,7 @@ export default function AdminPage() {
                 <BrandLogo className="h-8 w-8" inverted />
                 <div className="min-w-0">
                   <p className="truncate text-[14px] font-[660] text-[#fcfbfc]">Admin Panel</p>
-                  <p className="truncate font-mono text-[10px] uppercase text-[#a2a1a6]">
+                  <p className="truncate font-mono text-[10px] uppercase text-[#c4cbe0]">
                     {user.role}
                   </p>
                 </div>
@@ -688,7 +688,7 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close menu"
-                className="rounded-[4px] border border-[#45424d] p-1 text-[#a2a1a6] lg:hidden"
+                className="rounded-[4px] border border-[#45424d] p-1 text-[#c4cbe0] lg:hidden"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -709,7 +709,7 @@ export default function AdminPage() {
                     className={`flex w-full items-center justify-between rounded-[4px] px-3 py-2.5 text-left text-[13px] transition ${
                       active
                         ? "border-l-2 border-[#7225ba] bg-[#3a3a3f] font-[660] text-[#fcfbfc]"
-                        : "text-[#a2a1a6] hover:bg-white/[0.05] hover:text-[#fcfbfc]"
+                        : "text-[#c4cbe0] hover:bg-white/[0.05] hover:text-[#fcfbfc]"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
@@ -725,25 +725,25 @@ export default function AdminPage() {
             </nav>
 
             <div className="mt-6 border-t border-[#45424d] pt-4">
-              <p className="mb-2 px-2 font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+              <p className="mb-2 px-2 font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
                 Tools
               </p>
               <div className="space-y-1 text-[13px]">
                 <Link
                   href="/desk"
-                  className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[#a2a1a6] hover:bg-white/[0.05] hover:text-[#fcfbfc]"
+                  className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[#c4cbe0] hover:bg-white/[0.05] hover:text-[#fcfbfc]"
                 >
                   <Database className="h-4 w-4 text-[#fc6d26]" /> Data Desk ↗
                 </Link>
                 <Link
                   href="/match-explorer"
-                  className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[#a2a1a6] hover:bg-white/[0.05] hover:text-[#fcfbfc]"
+                  className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[#c4cbe0] hover:bg-white/[0.05] hover:text-[#fcfbfc]"
                 >
                   <Search className="h-4 w-4 text-[#fc6d26]" /> Match Explorer ↗
                 </Link>
                 <Link
                   href="/voice"
-                  className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[#a2a1a6] hover:bg-white/[0.05] hover:text-[#fcfbfc]"
+                  className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[#c4cbe0] hover:bg-white/[0.05] hover:text-[#fcfbfc]"
                 >
                   <Mic className="h-4 w-4" /> Voice Server ↗
                 </Link>
@@ -752,7 +752,7 @@ export default function AdminPage() {
           </div>
 
           {data && (
-            <div className="border-t border-[#45424d] p-4 font-mono text-[10px] uppercase text-[#a2a1a6]">
+            <div className="border-t border-[#45424d] p-4 font-mono text-[10px] uppercase text-[#c4cbe0]">
               <div className="flex justify-between">
                 <span>DB</span>
                 <span className="text-[#fcfbfc]">{data.integrations.backend}</span>
@@ -781,7 +781,7 @@ export default function AdminPage() {
                   { label: "Users", value: data.metrics.totalPlayers },
                 ].map((m) => (
                   <div key={m.label} className="bg-[#24232a] px-4 py-3.5 sm:px-5 sm:py-4">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
                       {m.label}
                     </p>
                     <p
@@ -796,7 +796,7 @@ export default function AdminPage() {
               </div>
 
               {!activeTournament ? (
-                <div className="border border-[#45424d] bg-[#24232a] px-6 py-16 text-center text-[14px] text-[#a2a1a6]">
+                <div className="border border-[#45424d] bg-[#24232a] px-6 py-16 text-center text-[14px] text-[#c4cbe0]">
                   No tournaments yet. Go to{" "}
                   <button
                     type="button"
@@ -898,7 +898,7 @@ export default function AdminPage() {
                         className={`relative shrink-0 whitespace-nowrap px-4 py-3 font-mono text-[11px] uppercase tracking-wider transition ${
                           liveSub === st.key
                             ? "text-[#fcfbfc]"
-                            : "text-[#a2a1a6] hover:text-[#fcfbfc]"
+                            : "text-[#c4cbe0] hover:text-[#fcfbfc]"
                         }`}
                       >
                         {st.label}
@@ -917,12 +917,12 @@ export default function AdminPage() {
                           <h2 className="text-[18px] font-[660] text-[#fcfbfc]">
                             Match {matchNum} scoring
                           </h2>
-                          <p className="text-[12px] text-[#a2a1a6]">
+                          <p className="text-[12px] text-[#c4cbe0]">
                             Updates live standings &amp; OBS overlays instantly.
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[10px] uppercase text-[#a2a1a6]">M#</span>
+                          <span className="font-mono text-[10px] uppercase text-[#c4cbe0]">M#</span>
                           <input
                             type="number"
                             min={1}
@@ -946,7 +946,7 @@ export default function AdminPage() {
                       </div>
 
                       {activeTeams.length === 0 ? (
-                        <p className="px-4 py-12 text-center text-[13px] text-[#a2a1a6]">
+                        <p className="px-4 py-12 text-center text-[13px] text-[#c4cbe0]">
                           No squads registered in this tournament yet.
                         </p>
                       ) : (
@@ -967,7 +967,7 @@ export default function AdminPage() {
                                       <p className="truncate text-[15px] font-[660] text-[#fcfbfc]">
                                         {tm.name}
                                       </p>
-                                      <p className="font-mono text-[10px] text-[#a2a1a6]">
+                                      <p className="font-mono text-[10px] text-[#c4cbe0]">
                                         [{tm.tag}] · Place pts: {pPts}
                                       </p>
                                     </div>
@@ -1056,7 +1056,7 @@ export default function AdminPage() {
                           <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
                               <thead>
-                                <tr className="border-b border-[#45424d]/70 bg-[#212028] font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+                                <tr className="border-b border-[#45424d]/70 bg-[#212028] font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
                                   <th className="px-5 py-3">Squad</th>
                                   <th className="px-3 py-3 text-center">Place (1–12)</th>
                                   <th className="px-3 py-3 text-center">Kills</th>
@@ -1080,7 +1080,7 @@ export default function AdminPage() {
                                         <span className="text-[13px] font-[600] text-[#fcfbfc]">
                                           {tm.name}
                                         </span>
-                                        <span className="ml-2 font-mono text-[10px] text-[#a2a1a6]">
+                                        <span className="ml-2 font-mono text-[10px] text-[#c4cbe0]">
                                           [{tm.tag}]
                                         </span>
                                       </td>
@@ -1152,7 +1152,7 @@ export default function AdminPage() {
                                           </button>
                                         </div>
                                       </td>
-                                      <td className="px-3 py-2.5 text-center font-mono text-[12px] text-[#a2a1a6] tabular-nums">
+                                      <td className="px-3 py-2.5 text-center font-mono text-[12px] text-[#c4cbe0] tabular-nums">
                                         {pPts}
                                       </td>
                                       <td className="px-5 py-2.5 text-right font-mono text-[20px] font-medium text-[#fcdfd2] tabular-nums">
@@ -1168,7 +1168,7 @@ export default function AdminPage() {
                       )}
 
                       <div className="flex flex-col gap-3 border-t border-[#45424d] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                        <span className="font-mono text-[10px] uppercase text-[#a2a1a6]">
+                        <span className="font-mono text-[10px] uppercase text-[#c4cbe0]">
                           1st place automatically triggers OBS Booyah banner
                         </span>
                         <button
@@ -1232,7 +1232,7 @@ export default function AdminPage() {
                       <div className="overflow-x-auto border border-[#45424d] bg-[#24232a]">
                         {activeTournament.standings.length > 0 ? (
                           <table className="w-full min-w-[480px] text-left text-[13px]">
-                            <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase text-[#a2a1a6]">
+                            <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase text-[#c4cbe0]">
                               <tr>
                                 <th className="px-4 py-3">#</th>
                                 <th className="px-3 py-3">Squad</th>
@@ -1255,7 +1255,7 @@ export default function AdminPage() {
                                     <td className="px-4 py-3 text-[#fcdfd2]">{row.rank}</td>
                                     <td className="px-3 py-3 font-sans font-[600] text-[#fcfbfc]">
                                       {row.teamName}{" "}
-                                      <span className="font-mono text-[10px] font-normal text-[#a2a1a6]">
+                                      <span className="font-mono text-[10px] font-normal text-[#c4cbe0]">
                                         [{row.teamTag}]
                                       </span>
                                       {isQ && (
@@ -1269,13 +1269,13 @@ export default function AdminPage() {
                                         </span>
                                       )}
                                     </td>
-                                    <td className="px-3 py-3 text-center text-[#a2a1a6]">
+                                    <td className="px-3 py-3 text-center text-[#c4cbe0]">
                                       {row.matchesPlayed}
                                     </td>
                                     <td className="px-3 py-3 text-center text-[#fc6d26]">
                                       {row.booyahs}
                                     </td>
-                                    <td className="px-3 py-3 text-center text-[#a2a1a6]">
+                                    <td className="px-3 py-3 text-center text-[#c4cbe0]">
                                       {row.killPts}
                                     </td>
                                     <td className="px-4 py-3 text-right text-[16px] font-medium text-[#fcfbfc]">
@@ -1287,7 +1287,7 @@ export default function AdminPage() {
                             </tbody>
                           </table>
                         ) : (
-                          <p className="p-10 text-center text-[13px] text-[#a2a1a6]">
+                          <p className="p-10 text-center text-[13px] text-[#c4cbe0]">
                             No matches scored yet.
                           </p>
                         )}
@@ -1333,7 +1333,7 @@ export default function AdminPage() {
                             Lock
                           </button>
                         </div>
-                        <p className="font-mono text-[10px] uppercase text-[#a2a1a6]">
+                        <p className="font-mono text-[10px] uppercase text-[#c4cbe0]">
                           Status: {roomReleased ? "VISIBLE TO SQUADS" : "LOCKED (STAFF ONLY)"}
                         </p>
                       </div>
@@ -1357,7 +1357,7 @@ export default function AdminPage() {
                         <button
                           type="submit"
                           disabled={!announcementText.trim()}
-                          className="h-[42px] w-full rounded-[4px] bg-[#fcfbfc] text-[13px] font-[660] text-[#18171d] disabled:opacity-40"
+                          className="h-[42px] w-full rounded-[4px] bg-[#fcfbfc] text-[13px] font-[660] text-[#18171d] disabled:opacity-25"
                         >
                           Push to Live Feed
                         </button>
@@ -1390,7 +1390,7 @@ export default function AdminPage() {
                   <h2 className="text-[22px] font-[660] tracking-[-0.02em] text-[#fcfbfc]">
                     Tournaments
                   </h2>
-                  <p className="mt-0.5 text-[13px] text-[#a2a1a6]">
+                  <p className="mt-0.5 text-[13px] text-[#c4cbe0]">
                     {data.tournaments.length} total events.
                   </p>
                 </div>
@@ -1422,14 +1422,14 @@ export default function AdminPage() {
                               <span className="border border-[#45424d] px-2 py-0.5 text-[#fcdfd2]">
                                 {t.format}
                               </span>
-                              <span className="border border-[#45424d] px-2 py-0.5 text-[#a2a1a6]">
+                              <span className="border border-[#45424d] px-2 py-0.5 text-[#c4cbe0]">
                                 {t.maps.join(" · ")}
                               </span>
                             </div>
                             <h3 className="mt-2 text-[19px] font-[660] text-[#fcfbfc]">
                               {t.title}
                             </h3>
-                            <p className="mt-1 font-mono text-[11px] text-[#a2a1a6]">
+                            <p className="mt-1 font-mono text-[11px] text-[#c4cbe0]">
                               {t.registeredTeamIds.length}/{t.maxSlots} squads ·{" "}
                               {t.entryFeeInr === 0 ? "Free" : formatInr(t.entryFeeInr)} · Prize{" "}
                               {formatInr(t.prizePoolInr)}
@@ -1496,7 +1496,7 @@ export default function AdminPage() {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteTrnSlug(null)}
-                                  className="h-[34px] rounded-[4px] border border-[#45424d] px-2.5 text-[12px] text-[#a2a1a6]"
+                                  className="h-[34px] rounded-[4px] border border-[#45424d] px-2.5 text-[12px] text-[#c4cbe0]"
                                 >
                                   Cancel
                                 </button>
@@ -1507,7 +1507,7 @@ export default function AdminPage() {
                                   type="button"
                                   onClick={() => openEditTournament(t)}
                                   aria-label={`Edit ${t.title}`}
-                                  className="inline-flex h-[34px] items-center rounded-[4px] border border-[#45424d] px-2.5 text-[#a2a1a6] hover:text-[#fcfbfc]"
+                                  className="inline-flex h-[34px] items-center rounded-[4px] border border-[#45424d] px-2.5 text-[#c4cbe0] hover:text-[#fcfbfc]"
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
                                 </button>
@@ -1515,7 +1515,7 @@ export default function AdminPage() {
                                   type="button"
                                   onClick={() => setConfirmDeleteTrnSlug(t.slug)}
                                   aria-label={`Delete ${t.title}`}
-                                  className="ml-auto inline-flex h-[34px] items-center rounded-[4px] border border-[#45424d] px-2.5 text-[#a2a1a6] hover:border-[#e53c97] hover:text-[#fcdfd2]"
+                                  className="ml-auto inline-flex h-[34px] items-center rounded-[4px] border border-[#45424d] px-2.5 text-[#c4cbe0] hover:border-[#e53c97] hover:text-[#fcdfd2]"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -1533,15 +1533,15 @@ export default function AdminPage() {
                                 >
                                   <p className="font-[660] text-[#fcfbfc]">
                                     #{idx + 1} {tm.name}{" "}
-                                    <span className="font-mono text-[#a2a1a6]">[{tm.tag}]</span>
+                                    <span className="font-mono text-[#c4cbe0]">[{tm.tag}]</span>
                                   </p>
-                                  <p className="font-mono text-[10px] text-[#a2a1a6]">
+                                  <p className="font-mono text-[10px] text-[#c4cbe0]">
                                     {tm.members.length} members · {tm.region}
                                   </p>
                                 </div>
                               ))
                             ) : (
-                              <p className="text-[12px] text-[#a2a1a6]">No squads yet.</p>
+                              <p className="text-[12px] text-[#c4cbe0]">No squads yet.</p>
                             )}
                           </div>
                         )}
@@ -1550,7 +1550,7 @@ export default function AdminPage() {
                   })}
                 </div>
               ) : (
-                <div className="border border-[#45424d] bg-[#24232a] p-12 text-center text-[14px] text-[#a2a1a6]">
+                <div className="border border-[#45424d] bg-[#24232a] p-12 text-center text-[14px] text-[#c4cbe0]">
                   No tournaments yet. Click New Tournament to create one.
                 </div>
               )}
@@ -1582,7 +1582,7 @@ export default function AdminPage() {
                 <h2 className="text-[22px] font-[660] tracking-[-0.02em] text-[#fcfbfc]">
                   People &amp; Logs
                 </h2>
-                <p className="mt-0.5 text-[13px] text-[#a2a1a6]">
+                <p className="mt-0.5 text-[13px] text-[#c4cbe0]">
                   Manage players, voice rooms, POV reviews, and audit trail.
                 </p>
               </div>
@@ -1606,7 +1606,7 @@ export default function AdminPage() {
                     className={`relative shrink-0 whitespace-nowrap px-4 py-3 font-mono text-[11px] uppercase tracking-wider transition ${
                       manageSub === st.key
                         ? "text-[#fcfbfc]"
-                        : "text-[#a2a1a6] hover:text-[#fcfbfc]"
+                        : "text-[#c4cbe0] hover:text-[#fcfbfc]"
                     }`}
                   >
                     {st.label}
@@ -1620,7 +1620,7 @@ export default function AdminPage() {
               {/* Players */}
               {manageSub === "PLAYERS" &&
                 (!isAdmin ? (
-                  <p className="border border-[#45424d] bg-[#24232a] p-6 text-[13px] text-[#a2a1a6]">
+                  <p className="border border-[#45424d] bg-[#24232a] p-6 text-[13px] text-[#c4cbe0]">
                     Admin role required to manage players.
                   </p>
                 ) : (
@@ -1635,7 +1635,7 @@ export default function AdminPage() {
                             className={`h-[34px] shrink-0 rounded-[4px] px-3 text-[12px] font-[600] ${
                               playerFilter === st
                                 ? "bg-[#fcfbfc] text-[#18171d]"
-                                : "border border-[#45424d] text-[#a2a1a6]"
+                                : "border border-[#45424d] text-[#c4cbe0]"
                             }`}
                           >
                             {st}
@@ -1643,7 +1643,7 @@ export default function AdminPage() {
                         ))}
                       </div>
                       <div className="relative w-full sm:w-60">
-                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a2a1a6]" />
+                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#c4cbe0]" />
                         <input
                           type="text"
                           value={playerQuery}
@@ -1666,7 +1666,7 @@ export default function AdminPage() {
                               <p className="truncate text-[15px] font-[660] text-[#fcfbfc]">
                                 {p.ign}
                               </p>
-                              <p className="font-mono text-[11px] text-[#a2a1a6]">
+                              <p className="font-mono text-[11px] text-[#c4cbe0]">
                                 UID {p.ffUid} · {p.role}
                               </p>
                             </div>
@@ -1709,7 +1709,7 @@ export default function AdminPage() {
                     {/* Desktop Player Table (md+) */}
                     <div className="hidden overflow-x-auto border border-[#45424d] bg-[#24232a] md:block">
                       <table className="w-full text-left text-[12px]">
-                        <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase text-[#a2a1a6]">
+                        <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase text-[#c4cbe0]">
                           <tr>
                             <th className="px-4 py-3">IGN</th>
                             <th className="px-4 py-3">FF UID</th>
@@ -1740,7 +1740,7 @@ export default function AdminPage() {
                                     {isSuperAdmin && <option value="ADMIN">Admin</option>}
                                   </select>
                                 ) : (
-                                  <span className="font-mono text-[#a2a1a6]">
+                                  <span className="font-mono text-[#c4cbe0]">
                                     {p.role === "SCORER" ? "Lobby Host" : p.role}
                                   </span>
                                 )}
@@ -1751,7 +1751,7 @@ export default function AdminPage() {
                                 ) : p.verified ? (
                                   <span className="text-[#fcdfd2]">VERIFIED</span>
                                 ) : (
-                                  <span className="text-[#a2a1a6]">PENDING</span>
+                                  <span className="text-[#c4cbe0]">PENDING</span>
                                 )}
                               </td>
                               <td className="px-4 py-3 text-right">
@@ -1779,7 +1779,7 @@ export default function AdminPage() {
                                     <button
                                       type="button"
                                       onClick={() => setBanTargetId(null)}
-                                      className="h-[30px] rounded-[4px] border border-[#45424d] px-2 font-mono text-[10px] uppercase text-[#a2a1a6]"
+                                      className="h-[30px] rounded-[4px] border border-[#45424d] px-2 font-mono text-[10px] uppercase text-[#c4cbe0]"
                                     >
                                       Cancel
                                     </button>
@@ -1831,7 +1831,7 @@ export default function AdminPage() {
               {manageSub === "VOICE" && (
                 <div className="grid gap-5 md:grid-cols-2">
                   <div className="border border-[#45424d] bg-[#24232a] p-4 sm:p-5">
-                    <p className="font-mono text-[10px] uppercase text-[#a2a1a6]">
+                    <p className="font-mono text-[10px] uppercase text-[#c4cbe0]">
                       System Channels ({systemVoiceChannels.length})
                     </p>
                     <div className="mt-3 space-y-2">
@@ -1842,13 +1842,13 @@ export default function AdminPage() {
                         >
                           <div className="flex items-center gap-2">
                             {ch.kind === "TEXT" ? (
-                              <Hash className="h-3.5 w-3.5 text-[#a2a1a6]" />
+                              <Hash className="h-3.5 w-3.5 text-[#c4cbe0]" />
                             ) : (
                               <Mic className="h-3.5 w-3.5 text-[#fc6d26]" />
                             )}
                             <span className="text-[13px] font-[600]">{ch.name}</span>
                           </div>
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#a2a1a6]">
+                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#c4cbe0]">
                             <Lock className="h-3 w-3" /> Locked
                           </span>
                         </div>
@@ -1869,7 +1869,7 @@ export default function AdminPage() {
                           >
                             <div>
                               <p className="text-[13px] font-[600]">{ch.name}</p>
-                              <p className="font-mono text-[10px] text-[#a2a1a6]">
+                              <p className="font-mono text-[10px] text-[#c4cbe0]">
                                 {ch.preset} · by {ch.ownerIgn}
                               </p>
                             </div>
@@ -1886,7 +1886,7 @@ export default function AdminPage() {
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteVoiceId(null)}
-                                    className="h-[30px] rounded-[4px] border border-[#45424d] px-2 text-[11px] text-[#a2a1a6]"
+                                    className="h-[30px] rounded-[4px] border border-[#45424d] px-2 text-[11px] text-[#c4cbe0]"
                                   >
                                     Cancel
                                   </button>
@@ -1895,7 +1895,7 @@ export default function AdminPage() {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteVoiceId(ch.id)}
-                                  className="h-[30px] rounded-[4px] border border-[#45424d] px-2.5 text-[11px] text-[#a2a1a6]"
+                                  className="h-[30px] rounded-[4px] border border-[#45424d] px-2.5 text-[11px] text-[#c4cbe0]"
                                 >
                                   Close
                                 </button>
@@ -1903,7 +1903,7 @@ export default function AdminPage() {
                           </div>
                         ))
                       ) : (
-                        <p className="py-6 text-center text-[13px] text-[#a2a1a6]">
+                        <p className="py-6 text-center text-[13px] text-[#c4cbe0]">
                           No player rooms active right now.
                         </p>
                       )}
@@ -1924,7 +1924,7 @@ export default function AdminPage() {
                         className={`h-[34px] shrink-0 rounded-[4px] px-3 text-[12px] font-[600] ${
                           povFilter === st
                             ? "bg-[#fcfbfc] text-[#18171d]"
-                            : "border border-[#45424d] text-[#a2a1a6]"
+                            : "border border-[#45424d] text-[#c4cbe0]"
                         }`}
                       >
                         {st}
@@ -1942,7 +1942,7 @@ export default function AdminPage() {
                             <div>
                               <p className="text-[14px] font-[660]">
                                 {p.teamName}{" "}
-                                <span className="font-mono text-[11px] font-normal text-[#a2a1a6]">
+                                <span className="font-mono text-[11px] font-normal text-[#c4cbe0]">
                                   M{p.matchNumber} · {p.submittedByIgn}
                                 </span>
                               </p>
@@ -1958,7 +1958,7 @@ export default function AdminPage() {
                               )}
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-[10px] uppercase text-[#a2a1a6]">
+                              <span className="font-mono text-[10px] uppercase text-[#c4cbe0]">
                                 {p.status}
                               </span>
                               <button
@@ -1980,7 +1980,7 @@ export default function AdminPage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="p-10 text-center text-[13px] text-[#a2a1a6]">
+                      <p className="p-10 text-center text-[13px] text-[#c4cbe0]">
                         No POV submissions to review.
                       </p>
                     )}
@@ -2000,7 +2000,7 @@ export default function AdminPage() {
                         className={`h-[34px] shrink-0 rounded-[4px] px-3 text-[12px] font-[600] ${
                           disputeFilter === st
                             ? "bg-[#fcfbfc] text-[#18171d]"
-                            : "border border-[#45424d] text-[#a2a1a6]"
+                            : "border border-[#45424d] text-[#c4cbe0]"
                         }`}
                       >
                         {st}
@@ -2016,12 +2016,12 @@ export default function AdminPage() {
                               <span className="font-mono text-[10px] uppercase text-[#fcdfd2]">
                                 [ {d.type} · {d.eventName} · by {d.reporterIgn} ]
                               </span>
-                              <span className="font-mono text-[10px] uppercase text-[#a2a1a6]">
+                              <span className="font-mono text-[10px] uppercase text-[#c4cbe0]">
                                 {d.status}
                               </span>
                             </div>
                             <p className="text-[14px] font-[660] text-[#fcfbfc]">{d.subject}</p>
-                            <p className="text-[12px] text-[#a2a1a6]">{d.details}</p>
+                            <p className="text-[12px] text-[#c4cbe0]">{d.details}</p>
                             {d.reportedIgn && (
                               <p className="font-mono text-[11px] text-[#fcdfd2]">
                                 Reported: {d.reportedIgn}
@@ -2057,7 +2057,7 @@ export default function AdminPage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="p-10 text-center text-[13px] text-[#a2a1a6]">
+                      <p className="p-10 text-center text-[13px] text-[#c4cbe0]">
                         No player reports right now.
                       </p>
                     )}
@@ -2087,7 +2087,7 @@ export default function AdminPage() {
               {manageSub === "AUDIT" && (
                 <div className="space-y-4">
                   <div className="relative sm:max-w-sm">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a2a1a6]" />
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#c4cbe0]" />
                     <input
                       type="text"
                       value={auditQuery}
@@ -2105,19 +2105,19 @@ export default function AdminPage() {
                               <span className="border border-[#45424d] bg-[#18171d] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#fcdfd2]">
                                 {log.action}
                               </span>
-                              <span className="font-mono text-[10px] text-[#a2a1a6]">
+                              <span className="font-mono text-[10px] text-[#c4cbe0]">
                                 {new Date(log.timestamp).toLocaleString("en-IN")}
                               </span>
                             </div>
                             <p className="text-[#fcfbfc]">{log.summary}</p>
-                            <p className="font-mono text-[10px] text-[#a2a1a6]">
+                            <p className="font-mono text-[10px] text-[#c4cbe0]">
                               by {log.actorIgn} ({log.actorRole})
                             </p>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="p-10 text-center text-[13px] text-[#a2a1a6]">
+                      <p className="p-10 text-center text-[13px] text-[#c4cbe0]">
                         No matching log entries.
                       </p>
                     )}
@@ -2146,7 +2146,7 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => setTrnModalOpen(false)}
                 aria-label="Close"
-                className="rounded-[4px] border border-[#45424d] p-1.5 text-[#a2a1a6] hover:text-[#fcfbfc]"
+                className="rounded-[4px] border border-[#45424d] p-1.5 text-[#c4cbe0] hover:text-[#fcfbfc]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2277,7 +2277,7 @@ export default function AdminPage() {
                         className={`rounded-[4px] border px-2.5 py-1.5 font-mono text-[11px] ${
                           active
                             ? "border-[#fcfbfc] bg-[#fcfbfc] text-[#18171d]"
-                            : "border-[#45424d] bg-[#18171d] text-[#a2a1a6]"
+                            : "border-[#45424d] bg-[#18171d] text-[#c4cbe0]"
                         }`}
                       >
                         {map}

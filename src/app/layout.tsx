@@ -10,7 +10,7 @@ import { formatSafeJsonLd } from "@/lib/security";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#08080c",
+  themeColor: "#11131a",
   width: "device-width",
   initialScale: 1,
 };
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#08080c] text-[#f4f5f8] antialiased">
+      <body className="min-h-screen bg-[#11131a] text-[#f4f5f8] antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: formatSafeJsonLd(orgJsonLd) }}

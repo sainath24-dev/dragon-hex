@@ -78,7 +78,7 @@ export function AvatarPicker({
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <div className="relative h-20 w-20 shrink-0 overflow-hidden border border-white/25 bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white">
+      <div className="relative h-20 w-20 shrink-0 overflow-hidden border border-white/25 bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white">
         {value ? (
           <img src={value} alt={ign} className="h-full w-full object-cover" />
         ) : (
@@ -103,13 +103,13 @@ export function AvatarPicker({
             <button
               type="button"
               onClick={() => onChange("")}
-              className="inline-flex h-[38px] items-center gap-1.5 rounded-[4px] border border-white/12 px-3 text-[13px] text-[#9aa0b4] hover:border-[#e53c97] hover:text-white"
+              className="inline-flex h-[38px] items-center gap-1.5 rounded-[4px] border border-white/12 px-3 text-[13px] text-[#b8c0d4] hover:border-[#e53c97] hover:text-white"
             >
               <Trash2 className="h-3.5 w-3.5" /> Remove
             </button>
           )}
         </div>
-        <p className="text-[12px] text-[#9aa0b4]">Square PNG, JPG, or WebP. Shown on your card &amp; Players page.</p>
+        <p className="text-[12px] text-[#b8c0d4]">Square PNG, JPG, or WebP. Shown on your card &amp; Players page.</p>
         {error && <p className="text-[12px] text-[#e53c97]">{error}</p>}
       </div>
 

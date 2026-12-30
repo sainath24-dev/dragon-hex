@@ -22,7 +22,7 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 border border-white/12 bg-[#141622] p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border border-white/12 bg-[#1c202c] p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-1.5">
           {["ALL", "IGL", "RUSHER", "SNIPER", "SUPPORT", "FLEX"].map((r) => (
             <button
@@ -31,8 +31,8 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
               onClick={() => setRole(r)}
               className={`rounded-[4px] px-3.5 py-2 text-[13px] font-[600] transition ${
                 role === r
-                  ? "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
-                  : "border border-white/12 bg-[#0c0d14] text-[#f4f5f8] hover:bg-[#1b1d2b]"
+                  ? "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
+                  : "border border-white/12 bg-[#11131a] text-[#f4f5f8] hover:bg-[#242938]"
               }`}
             >
               {r}
@@ -43,7 +43,7 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
             onClick={() => setLftOnly((v) => !v)}
             className={`rounded-[4px] px-3.5 py-2 text-[13px] font-[600] transition ${
               lftOnly
-                ? "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
+                ? "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
                 : "border border-white/12 bg-[#ff3b1f]/20 text-[#ff8a65]"
             }`}
           >
@@ -52,7 +52,7 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
         </div>
 
         <div className="relative w-full lg:w-60">
-          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#9aa0b4]" />
+          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#b8c0d4]" />
           <input
             type="text"
             value={q}
@@ -66,10 +66,10 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
       {filtered.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => (
-            <div key={p.id} className="border border-white/12 bg-[#0c0d14] p-6">
+            <div key={p.id} className="border border-white/12 bg-[#11131a] p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="h-12 w-12 shrink-0 overflow-hidden border border-white/25 bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white">
+                  <div className="h-12 w-12 shrink-0 overflow-hidden border border-white/25 bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white">
                     {p.avatarUrl ? (
                       <img src={p.avatarUrl} alt={p.ign} className="h-full w-full object-cover" />
                     ) : (
@@ -80,7 +80,7 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] uppercase text-[#9aa0b4]">
+                      <span className="font-mono text-[10px] uppercase text-[#b8c0d4]">
                         [ {p.inGameRole} ]
                       </span>
                       {p.lookingForTeam && <span className="badge-promo">LFT</span>}
@@ -91,25 +91,25 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
                     </h2>
                   </div>
                 </div>
-                <span className="shrink-0 font-mono text-[10px] text-[#9aa0b4]">
+                <span className="shrink-0 font-mono text-[10px] text-[#b8c0d4]">
                   UID {p.ffUid.slice(0, 4)}••••{p.ffUid.slice(-2)}
                 </span>
               </div>
 
               {(p.device || p.guildName || p.city) && (
-                <p className="mt-2 font-mono text-[10px] uppercase text-[#9aa0b4]">
+                <p className="mt-2 font-mono text-[10px] uppercase text-[#b8c0d4]">
                   {[p.guildName, p.device, p.city].filter(Boolean).join(" · ")}
                 </p>
               )}
 
-              <p className="mt-3 line-clamp-2 text-[14px] leading-[22px] text-[#9aa0b4]">{p.bio}</p>
+              <p className="mt-3 line-clamp-2 text-[14px] leading-[22px] text-[#b8c0d4]">{p.bio}</p>
 
               {p.favoriteGames && p.favoriteGames.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1">
                   {p.favoriteGames.slice(0, 4).map((g) => (
                     <span
                       key={g}
-                      className="border border-white/12 bg-[#141622] px-2 py-0.5 font-mono text-[10px] text-[#f4f5f8]"
+                      className="border border-white/12 bg-[#1c202c] px-2 py-0.5 font-mono text-[10px] text-[#f4f5f8]"
                     >
                       {g}
                     </span>
@@ -119,19 +119,19 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
 
               <div className="mt-5 grid grid-cols-4 gap-2 border-t border-white/10 pt-4 font-mono tabular-nums">
                 <div>
-                  <span className="block text-[10px] uppercase text-[#9aa0b4]">K/D</span>
+                  <span className="block text-[10px] uppercase text-[#b8c0d4]">K/D</span>
                   <span className="text-[14px] font-medium text-[#f4f5f8]">{p.stats.kd.toFixed(2)}</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] uppercase text-[#9aa0b4]">Kills</span>
+                  <span className="block text-[10px] uppercase text-[#b8c0d4]">Kills</span>
                   <span className="text-[14px] font-medium text-[#f4f5f8]">{p.stats.kills}</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] uppercase text-[#9aa0b4]">Booyah</span>
+                  <span className="block text-[10px] uppercase text-[#b8c0d4]">Booyah</span>
                   <span className="text-[14px] font-medium text-[#38bdf8]">{p.stats.booyahs}</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] uppercase text-[#9aa0b4]">Won</span>
+                  <span className="block text-[10px] uppercase text-[#b8c0d4]">Won</span>
                   <span className="text-[14px] font-medium text-[#f4f5f8]">
                     {formatInr(p.stats.earningsInr)}
                   </span>
@@ -141,7 +141,7 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
           ))}
         </div>
       ) : (
-        <div className="border border-white/12 bg-[#141622] px-6 py-14 text-center text-[15px] text-[#9aa0b4]">
+        <div className="border border-white/12 bg-[#1c202c] px-6 py-14 text-center text-[15px] text-[#b8c0d4]">
           No players registered yet.
         </div>
       )}

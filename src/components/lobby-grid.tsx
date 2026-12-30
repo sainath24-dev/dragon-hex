@@ -64,8 +64,8 @@ export function LobbyGrid({
               onClick={() => setFormatFilter(fmt)}
               className={`h-[38px] rounded-[4px] px-4 text-[14px] font-[600] transition ${
                 formatFilter === fmt
-                  ? "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
-                  : "border border-white/12 bg-[#0c0d14] text-[#9aa0b4] hover:text-white"
+                  ? "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
+                  : "border border-white/12 bg-[#11131a] text-[#b8c0d4] hover:text-white"
               }`}
             >
               {fmt === "ALL" ? "All" : fmt[0] + fmt.slice(1).toLowerCase()}
@@ -87,8 +87,8 @@ export function LobbyGrid({
               onClick={() => setModeFilter(m.key)}
               className={`h-[38px] rounded-[4px] px-3.5 font-mono text-[12px] font-medium transition ${
                 modeFilter === m.key
-                  ? "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
-                  : "border border-white/12 bg-[#0c0d14] text-[#9aa0b4] hover:text-white"
+                  ? "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
+                  : "border border-white/12 bg-[#11131a] text-[#b8c0d4] hover:text-white"
               }`}
             >
               {m.label}
@@ -109,12 +109,12 @@ export function LobbyGrid({
             return (
               <article
                 key={slot.id}
-                className={`flex flex-col overflow-hidden bg-[#0c0d14] transition-colors ${
-                  isLive ? "brand-gradient-border" : "border border-white/12 hover:border-[#00d2ff]/60"
+                className={`flex flex-col overflow-hidden bg-[#11131a] transition-colors ${
+                  isLive ? "brand-gradient-border" : "border border-white/12 hover:border-[#38bdf8]/60"
                 }`}
               >
                 {slot.coverImage && (
-                  <div className="aspect-[16/9] w-full overflow-hidden border-b border-white/12 bg-[#090a10]">
+                  <div className="aspect-[16/9] w-full overflow-hidden border-b border-white/12 bg-[#151821]">
                     <img
                       src={slot.coverImage}
                       alt={slot.title}
@@ -125,7 +125,7 @@ export function LobbyGrid({
                 <div className="flex flex-1 flex-col p-6">
                 {/* Row 1: Quiet Metadata + Status */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#9aa0b4]">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#b8c0d4]">
                     {slot.gameMode} · {slot.format} · {slot.tier}
                   </span>
                   {isLive ? (
@@ -136,7 +136,7 @@ export function LobbyGrid({
                   ) : isFull ? (
                     <span className="font-mono text-[11px] uppercase text-[#e53c97]">Full</span>
                   ) : (
-                    <span className="font-mono text-[11px] uppercase text-[#9aa0b4]">
+                    <span className="font-mono text-[11px] uppercase text-[#b8c0d4]">
                       {slot.status}
                     </span>
                   )}
@@ -146,7 +146,7 @@ export function LobbyGrid({
                 <h3 className="mt-3 text-[21px] font-[660] leading-[26px] tracking-[-0.02em] text-[#f4f5f8]">
                   {slot.title}
                 </h3>
-                <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-[12px] text-[#9aa0b4]">
+                <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-[12px] text-[#b8c0d4]">
                   <Clock className="h-3.5 w-3.5 text-[#ff6a00]" />
                   {slot.timeIst} IST · {slot.dateLabel}
                 </p>
@@ -162,7 +162,7 @@ export function LobbyGrid({
                 {/* Row 3: 3 Clean Numbers */}
                 <div className="mt-6 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
                   <div>
-                    <span className="block font-mono text-[10px] uppercase text-[#9aa0b4]">
+                    <span className="block font-mono text-[10px] uppercase text-[#b8c0d4]">
                       Entry
                     </span>
                     <span className="mt-0.5 block font-mono text-[16px] font-medium text-[#f4f5f8]">
@@ -170,7 +170,7 @@ export function LobbyGrid({
                     </span>
                   </div>
                   <div>
-                    <span className="block font-mono text-[10px] uppercase text-[#9aa0b4]">
+                    <span className="block font-mono text-[10px] uppercase text-[#b8c0d4]">
                       Prize
                     </span>
                     <span className="mt-0.5 block font-mono text-[16px] font-medium text-[#f4f5f8] tabular-nums">
@@ -178,7 +178,7 @@ export function LobbyGrid({
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="block font-mono text-[10px] uppercase text-[#9aa0b4]">
+                    <span className="block font-mono text-[10px] uppercase text-[#b8c0d4]">
                       Slots
                     </span>
                     <span className="mt-0.5 block font-mono text-[16px] font-medium text-[#f4f5f8] tabular-nums">
@@ -188,8 +188,8 @@ export function LobbyGrid({
                 </div>
 
                 {/* Thin Progress Hairline */}
-                <div className="mt-3 h-[2px] w-full bg-[#1b1d2b]">
-                  <div className="h-full bg-[#090a10]" style={{ width: `${pct}%` }} />
+                <div className="mt-3 h-[2px] w-full bg-[#242938]">
+                  <div className="h-full bg-[#151821]" style={{ width: `${pct}%` }} />
                 </div>
 
                 {/* Row 4: Actions (Primary + Details) */}
@@ -225,18 +225,18 @@ export function LobbyGrid({
           })}
         </div>
       ) : (
-        <div className="border border-white/12 bg-[#141622] px-6 py-16 text-center">
+        <div className="border border-white/12 bg-[#1c202c] px-6 py-16 text-center">
           <p className="text-[16px] font-[660] text-[#f4f5f8]">
             {isRush ? "No Champion Rush lobbies yet" : "No scrims match this filter"}
           </p>
-          <p className="mt-1 text-[14px] text-[#9aa0b4]">
+          <p className="mt-1 text-[14px] text-[#b8c0d4]">
             Try switching filters or check back later.
           </p>
         </div>
       )}
 
       {/* Minimal 1-Line Fair-Play Note */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-5 text-[13px] text-[#9aa0b4]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-5 text-[13px] text-[#b8c0d4]">
         <span className="inline-flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-[#ff6a00]" />
           Mobile only · No emulators or hacks · Keep POV ready when asked.
@@ -248,11 +248,11 @@ export function LobbyGrid({
 
       {/* CLEAN DETAILS MODAL (Keeps cards uncluttered!) */}
       {detailSlot && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#090a10]/80 p-3 backdrop-blur-sm sm:p-4">
-          <div className="shadow-spotlight relative max-h-[90dvh] w-full max-w-lg overflow-y-auto border border-white/12 bg-[#0c0d14] text-[#f4f5f8]">
-            <div className="flex items-start justify-between gap-4 border-b border-white/12 bg-[#141622] px-6 py-4">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#151821]/80 p-3 backdrop-blur-sm sm:p-4">
+          <div className="shadow-spotlight relative max-h-[90dvh] w-full max-w-lg overflow-y-auto border border-white/12 bg-[#11131a] text-[#f4f5f8]">
+            <div className="flex items-start justify-between gap-4 border-b border-white/12 bg-[#1c202c] px-6 py-4">
               <div>
-                <p className="font-mono text-[11px] uppercase text-[#9aa0b4]">
+                <p className="font-mono text-[11px] uppercase text-[#b8c0d4]">
                   [ {detailSlot.gameMode} · {detailSlot.format} · {detailSlot.tier} ]
                 </p>
                 <h2 className="type-h4 mt-1 text-[#f4f5f8]">{detailSlot.title}</h2>
@@ -260,7 +260,7 @@ export function LobbyGrid({
               <button
                 type="button"
                 onClick={() => setDetailSlot(null)}
-                className="rounded-[4px] border border-white/12 bg-[#0c0d14] p-1.5 text-[#f4f5f8] hover:bg-[#1b1d2b]"
+                className="rounded-[4px] border border-white/12 bg-[#11131a] p-1.5 text-[#f4f5f8] hover:bg-[#242938]"
                 aria-label="Close details"
               >
                 <X className="h-4 w-4" />
@@ -269,7 +269,7 @@ export function LobbyGrid({
 
             <div className="space-y-5 p-6 text-[14px]">
               {detailSlot.coverImage && (
-                <div className="aspect-[16/9] w-full overflow-hidden border border-white/12 bg-[#090a10]">
+                <div className="aspect-[16/9] w-full overflow-hidden border border-white/12 bg-[#151821]">
                   <img
                     src={detailSlot.coverImage}
                     alt={detailSlot.title}
@@ -299,29 +299,29 @@ export function LobbyGrid({
               </div>
 
               <div className="grid grid-cols-3 gap-px border border-white/12 bg-white/10 text-center">
-                <div className="bg-[#0c0d14] p-3">
-                  <p className="font-mono text-[10px] uppercase text-[#9aa0b4]">
+                <div className="bg-[#11131a] p-3">
+                  <p className="font-mono text-[10px] uppercase text-[#b8c0d4]">
                     {detailSlot.gameMode === "CS" ? "Rounds" : "Matches"}
                   </p>
                   <p className="mt-1 font-mono text-[16px] font-medium text-[#f4f5f8]">
                     {detailSlot.matchesCount}
                   </p>
                 </div>
-                <div className="bg-[#0c0d14] p-3">
-                  <p className="font-mono text-[10px] uppercase text-[#9aa0b4]">Gun Attr</p>
+                <div className="bg-[#11131a] p-3">
+                  <p className="font-mono text-[10px] uppercase text-[#b8c0d4]">Gun Attr</p>
                   <p className="mt-1 font-mono text-[16px] font-medium text-[#f4f5f8]">
                     {detailSlot.gunAttributes}
                   </p>
                 </div>
-                <div className="bg-[#0c0d14] p-3">
-                  <p className="font-mono text-[10px] uppercase text-[#9aa0b4]">Skills</p>
+                <div className="bg-[#11131a] p-3">
+                  <p className="font-mono text-[10px] uppercase text-[#b8c0d4]">Skills</p>
                   <p className="mt-1 font-mono text-[16px] font-medium text-[#f4f5f8]">
                     {detailSlot.characterSkills}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-2 border-t border-white/10 pt-4 text-[13px] leading-6 text-[#9aa0b4]">
+              <div className="space-y-2 border-t border-white/10 pt-4 text-[13px] leading-6 text-[#b8c0d4]">
                 <p>
                   <strong className="text-[#f4f5f8]">Loadout:</strong> {detailSlot.loadout}
                 </p>

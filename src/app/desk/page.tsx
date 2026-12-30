@@ -96,7 +96,7 @@ export default function BroadcastDeskPage() {
   if (loading) {
     return (
       <div className="min-h-[calc(100vh-120px)] bg-[#18171d]">
-        <div className="mx-auto max-w-[1170px] px-4 py-20 font-mono text-[13px] text-[#a2a1a6]">
+        <div className="mx-auto max-w-[1170px] px-4 py-20 font-mono text-[13px] text-[#c4cbe0]">
           Loading data desk...
         </div>
       </div>
@@ -234,7 +234,7 @@ export default function BroadcastDeskPage() {
             <h1 className="mt-1 truncate text-[28px] font-[660] leading-tight tracking-[-0.03em] text-[#fcfbfc] sm:text-[40px]">
               {desk?.title || title}
             </h1>
-            <p className="mt-1 text-[13px] text-[#a2a1a6]">
+            <p className="mt-1 text-[13px] text-[#c4cbe0]">
               Import numeric Match IDs to load standings, MVP stats, PNG posters, CSVs, and overlays.
             </p>
           </div>
@@ -266,7 +266,7 @@ export default function BroadcastDeskPage() {
         {/* Multi-Match Importer */}
         <div className="grid gap-4 border border-[#45424d] bg-[#24232a] p-4 sm:p-5 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+            <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
               Free Fire Numeric Match IDs (one per line or comma-separated)
             </label>
             <textarea
@@ -278,7 +278,7 @@ export default function BroadcastDeskPage() {
             />
           </div>
           <div className="space-y-2.5 lg:col-span-3">
-            <label className="block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
               View Filter
             </label>
             <select
@@ -300,13 +300,13 @@ export default function BroadcastDeskPage() {
               type="button"
               onClick={() => downloadPosterPng()}
               disabled={!desk}
-              className="inline-flex h-[40px] w-full items-center justify-center gap-2 rounded-[4px] border border-[#45424d] bg-[#18171d] font-mono text-[11px] uppercase text-[#fcdfd2] hover:border-[#fcfbfc] disabled:opacity-40"
+              className="inline-flex h-[40px] w-full items-center justify-center gap-2 rounded-[4px] border border-[#45424d] bg-[#18171d] font-mono text-[11px] uppercase text-[#fcdfd2] hover:border-[#fcfbfc] disabled:opacity-25"
             >
               <ImageDown className="h-3.5 w-3.5" /> Standings PNG
             </button>
           </div>
           <div className="space-y-2.5 lg:col-span-3">
-            <label className="block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+            <label className="block font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
               Push to Live Tournament
             </label>
             <select
@@ -324,7 +324,7 @@ export default function BroadcastDeskPage() {
               type="button"
               onClick={syncToLiveTournament}
               disabled={!desk || !syncSlug}
-              className="inline-flex h-[40px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#fcfbfc] text-[12px] font-[660] text-[#18171d] hover:bg-[#e8e7eb] disabled:opacity-40"
+              className="inline-flex h-[40px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#fcfbfc] text-[12px] font-[660] text-[#18171d] hover:bg-[#e8e7eb] disabled:opacity-25"
             >
               <Zap className="h-3.5 w-3.5" /> Push to Live Site
             </button>
@@ -345,7 +345,7 @@ export default function BroadcastDeskPage() {
               { label: "Gloo Walls", value: desk.booyah?.summary.icewall_use || 0 },
             ].map((m) => (
               <div key={m.label} className="bg-[#24232a] p-3.5 sm:p-4">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
                   {m.label}
                 </p>
                 <p className="mt-1 font-mono text-[22px] font-medium leading-none text-[#fcfbfc] tabular-nums sm:text-[26px]">
@@ -375,7 +375,7 @@ export default function BroadcastDeskPage() {
               type="button"
               onClick={() => setTab(item.key)}
               className={`relative shrink-0 whitespace-nowrap px-3.5 py-3 font-mono text-[11px] uppercase tracking-wider transition sm:px-4 ${
-                tab === item.key ? "text-[#fcfbfc]" : "text-[#a2a1a6] hover:text-[#fcfbfc]"
+                tab === item.key ? "text-[#fcfbfc]" : "text-[#c4cbe0] hover:text-[#fcfbfc]"
               }`}
             >
               {item.label}
@@ -388,7 +388,7 @@ export default function BroadcastDeskPage() {
 
         {/* Empty Prompt when no match synced yet */}
         {!desk && tab !== "settings" && (
-          <div className="border border-[#45424d] bg-[#24232a] px-6 py-14 text-center text-[14px] text-[#a2a1a6]">
+          <div className="border border-[#45424d] bg-[#24232a] px-6 py-14 text-center text-[14px] text-[#c4cbe0]">
             Paste one or more numeric Free Fire Match IDs above and click{" "}
             <strong className="text-[#fcfbfc]">Sync Matches</strong>.
           </div>
@@ -412,7 +412,7 @@ export default function BroadcastDeskPage() {
                       {t.total_points}
                     </span>
                   </div>
-                  <p className="font-mono text-[11px] text-[#a2a1a6]">
+                  <p className="font-mono text-[11px] text-[#c4cbe0]">
                     {t.matches_played}M · {t.wins}W · {t.placement_points} Place · {t.eliminations}K ·{" "}
                     {t.damage.toLocaleString("en-IN")} DMG
                   </p>
@@ -423,7 +423,7 @@ export default function BroadcastDeskPage() {
             {/* Desktop Table (md+) */}
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[700px] text-left">
-                <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+                <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
                   <tr>
                     <th className="px-4 py-3">#</th>
                     <th className="px-4 py-3">Squad</th>
@@ -454,7 +454,7 @@ export default function BroadcastDeskPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-3 text-center font-mono text-[12px] text-[#a2a1a6]">
+                      <td className="px-3 py-3 text-center font-mono text-[12px] text-[#c4cbe0]">
                         {t.matches_played}
                       </td>
                       <td className="px-3 py-3 text-center font-mono text-[12px] font-medium text-[#fcdfd2]">
@@ -466,7 +466,7 @@ export default function BroadcastDeskPage() {
                       <td className="px-3 py-3 text-center font-mono text-[12px] text-[#fcfbfc]">
                         {t.eliminations}
                       </td>
-                      <td className="px-3 py-3 text-center font-mono text-[12px] text-[#a2a1a6]">
+                      <td className="px-3 py-3 text-center font-mono text-[12px] text-[#c4cbe0]">
                         {t.damage.toLocaleString("en-IN")}
                       </td>
                       <td className="px-4 py-3 text-right font-mono text-[20px] font-medium text-[#fcfbfc] tabular-nums">
@@ -504,7 +504,7 @@ export default function BroadcastDeskPage() {
             </div>
             <div className="overflow-x-auto border border-[#45424d] bg-[#24232a]">
               <table className="w-full min-w-[540px] text-left">
-                <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
+                <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase tracking-wider text-[#c4cbe0]">
                   <tr>
                     <th className="px-4 py-3">Rank</th>
                     <th className="px-4 py-3">Team</th>
@@ -520,7 +520,7 @@ export default function BroadcastDeskPage() {
                     <tr key={t.key} className={t.position === 1 ? "bg-[#fcfbfc]/[0.08]" : ""}>
                       <td className="px-4 py-3 font-mono text-[16px] text-[#fcdfd2]">#{t.position}</td>
                       <td className="px-4 py-3 font-[600] text-[#fcfbfc]">{t.team_name}</td>
-                      <td className="px-3 py-3 text-center font-mono text-[12px] text-[#a2a1a6]">
+                      <td className="px-3 py-3 text-center font-mono text-[12px] text-[#c4cbe0]">
                         {t.matches_played}
                       </td>
                       <td className="px-3 py-3 text-center font-mono text-[12px] text-[#fcdfd2]">
@@ -563,7 +563,7 @@ export default function BroadcastDeskPage() {
                         <p className="truncate text-[16px] font-[660] text-[#fcfbfc] sm:text-[18px]">
                           {t.team_name}
                         </p>
-                        <p className="font-mono text-[10px] text-[#a2a1a6]">
+                        <p className="font-mono text-[10px] text-[#c4cbe0]">
                           {t.damage.toLocaleString("en-IN")} DMG · {t.icewall_use} Walls ·{" "}
                           {t.medkit_use} Meds
                         </p>
@@ -571,7 +571,7 @@ export default function BroadcastDeskPage() {
                     </div>
                     <div className="flex items-center gap-4 font-mono text-[11px] sm:gap-6">
                       <span className="text-[#f7f7f5]">{t.eliminations}K</span>
-                      <span className="text-[#a2a1a6]">{t.placement_points}P</span>
+                      <span className="text-[#c4cbe0]">{t.placement_points}P</span>
                       <span className="text-[18px] font-medium text-[#fc6d26]">
                         {t.total_points} PTS
                       </span>
@@ -586,7 +586,7 @@ export default function BroadcastDeskPage() {
                             {p.kills}K · {p.damage} DMG · {p.headshots} HS · {p.kill_share}%
                           </p>
                           {p.top_gun && (
-                            <p className="mt-1.5 font-mono text-[10px] text-[#a2a1a6]">
+                            <p className="mt-1.5 font-mono text-[10px] text-[#c4cbe0]">
                               Top Gun: {p.top_gun.name} ({p.top_gun.kills}K)
                             </p>
                           )}
@@ -612,7 +612,7 @@ export default function BroadcastDeskPage() {
                   className={`h-[36px] rounded-[4px] px-4 font-mono text-[11px] uppercase ${
                     mvpMode === m
                       ? "bg-[#fcfbfc] text-[#18171d]"
-                      : "border border-[#45424d] text-[#a2a1a6]"
+                      : "border border-[#45424d] text-[#c4cbe0]"
                   }`}
                 >
                   {m === "overall" ? "Overall MVP" : "Selected Match MVP"}
@@ -621,7 +621,7 @@ export default function BroadcastDeskPage() {
             </div>
             <div className="overflow-x-auto border border-[#45424d] bg-[#24232a]">
               <table className="w-full min-w-[660px] text-left text-[12px]">
-                <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase text-[#a2a1a6]">
+                <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase text-[#c4cbe0]">
                   <tr>
                     <th className="px-4 py-3">#</th>
                     <th className="px-4 py-3">Player</th>
@@ -638,14 +638,14 @@ export default function BroadcastDeskPage() {
                     <tr key={p.player_id}>
                       <td className="px-4 py-3 font-mono text-[#fcdfd2]">#{p.position}</td>
                       <td className="px-4 py-3 font-[600] text-[#fcfbfc]">{p.player_name}</td>
-                      <td className="px-4 py-3 text-[#a2a1a6]">{p.team_name}</td>
+                      <td className="px-4 py-3 text-[#c4cbe0]">{p.team_name}</td>
                       <td className="px-3 py-3 text-center font-mono text-[#fc6d26]">
                         {p.eliminations}
                       </td>
                       <td className="px-3 py-3 text-center font-mono text-[#f7f7f5]">
                         {p.damage.toLocaleString("en-IN")}
                       </td>
-                      <td className="px-3 py-3 text-center font-mono text-[#a2a1a6]">{p.headshots}</td>
+                      <td className="px-3 py-3 text-center font-mono text-[#c4cbe0]">{p.headshots}</td>
                       <td className="px-3 py-3 text-center font-mono text-[#fcdfd2]">
                         {p.kill_share}%
                       </td>
@@ -678,18 +678,18 @@ export default function BroadcastDeskPage() {
                 </h2>
                 <p className="mt-3 font-mono text-[44px] font-medium leading-none text-[#fc6d26] tabular-nums sm:text-[56px]">
                   {tm.eliminations}
-                  <span className="ml-2 text-[12px] text-[#a2a1a6]">ELIMS</span>
+                  <span className="ml-2 text-[12px] text-[#c4cbe0]">ELIMS</span>
                 </p>
                 <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#45424d] pt-4 font-mono text-[12px]">
                   <div>
-                    <span className="block text-[9px] text-[#a2a1a6]">RANK</span>#{tm.overall.position}
+                    <span className="block text-[9px] text-[#c4cbe0]">RANK</span>#{tm.overall.position}
                   </div>
                   <div>
-                    <span className="block text-[9px] text-[#a2a1a6]">WINS</span>
+                    <span className="block text-[9px] text-[#c4cbe0]">WINS</span>
                     {tm.overall.wins}
                   </div>
                   <div>
-                    <span className="block text-[9px] text-[#a2a1a6]">KILLS</span>
+                    <span className="block text-[9px] text-[#c4cbe0]">KILLS</span>
                     {tm.overall.eliminations}
                   </div>
                 </div>
@@ -817,7 +817,7 @@ export default function BroadcastDeskPage() {
           <div className="max-w-xl space-y-4 border border-[#45424d] bg-[#24232a] p-5 sm:p-6">
             <h2 className="text-[20px] font-[660] text-[#fcfbfc]">Desk Settings</h2>
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#a2a1a6]">
+              <label className="block font-mono text-[10px] uppercase text-[#c4cbe0]">
                 Overlay Title
               </label>
               <input
@@ -827,7 +827,7 @@ export default function BroadcastDeskPage() {
               />
             </div>
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#a2a1a6]">
+              <label className="block font-mono text-[10px] uppercase text-[#c4cbe0]">
                 Organizer Label
               </label>
               <input
@@ -837,7 +837,7 @@ export default function BroadcastDeskPage() {
               />
             </div>
             <div>
-              <label className="block font-mono text-[10px] uppercase text-[#a2a1a6]">
+              <label className="block font-mono text-[10px] uppercase text-[#c4cbe0]">
                 Champion Rush Threshold (PTS)
               </label>
               <input

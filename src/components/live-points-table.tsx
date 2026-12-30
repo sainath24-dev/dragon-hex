@@ -107,13 +107,13 @@ export function LivePointsTable({
   const top3 = displayedRows.slice(0, 3).filter((r) => r.totalPts > 0);
 
   const cardBorder = dark
-    ? "border-white/12 bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
-    : "border-white/12 bg-[#0c0d14] text-[#f4f5f8]";
+    ? "border-white/12 bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
+    : "border-white/12 bg-[#11131a] text-[#f4f5f8]";
   const subBar = dark
-    ? "border-white/12 bg-[#12131d] text-[#a2a1a6]"
-    : "border-white/12 bg-[#141622] text-[#9aa0b4]";
+    ? "border-white/12 bg-[#1c202c] text-[#c4cbe0]"
+    : "border-white/12 bg-[#1c202c] text-[#b8c0d4]";
   const rowDivide = dark ? "divide-[#45424d]/75" : "divide-white/10";
-  const textMuted = dark ? "text-[#a2a1a6]" : "text-[#9aa0b4]";
+  const textMuted = dark ? "text-[#c4cbe0]" : "text-[#b8c0d4]";
 
   return (
     <div className="space-y-4">
@@ -126,7 +126,7 @@ export function LivePointsTable({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="grid overflow-hidden border border-white/12 bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white sm:grid-cols-12"
+            className="grid overflow-hidden border border-white/12 bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white sm:grid-cols-12"
           >
             <div className="dither-card-header flex items-center justify-center gap-2 px-5 py-4 sm:col-span-3">
               <Trophy className="h-6 w-6 text-[#fcfbfc]" />
@@ -136,17 +136,17 @@ export function LivePointsTable({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:col-span-9">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#a2a1a6]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c4cbe0]">
                   [ MATCH {booyahBanner.matchNumber} WINNER ]
                 </p>
                 <p className="mt-0.5 text-[26px] font-[660] leading-tight tracking-[-0.02em] text-[#fcfbfc]">
                   {booyahBanner.teamName}{" "}
-                  <span className="font-mono text-[14px] font-normal text-[#a2a1a6]">
+                  <span className="font-mono text-[14px] font-normal text-[#c4cbe0]">
                     [{booyahBanner.teamTag}]
                   </span>
                 </p>
               </div>
-              <div className="flex items-center gap-2 border border-white/12 bg-[#1a1c29] px-3.5 py-2 font-mono text-[12px] text-[#fcfbfc]">
+              <div className="flex items-center gap-2 border border-white/12 bg-[#242938] px-3.5 py-2 font-mono text-[12px] text-[#fcfbfc]">
                 <Flame className="h-4 w-4 text-[#ff6a00]" />
                 {booyahBanner.kills} ELIMS
               </div>
@@ -162,7 +162,7 @@ export function LivePointsTable({
             <div
               key={`pod-${row.teamId}`}
               className={`relative overflow-hidden p-4 ${
-                dark ? "bg-[#12131d]" : "bg-[#0c0d14]"
+                dark ? "bg-[#1c202c]" : "bg-[#11131a]"
               }`}
             >
               {row.rank === 1 && (
@@ -175,7 +175,7 @@ export function LivePointsTable({
                 />
               )}
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase text-[#a2a1a6]">
+                <span className="font-mono text-[11px] uppercase text-[#c4cbe0]">
                   [ #{String(row.rank).padStart(2, "0")} ]
                 </span>
                 <span
@@ -250,11 +250,11 @@ export function LivePointsTable({
                 className={`rounded-[4px] px-3 py-1.5 text-[12px] font-[600] transition ${
                   selectedView === "OVERALL"
                     ? dark
-                      ? "bg-[#0c0d14] text-[#f4f5f8]"
-                      : "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
+                      ? "bg-[#11131a] text-[#f4f5f8]"
+                      : "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
                     : dark
-                    ? "border border-white/12 text-[#a2a1a6] hover:text-[#fcfbfc]"
-                    : "border border-white/12 bg-[#0c0d14] text-[#f4f5f8]"
+                    ? "border border-white/12 text-[#c4cbe0] hover:text-[#fcfbfc]"
+                    : "border border-white/12 bg-[#11131a] text-[#f4f5f8]"
                 }`}
               >
                 Overall
@@ -267,11 +267,11 @@ export function LivePointsTable({
                   className={`rounded-[4px] px-2.5 py-1.5 text-[12px] font-[600] transition ${
                     selectedView === num
                       ? dark
-                        ? "bg-[#0c0d14] text-[#f4f5f8]"
-                        : "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
+                        ? "bg-[#11131a] text-[#f4f5f8]"
+                        : "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
                       : dark
-                      ? "border border-white/12 text-[#a2a1a6] hover:text-[#fcfbfc]"
-                      : "border border-white/12 bg-[#0c0d14] text-[#f4f5f8]"
+                      ? "border border-white/12 text-[#c4cbe0] hover:text-[#fcfbfc]"
+                      : "border border-white/12 bg-[#11131a] text-[#f4f5f8]"
                   }`}
                 >
                   M{num}
@@ -312,11 +312,11 @@ export function LivePointsTable({
                     className={
                       dark
                         ? isTop1
-                          ? "bg-[#1a1c29]"
+                          ? "bg-[#242938]"
                           : "hover:bg-white/[0.04]"
                         : isTop1
-                        ? "bg-[#141622]"
-                        : "hover:bg-[#141622]/60"
+                        ? "bg-[#1c202c]"
+                        : "hover:bg-[#1c202c]/60"
                     }
                   >
                     <td className="px-4 py-3.5 tabular-nums">
@@ -324,11 +324,11 @@ export function LivePointsTable({
                         <span
                           className={`flex h-7 w-8 items-center justify-center font-mono text-[13px] font-medium ${
                             isTop1
-                              ? "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white border border-[#fc6d26]"
+                              ? "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white border border-[#fc6d26]"
                               : isTop3
                               ? dark
-                                ? "border border-white/12 bg-[#12131d] text-[#fcfbfc]"
-                                : "border border-white/12 bg-[#0c0d14] text-[#f4f5f8]"
+                                ? "border border-white/12 bg-[#1c202c] text-[#fcfbfc]"
+                                : "border border-white/12 bg-[#11131a] text-[#f4f5f8]"
                               : textMuted
                           }`}
                         >
@@ -363,8 +363,8 @@ export function LivePointsTable({
                             <span
                               className={`border px-1.5 py-0.5 font-mono text-[10px] uppercase ${
                                 dark
-                                  ? "border-white/12 bg-[#090a10] text-[#a2a1a6]"
-                                  : "border-white/12 bg-[#141622] text-[#9aa0b4]"
+                                  ? "border-white/12 bg-[#151821] text-[#c4cbe0]"
+                                  : "border-white/12 bg-[#1c202c] text-[#b8c0d4]"
                               }`}
                             >
                               {row.teamTag}
@@ -416,7 +416,7 @@ export function LivePointsTable({
                         <span className={`font-mono text-[20px] font-medium leading-none ${isTop1 ? "brand-gradient-text" : dark ? "text-[#fcfbfc]" : "text-[#f4f5f8]"}`}>
                           {row.totalPts}
                         </span>
-                        <div className={`h-[3px] w-24 ${dark ? "bg-[#45424d]" : "bg-[#1b1d2b]"}`}>
+                        <div className={`h-[3px] w-24 ${dark ? "bg-[#45424d]" : "bg-[#242938]"}`}>
                           <div
                             className="h-full transition-all duration-500"
                             style={{
@@ -465,8 +465,8 @@ export function LivePointsTable({
                       item.type === "BOOYAH"
                         ? "bg-[#ff3b1f]/20 text-[#ff8a65]"
                         : dark
-                        ? "bg-[#1a1c29] text-[#fcfbfc]"
-                        : "bg-[#141622] text-[#f4f5f8]"
+                        ? "bg-[#242938] text-[#fcfbfc]"
+                        : "bg-[#1c202c] text-[#f4f5f8]"
                     }`}
                   >
                     {item.type.replace("_", " ")}

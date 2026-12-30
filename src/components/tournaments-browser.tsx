@@ -21,7 +21,7 @@ export function TournamentsBrowser({ initial }: { initial: TournamentSummaryCard
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 border border-white/12 bg-[#141622] p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border border-white/12 bg-[#1c202c] p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-1.5">
           {["ALL", "LIVE", "OPEN", "COMPLETED"].map((st) => (
             <button
@@ -30,8 +30,8 @@ export function TournamentsBrowser({ initial }: { initial: TournamentSummaryCard
               onClick={() => setStatus(st)}
               className={`rounded-[4px] px-4 py-2 text-[14px] font-[600] transition ${
                 status === st
-                  ? "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
-                  : "border border-white/12 bg-[#0c0d14] text-[#f4f5f8] hover:bg-[#1b1d2b]"
+                  ? "bg-gradient-to-r from-[#ff4d2e] to-[#ff6b4a] text-white"
+                  : "border border-white/12 bg-[#11131a] text-[#f4f5f8] hover:bg-[#242938]"
               }`}
             >
               {st}
@@ -53,7 +53,7 @@ export function TournamentsBrowser({ initial }: { initial: TournamentSummaryCard
           </select>
 
           <div className="relative w-full sm:w-60">
-            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#9aa0b4]" />
+            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#b8c0d4]" />
             <input
               type="text"
               value={query}
@@ -72,7 +72,7 @@ export function TournamentsBrowser({ initial }: { initial: TournamentSummaryCard
           ))}
         </div>
       ) : (
-        <div className="border border-white/12 bg-[#141622] px-6 py-16 text-center text-[15px] text-[#9aa0b4]">
+        <div className="border border-white/12 bg-[#1c202c] px-6 py-16 text-center text-[15px] text-[#b8c0d4]">
           No tournaments match your current filter.
         </div>
       )}

@@ -66,8 +66,8 @@ export function MatchHostChat({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="border border-white/12 bg-[#0c0d14] text-[#f4f5f8]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 bg-[#141622] px-4 py-3">
+    <div className="border border-white/12 bg-[#11131a] text-[#f4f5f8]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 bg-[#1c202c] px-4 py-3">
         <div className="flex items-center gap-2">
           <MessageSquare className="h-4 w-4 text-[#ff6a00]" />
           <h3 className="text-[16px] font-[660] text-[#f4f5f8]">Host chat</h3>
@@ -75,7 +75,7 @@ export function MatchHostChat({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={requestRoomAlert}
-          className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/12 bg-[#0c0d14] px-2.5 py-1 text-[12px] font-[500] text-[#f4f5f8] hover:bg-[#1b1d2b]"
+          className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/12 bg-[#11131a] px-2.5 py-1 text-[12px] font-[500] text-[#f4f5f8] hover:bg-[#242938]"
         >
           <Bell className="h-3 w-3 text-[#ff6a00]" /> Alert
         </button>
@@ -91,19 +91,19 @@ export function MatchHostChat({ slug }: { slug: string }) {
               className={`border px-3.5 py-2.5 text-[13px] ${
                 isHost
                   ? "promo-peach-note border-[#fc6d26]"
-                  : "border-white/10 bg-[#141622]"
+                  : "border-white/10 bg-[#1c202c]"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[11px] font-medium uppercase text-[#f4f5f8]">
                   {m.senderIgn}
                   {isHost && (
-                    <span className="ml-2 bg-[#090a10] px-1.5 py-0.5 text-[9px] text-[#fcfbfc]">
+                    <span className="ml-2 bg-[#151821] px-1.5 py-0.5 text-[9px] text-[#fcfbfc]">
                       HOST
                     </span>
                   )}
                 </span>
-                <span className="font-mono text-[10px] text-[#9aa0b4]">
+                <span className="font-mono text-[10px] text-[#b8c0d4]">
                   {new Date(m.timestamp).toLocaleTimeString("en-IN", {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -115,7 +115,7 @@ export function MatchHostChat({ slug }: { slug: string }) {
           );
         })}
         {messages.length === 0 && (
-          <p className="py-6 text-center text-[13px] text-[#9aa0b4]">
+          <p className="py-6 text-center text-[13px] text-[#b8c0d4]">
             No messages yet. Message the lobby host with any slot or room issues.
           </p>
         )}
@@ -142,7 +142,7 @@ export function MatchHostChat({ slug }: { slug: string }) {
             </button>
           </form>
         ) : (
-          <p className="text-center text-[13px] text-[#9aa0b4]">
+          <p className="text-center text-[13px] text-[#b8c0d4]">
             <Link href="/login" className="text-[#38bdf8] underline underline-offset-4">
               Sign in
             </Link>{" "}

@@ -54,8 +54,8 @@ export function LeaderboardClient() {
             onClick={() => setWindowTab(tab.key)}
             className={`h-[48px] shrink-0 whitespace-nowrap rounded-t-[8px] px-5 text-[14px] transition sm:h-[52px] sm:min-w-[160px] sm:px-6 sm:text-[16px] ${
               windowTab === tab.key
-                ? "bg-[#090a10] font-[600] text-[#fcfbfc]"
-                : "bg-[#1b1d2b] text-[#f4f5f8] hover:bg-white/10"
+                ? "bg-[#151821] font-[600] text-[#fcfbfc]"
+                : "bg-[#242938] text-[#f4f5f8] hover:bg-white/10"
             }`}
           >
             {tab.label}
@@ -68,31 +68,31 @@ export function LeaderboardClient() {
           {squads.slice(0, 3).map((row) => (
             <div
               key={row.teamId}
-              className={`bg-[#0c0d14] p-6 ${
+              className={`bg-[#11131a] p-6 ${
                 row.rank === 1 ? "brand-gradient-border" : "border border-white/12"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[12px] uppercase text-[#9aa0b4]">
+                <span className="font-mono text-[12px] uppercase text-[#b8c0d4]">
                   [ RANK #{row.rank} ]
                 </span>
                 {row.rank === 1 && <Trophy className="h-5 w-5 text-[#ff6a00]" />}
               </div>
               <h2 className="type-h3 mt-2 text-[#f4f5f8]">{row.teamName}</h2>
-              <p className="font-mono text-[12px] uppercase text-[#9aa0b4]">
+              <p className="font-mono text-[12px] uppercase text-[#b8c0d4]">
                 [{row.teamTag}] · {row.region}
               </p>
               <div className="mt-5 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 font-mono tabular-nums">
                 <div>
-                  <span className="block text-[10px] uppercase text-[#9aa0b4]">Pts</span>
+                  <span className="block text-[10px] uppercase text-[#b8c0d4]">Pts</span>
                   <span className="text-[20px] font-medium text-[#f4f5f8]">{row.totalPts}</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] uppercase text-[#9aa0b4]">Kills</span>
+                  <span className="block text-[10px] uppercase text-[#b8c0d4]">Kills</span>
                   <span className="text-[20px] font-medium text-[#f4f5f8]">{row.killPts}</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] uppercase text-[#9aa0b4]">Booyah</span>
+                  <span className="block text-[10px] uppercase text-[#b8c0d4]">Booyah</span>
                   <span className="text-[20px] font-medium text-[#38bdf8]">{row.booyahs}</span>
                 </div>
               </div>
@@ -102,9 +102,9 @@ export function LeaderboardClient() {
       )}
 
       <div className="grid gap-8 lg:grid-cols-12">
-        <div className="overflow-x-auto border border-white/12 bg-[#0c0d14] lg:col-span-8">
+        <div className="overflow-x-auto border border-white/12 bg-[#11131a] lg:col-span-8">
           <table className="w-full min-w-[540px] text-left">
-            <thead className="border-b border-white/12 bg-[#141622] font-mono text-[11px] uppercase text-[#9aa0b4]">
+            <thead className="border-b border-white/12 bg-[#1c202c] font-mono text-[11px] uppercase text-[#b8c0d4]">
               <tr>
                 <th className="px-4 py-3">#</th>
                 <th className="px-4 py-3">Squad</th>
@@ -117,7 +117,7 @@ export function LeaderboardClient() {
             <tbody className="divide-y divide-white/10">
               {squads.length > 0 ? (
                 squads.map((s) => (
-                  <tr key={s.teamId} className="hover:bg-[#141622]/60">
+                  <tr key={s.teamId} className="hover:bg-[#1c202c]/60">
                     <td className="px-4 py-3.5 font-mono text-[15px] font-medium text-[#f4f5f8] tabular-nums">
                       {String(s.rank).padStart(2, "0")}
                     </td>
@@ -125,10 +125,10 @@ export function LeaderboardClient() {
                       <div className="flex items-center gap-2.5">
                         <span className="h-5 w-1" style={{ backgroundColor: s.logoAccent }} />
                         <span className="font-[600] text-[#f4f5f8]">{s.teamName}</span>
-                        <span className="font-mono text-[11px] text-[#9aa0b4]">[{s.teamTag}]</span>
+                        <span className="font-mono text-[11px] text-[#b8c0d4]">[{s.teamTag}]</span>
                       </div>
                     </td>
-                    <td className="px-3 py-3.5 text-center font-mono text-[12px] text-[#9aa0b4]">
+                    <td className="px-3 py-3.5 text-center font-mono text-[12px] text-[#b8c0d4]">
                       {s.matchesPlayed}
                     </td>
                     <td className="px-3 py-3.5 text-center font-mono text-[12px] font-medium text-[#f4f5f8]">
@@ -144,7 +144,7 @@ export function LeaderboardClient() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-[14px] text-[#9aa0b4]">
+                  <td colSpan={6} className="px-4 py-12 text-center text-[14px] text-[#b8c0d4]">
                     No match results yet.
                   </td>
                 </tr>
@@ -153,8 +153,8 @@ export function LeaderboardClient() {
           </table>
         </div>
 
-        <div className="border border-white/12 bg-[#0c0d14] lg:col-span-4">
-          <div className="flex items-center gap-2 border-b border-white/12 bg-[#141622] px-5 py-3.5">
+        <div className="border border-white/12 bg-[#11131a] lg:col-span-4">
+          <div className="flex items-center gap-2 border-b border-white/12 bg-[#1c202c] px-5 py-3.5">
             <Flame className="h-4 w-4 text-[#ff6a00]" />
             <h3 className="text-[16px] font-[660] text-[#f4f5f8]">MVP Fraggers</h3>
           </div>
@@ -164,10 +164,10 @@ export function LeaderboardClient() {
                 <li key={p.id} className="flex items-center justify-between px-5 py-3.5">
                   <div>
                     <p className="font-[600] text-[#f4f5f8]">
-                      <span className="mr-2 font-mono text-[12px] text-[#9aa0b4]">#{p.rank}</span>
+                      <span className="mr-2 font-mono text-[12px] text-[#b8c0d4]">#{p.rank}</span>
                       {p.ign}
                     </p>
-                    <p className="font-mono text-[11px] uppercase text-[#9aa0b4]">
+                    <p className="font-mono text-[11px] uppercase text-[#b8c0d4]">
                       {p.inGameRole} · K/D {p.stats.kd.toFixed(2)}
                     </p>
                   </div>
@@ -178,7 +178,7 @@ export function LeaderboardClient() {
                 </li>
               ))
             ) : (
-              <li className="px-5 py-10 text-center text-[14px] text-[#9aa0b4]">
+              <li className="px-5 py-10 text-center text-[14px] text-[#b8c0d4]">
                 No player stats yet.
               </li>
             )}

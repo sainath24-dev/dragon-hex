@@ -73,7 +73,7 @@ export default function JoinSquadPage({
 
   if (loading || authLoading) {
     return (
-      <div className="mx-auto max-w-md px-4 py-24 text-center font-mono text-[13px] text-[#9aa0b4]">
+      <div className="mx-auto max-w-md px-4 py-24 text-center font-mono text-[13px] text-[#b8c0d4]">
         Loading invite...
       </div>
     );
@@ -84,7 +84,7 @@ export default function JoinSquadPage({
       <div className="mx-auto max-w-md px-4 py-24 text-center">
         <ShieldCheck className="mx-auto h-10 w-10 text-[#ff6a00]" />
         <h1 className="type-h3 mt-4 text-[#f4f5f8]">Invite unavailable</h1>
-        <p className="mt-2 text-[14px] text-[#9aa0b4]">{error || "This link is invalid."}</p>
+        <p className="mt-2 text-[14px] text-[#b8c0d4]">{error || "This link is invalid."}</p>
         <Link href="/dashboard" className="btn-primary mt-6">
           Open dashboard
         </Link>
@@ -95,9 +95,9 @@ export default function JoinSquadPage({
   const isFull = team.memberCount >= team.maxMembers && !alreadyMember;
 
   return (
-    <div className="bg-[#0c0d14] py-16 text-[#f4f5f8]">
+    <div className="bg-[#11131a] py-16 text-[#f4f5f8]">
       <div className="mx-auto max-w-md px-4">
-        <div className="border border-white/12 bg-[#0c0d14]">
+        <div className="border border-white/12 bg-[#11131a]">
           <div
             aria-hidden="true"
             className="h-[3px] w-full"
@@ -106,31 +106,31 @@ export default function JoinSquadPage({
             }}
           />
           <div className="p-6 sm:p-8">
-            <p className="font-mono text-[11px] uppercase text-[#9aa0b4]">[ SQUAD INVITE ]</p>
+            <p className="font-mono text-[11px] uppercase text-[#b8c0d4]">[ SQUAD INVITE ]</p>
             <div className="mt-3 flex items-center gap-3">
               <span className="h-10 w-1.5" style={{ backgroundColor: team.logoAccent }} />
               <div>
                 <h1 className="text-[24px] font-[660] leading-tight text-[#f4f5f8]">
                   {team.name}{" "}
-                  <span className="font-mono text-[13px] font-normal text-[#9aa0b4]">
+                  <span className="font-mono text-[13px] font-normal text-[#b8c0d4]">
                     [{team.tag}]
                   </span>
                 </h1>
-                <p className="font-mono text-[11px] text-[#9aa0b4]">
+                <p className="font-mono text-[11px] text-[#b8c0d4]">
                   {team.region} · {team.memberCount}/{team.maxMembers} players
                 </p>
               </div>
             </div>
 
             <div className="mt-6 border-t border-white/10 pt-4">
-              <p className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase text-[#9aa0b4]">
+              <p className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase text-[#b8c0d4]">
                 <Users className="h-3.5 w-3.5 text-[#ff6a00]" /> Current roster
               </p>
               <div className="flex flex-wrap gap-2">
                 {team.members.map((m, i) => (
                   <span
                     key={i}
-                    className="border border-white/12 bg-[#141622] px-2.5 py-1 font-mono text-[11px] text-[#f4f5f8]"
+                    className="border border-white/12 bg-[#1c202c] px-2.5 py-1 font-mono text-[11px] text-[#f4f5f8]"
                   >
                     {m.ign} ({m.inGameRole})
                   </span>
@@ -141,7 +141,7 @@ export default function JoinSquadPage({
             <div className="mt-6 space-y-3">
               {joined || alreadyMember ? (
                 <div className="space-y-3">
-                  <p className="flex items-center gap-2 border border-white/12 bg-[#141622] px-4 py-3 text-[14px] text-[#f4f5f8]">
+                  <p className="flex items-center gap-2 border border-white/12 bg-[#1c202c] px-4 py-3 text-[14px] text-[#f4f5f8]">
                     <CheckCircle2 className="h-4 w-4 text-[#38bdf8]" />
                     You are in {team.name}.
                   </p>

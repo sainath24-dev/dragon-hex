@@ -43,15 +43,15 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="bg-[#0c0d14] py-16 text-[#f4f5f8]">
+    <div className="bg-[#11131a] py-16 text-[#f4f5f8]">
       <div className="mx-auto max-w-[720px] px-4 sm:px-6">
         <div className="dither-brand p-5 sm:p-8">
-          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-white/12 bg-[#0c0d14]">
-            <div className="h-1.5 w-full bg-[#090a10]" />
+          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-white/12 bg-[#11131a]">
+            <div className="h-1.5 w-full bg-[#151821]" />
             <div className="p-8">
-              <p className="type-eyebrow-sm text-[#9aa0b4]">[ CREATE ACCOUNT ]</p>
+              <p className="type-eyebrow-sm text-[#b8c0d4]">[ CREATE ACCOUNT ]</p>
               <h1 className="type-h2 mt-2 text-[#f4f5f8]">Player sign up</h1>
-              <p className="mt-2 text-[15px] text-[#9aa0b4]">
+              <p className="mt-2 text-[15px] text-[#b8c0d4]">
                 Enter your real Free Fire IGN and UID for tournament check-in.
               </p>
 
@@ -71,10 +71,10 @@ export default function RegisterPage() {
                 <span>Continue with Google</span>
               </a>
 
-              <div className="my-5 flex items-center gap-3 text-[12px] uppercase text-[#9aa0b4]">
-                <span className="h-px flex-1 bg-[#1b1d2b]" />
+              <div className="my-5 flex items-center gap-3 text-[12px] uppercase text-[#b8c0d4]">
+                <span className="h-px flex-1 bg-[#242938]" />
                 <span className="font-mono text-[10px]">or create with email</span>
-                <span className="h-px flex-1 bg-[#1b1d2b]" />
+                <span className="h-px flex-1 bg-[#242938]" />
               </div>
 
               <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
@@ -182,7 +182,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <p className="mb-4 text-[13px] leading-5 text-[#9aa0b4]">
+                  <p className="mb-4 text-[13px] leading-5 text-[#b8c0d4]">
                     By registering you agree to our{" "}
                     <Link href="/legal/anti-cheat" className="text-[#38bdf8] underline">
                       Fair Play Rules
@@ -196,7 +196,7 @@ export default function RegisterPage() {
                   <button type="submit" disabled={submitting} className="btn-primary w-full">
                     {submitting ? "Creating..." : "Create account"}
                   </button>
-                  <p className="mt-4 text-center text-[14px] text-[#9aa0b4]">
+                  <p className="mt-4 text-center text-[14px] text-[#b8c0d4]">
                     Already registered?{" "}
                     <Link href="/login" className="text-[#38bdf8] underline underline-offset-4">
                       Sign in

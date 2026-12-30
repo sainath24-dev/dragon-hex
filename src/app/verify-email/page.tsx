@@ -38,15 +38,15 @@ function VerifyEmailContent() {
 
   return (
     <div className="p-8 text-center">
-      <p className="type-eyebrow-sm text-[#9aa0b4]">[ EMAIL VERIFICATION ]</p>
+      <p className="type-eyebrow-sm text-[#b8c0d4]">[ EMAIL VERIFICATION ]</p>
       {status === "loading" && (
-        <p className="mt-4 text-[15px] text-[#9aa0b4]">Verifying your email...</p>
+        <p className="mt-4 text-[15px] text-[#b8c0d4]">Verifying your email...</p>
       )}
       {status === "ok" && (
         <div className="mt-4 space-y-4">
           <CheckCircle2 className="mx-auto h-10 w-10 text-[#38bdf8]" />
           <h1 className="type-h3 text-[#f4f5f8]">Email verified</h1>
-          <p className="text-[14px] text-[#9aa0b4]">{message}</p>
+          <p className="text-[14px] text-[#b8c0d4]">{message}</p>
           <Link href="/dashboard" className="btn-primary w-full">
             Go to dashboard
           </Link>
@@ -56,7 +56,7 @@ function VerifyEmailContent() {
         <div className="mt-4 space-y-4">
           <ShieldAlert className="mx-auto h-10 w-10 text-[#ff6a00]" />
           <h1 className="type-h3 text-[#f4f5f8]">Verification failed</h1>
-          <p className="text-[14px] text-[#9aa0b4]">{message}</p>
+          <p className="text-[14px] text-[#b8c0d4]">{message}</p>
           <Link href="/dashboard" className="btn-outline w-full">
             Back to dashboard
           </Link>
@@ -68,12 +68,12 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="bg-[#0c0d14] py-14 text-[#f4f5f8] sm:py-20">
+    <div className="bg-[#11131a] py-14 text-[#f4f5f8] sm:py-20">
       <div className="mx-auto max-w-[520px] px-4 sm:px-6">
         <div className="dither-brand p-5 sm:p-8">
-          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-white/12 bg-[#0c0d14]">
-            <div className="h-1.5 w-full bg-[#090a10]" />
-            <Suspense fallback={<div className="p-8 text-center text-[14px] text-[#9aa0b4]">Loading...</div>}>
+          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-white/12 bg-[#11131a]">
+            <div className="h-1.5 w-full bg-[#151821]" />
+            <Suspense fallback={<div className="p-8 text-center text-[14px] text-[#b8c0d4]">Loading...</div>}>
               <VerifyEmailContent />
             </Suspense>
           </div>

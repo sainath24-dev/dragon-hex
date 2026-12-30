@@ -39,8 +39,8 @@ export function TournamentsHub({
             onClick={() => setTab(item.key)}
             className={`h-[48px] shrink-0 whitespace-nowrap rounded-t-[8px] px-4 text-[14px] transition sm:h-[52px] sm:min-w-[170px] sm:px-6 sm:text-[15px] ${
               tab === item.key
-                ? "bg-[#090a10] font-[600] text-[#fcfbfc]"
-                : "bg-[#1b1d2b] text-[#f4f5f8] hover:bg-white/10"
+                ? "bg-[#151821] font-[600] text-[#fcfbfc]"
+                : "bg-[#242938] text-[#f4f5f8] hover:bg-white/10"
             }`}
           >
             {item.label}
