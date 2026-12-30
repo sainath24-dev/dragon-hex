@@ -24,6 +24,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { AdminImagePicker } from "@/components/admin-image-picker";
 import { AdminLobbiesManager } from "@/components/admin-lobbies-manager";
 import { AdminOverlayStudio } from "@/components/admin-overlay-studio";
 import { BrandLogo } from "@/components/brand-logo";
@@ -77,6 +78,7 @@ type TournamentFormState = {
   prizePoolInr: number;
   maxSlots: number;
   maps: string[];
+  coverImage: string;
 };
 
 const EMPTY_TOURNAMENT_FORM: TournamentFormState = {
@@ -89,6 +91,7 @@ const EMPTY_TOURNAMENT_FORM: TournamentFormState = {
   prizePoolInr: 0,
   maxSlots: 12,
   maps: ["Bermuda", "Purgatory", "Kalahari"],
+  coverImage: "",
 };
 
 type SectionKey = "LIVE" | "TOURNAMENTS" | "LOBBIES" | "OVERLAYS" | "MANAGE";
@@ -399,6 +402,7 @@ export default function AdminPage() {
       prizePoolInr: t.prizePoolInr,
       maxSlots: t.maxSlots,
       maps: t.maps.length > 0 ? t.maps : ["Bermuda", "Purgatory", "Kalahari"],
+      coverImage: t.coverImage || "",
     });
     setTrnModalOpen(true);
   };
@@ -417,6 +421,7 @@ export default function AdminPage() {
       prizePoolInr: Number(trnForm.prizePoolInr),
       maxSlots: Number(trnForm.maxSlots),
       maps: trnForm.maps,
+      coverImage: trnForm.coverImage.trim(),
     };
 
     const res = editingTrnSlug
@@ -2050,6 +2055,10 @@ export default function AdminPage() {
                   })}
                 </div>
               </div>
+              <AdminImagePicker
+                value={trnForm.coverImage}
+                onChange={(coverImage) => setTrnForm({ ...trnForm, coverImage })}
+              />
               <div className="flex gap-2 pt-2">
                 <button
                   type="submit"

@@ -87,7 +87,11 @@ export async function POST(request: Request) {
       startAt: d.startAt,
       endAt: d.endAt,
       coverImage:
-        d.tier === "CHAMPIONSHIP" ? "/images/tournament-finals.jpg" : "/images/tournament-scrims.jpg",
+        d.coverImage && d.coverImage.length > 0
+          ? d.coverImage
+          : d.tier === "CHAMPIONSHIP"
+          ? "/images/tournament-finals.jpg"
+          : "/images/tournament-scrims.jpg",
       streamUrl: d.streamUrl,
       isLive: false,
       activeMatchNumber: 1,

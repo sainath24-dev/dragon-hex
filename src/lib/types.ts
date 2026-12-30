@@ -254,6 +254,7 @@ export interface ScrimSlot {
   gunAttributes?: "ON" | "OFF";
   characterSkills?: "ON" | "OFF";
   loadout?: string;
+  coverImage?: string;
   tournamentSlug?: string;
 }
 

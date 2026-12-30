@@ -109,10 +109,20 @@ export function LobbyGrid({
             return (
               <article
                 key={slot.id}
-                className={`flex flex-col bg-[#fcfbfc] p-6 transition-colors ${
+                className={`flex flex-col overflow-hidden bg-[#fcfbfc] transition-colors ${
                   isLive ? "brand-gradient-border" : "border border-[#d1d0d3] hover:border-[#18171d]"
                 }`}
               >
+                {slot.coverImage && (
+                  <div className="aspect-[16/9] w-full overflow-hidden border-b border-[#d1d0d3] bg-[#18171d]">
+                    <img
+                      src={slot.coverImage}
+                      alt={slot.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-1 flex-col p-6">
                 {/* Row 1: Quiet Metadata + Status */}
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#74717a]">
@@ -209,6 +219,7 @@ export function LobbyGrid({
                     Details
                   </button>
                 </div>
+                </div>
               </article>
             );
           })}
@@ -257,6 +268,15 @@ export function LobbyGrid({
             </div>
 
             <div className="space-y-5 p-6 text-[14px]">
+              {detailSlot.coverImage && (
+                <div className="aspect-[16/9] w-full overflow-hidden border border-[#d1d0d3] bg-[#18171d]">
+                  <img
+                    src={detailSlot.coverImage}
+                    alt={detailSlot.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-2 text-[#18171d]">
                   <Calendar className="h-4 w-4 text-[#fc6d26]" />

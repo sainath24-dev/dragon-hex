@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Pencil, Plus, Search, Trash2, Users, X, Zap } from "lucide-react";
+import { AdminImagePicker } from "./admin-image-picker";
 import { useAuth } from "./providers";
 import { apiFetch, formatInr } from "@/lib/client-api";
 import { FREE_FIRE_MAPS } from "@/lib/site-config";
@@ -27,6 +28,7 @@ type FormState = {
   loadout: string;
   roomReleaseNote: string;
   rulesSummary: string;
+  coverImage: string;
 };
 
 const EMPTY_FORM: FormState = {
@@ -49,6 +51,7 @@ const EMPTY_FORM: FormState = {
   loadout: "Default",
   roomReleaseNote: "Room ID & password release 10 min before match.",
   rulesSummary: "Mobile only · No emulator or hacks · POV required on request.",
+  coverImage: "",
 };
 
 export function AdminLobbiesManager({
@@ -125,6 +128,7 @@ export function AdminLobbiesManager({
       loadout: slot.loadout,
       roomReleaseNote: slot.roomReleaseNote,
       rulesSummary: slot.rulesSummary,
+      coverImage: slot.coverImage || "",
     });
     setModalOpen(true);
   };
@@ -158,6 +162,7 @@ export function AdminLobbiesManager({
       loadout: form.loadout.trim() || "Default",
       roomReleaseNote: form.roomReleaseNote.trim(),
       rulesSummary: form.rulesSummary.trim(),
+      coverImage: form.coverImage.trim(),
     };
 
     setSaving(true);
@@ -313,14 +318,25 @@ export function AdminLobbiesManager({
                 )}
               </div>
 
-              <h3 className="mt-2.5 text-[18px] font-[660] leading-snug text-[#fcfbfc]">
-                {slot.title}
-              </h3>
-              <p className="mt-1 font-mono text-[11px] text-[#a2a1a6]">
-                {slot.dateLabel} · {slot.timeIst} IST · {slot.bookedCount}/{slot.maxSlots} slots ·{" "}
-                {slot.entryFeeInr === 0 ? "Free" : formatInr(slot.entryFeeInr)} · Prize{" "}
-                {formatInr(slot.prizePoolInr)}
-              </p>
+              <div className="mt-2.5 flex items-start gap-3">
+                {slot.coverImage && (
+                  <img
+                    src={slot.coverImage}
+                    alt={slot.title}
+                    className="h-14 w-24 shrink-0 border border-[#45424d] bg-[#18171d] object-cover"
+                  />
+                )}
+                <div className="min-w-0">
+                  <h3 className="text-[18px] font-[660] leading-snug text-[#fcfbfc]">
+                    {slot.title}
+                  </h3>
+                  <p className="mt-1 font-mono text-[11px] text-[#a2a1a6]">
+                    {slot.dateLabel} · {slot.timeIst} IST · {slot.bookedCount}/{slot.maxSlots} slots ·{" "}
+                    {slot.entryFeeInr === 0 ? "Free" : formatInr(slot.entryFeeInr)} · Prize{" "}
+                    {formatInr(slot.prizePoolInr)}
+                  </p>
+                </div>
+              </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#45424d]/70 pt-3">
                 <button
@@ -699,6 +715,11 @@ export function AdminLobbiesManager({
                   className="w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 py-2 text-[13px] text-[#fcfbfc] focus:border-[#7759c2] focus:outline-none"
                 />
               </div>
+
+              <AdminImagePicker
+                value={form.coverImage}
+                onChange={(coverImage) => setForm({ ...form, coverImage })}
+              />
 
               <div className="flex gap-2 pt-2">
                 <button

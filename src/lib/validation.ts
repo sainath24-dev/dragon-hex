@@ -64,6 +64,19 @@ export const tournamentRegisterSchema = z.object({
   quickTeam: quickTeamSchema.optional(),
 });
 
+export const optionalCoverImageSchema = z
+  .string()
+  .trim()
+  .max(250_000, "Image is too large (max ~180 KB after compression).")
+  .refine(
+    (v) =>
+      v === "" ||
+      v.startsWith("/images/") ||
+      v.startsWith("https://") ||
+      /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v),
+    "Use an uploaded PNG/JPG/WebP image or an https:// URL."
+  );
+
 export const lobbyCreateSchema = z.object({
   category: z.enum(["SCRIMS", "CHAMPION_RUSH"]).default("SCRIMS"),
   gameMode: z.enum(["BR", "CS"]).default("BR"),
@@ -84,6 +97,7 @@ export const lobbyCreateSchema = z.object({
   gunAttributes: z.enum(["ON", "OFF"]).default("OFF"),
   characterSkills: z.enum(["ON", "OFF"]).default("ON"),
   loadout: z.string().trim().max(48).default("Default"),
+  coverImage: optionalCoverImageSchema.optional(),
 });
 
 export const lobbyUpdateSchema = lobbyCreateSchema.partial();
@@ -162,6 +176,7 @@ export const createTournamentSchema = z.object({
   startAt: z.string().datetime(),
   endAt: z.string().datetime(),
   streamUrl: z.string().trim().max(300).default(""),
+  coverImage: optionalCoverImageSchema.optional(),
   maps: z.array(z.enum(FREE_FIRE_MAPS)).min(1).max(6).default(["Bermuda", "Purgatory", "Kalahari"]),
   rules: z.array(z.string().trim().min(3).max(240)).min(1).max(20).optional(),
 });
@@ -200,6 +215,7 @@ export const liveControlSchema = z.object({
   entryFeeInr: z.number().int().min(0).max(50000).optional(),
   prizePoolInr: z.number().int().min(0).max(10000000).optional(),
   maxSlots: z.number().int().min(4).max(48).optional(),
+  coverImage: optionalCoverImageSchema.optional(),
   maps: z.array(z.enum(FREE_FIRE_MAPS)).min(1).max(6).optional(),
 });
 

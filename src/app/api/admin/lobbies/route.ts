@@ -56,6 +56,7 @@ export async function POST(request: Request) {
       gunAttributes: d.gunAttributes,
       characterSkills: d.characterSkills,
       loadout: d.loadout,
+      coverImage: d.coverImage || undefined,
     };
     db.scrimSlots.unshift(slot);
     addAuditLog(

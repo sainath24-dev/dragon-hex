@@ -99,6 +99,7 @@ export async function PATCH(
     d.entryFeeInr !== undefined ||
     d.prizePoolInr !== undefined ||
     d.maxSlots !== undefined ||
+    d.coverImage !== undefined ||
     d.maps !== undefined;
 
   if (hasMetadataUpdate && !isAdminRole(auth.user.role)) {
@@ -134,6 +135,14 @@ export async function PATCH(
       ];
     }
     if (d.maxSlots !== undefined) t.maxSlots = d.maxSlots;
+    if (d.coverImage !== undefined) {
+      t.coverImage =
+        d.coverImage.length > 0
+          ? d.coverImage
+          : t.tier === "CHAMPIONSHIP"
+          ? "/images/tournament-finals.jpg"
+          : "/images/tournament-scrims.jpg";
+    }
     if (d.maps !== undefined) t.maps = d.maps;
 
     if (d.isLive !== undefined) {
