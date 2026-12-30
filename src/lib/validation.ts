@@ -243,3 +243,16 @@ export const voicePresenceSchema = z.object({
   action: z.enum(["join", "heartbeat", "mute"]).default("join"),
   muted: z.boolean().optional(),
 });
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address").max(160),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(32, "Invalid or expired reset link").max(200),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
+});
+
+export const verifyEmailSchema = z.object({
+  token: z.string().trim().min(32, "Invalid or expired verification link").max(200),
+});

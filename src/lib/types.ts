@@ -18,6 +18,9 @@ export interface User {
   lookingForTeam: boolean;
   bio: string;
   phoneVerified?: boolean;
+  emailVerified?: boolean;
+  authProvider?: "LOCAL" | "GOOGLE";
+  needsProfileSetup?: boolean;
   stats: {
     matchesPlayed: number;
     kills: number;
@@ -47,6 +50,9 @@ export interface PublicUser {
   fullName?: string;
   phone?: string;
   banned?: boolean;
+  emailVerified?: boolean;
+  authProvider?: "LOCAL" | "GOOGLE";
+  needsProfileSetup?: boolean;
   createdAt: string;
 }
 
@@ -316,9 +322,21 @@ export interface VoiceChannelMessage {
   timestamp: string;
 }
 
+export interface AuthActionToken {
+  id: string;
+  userId: string;
+  email: string;
+  purpose: "EMAIL_VERIFY" | "PASSWORD_RESET";
+  tokenHash: string; // SHA-256 hex only
+  expiresAt: number;
+  usedAt?: string;
+  createdAt: string;
+}
+
 export interface DatabaseSchema {
   users: User[];
   sessions: Session[];
+  authTokens?: AuthActionToken[];
   teams: Team[];
   tournaments: Tournament[];
   scrimSlots: ScrimSlot[];

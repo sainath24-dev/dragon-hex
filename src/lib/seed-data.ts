@@ -39,6 +39,7 @@ export function createSeedDatabase(): { db: DatabaseSchema; creds: SeedCredentia
   const db: DatabaseSchema = {
     users,
     sessions: [],
+    authTokens: [],
     teams: [],
     tournaments: [],
     scrimSlots: [],

@@ -146,6 +146,9 @@ export function sanitizeUserPublic(user: User, includePrivate = false): PublicUs
       fullName: user.fullName,
       phone: user.phone,
       phoneVerified: user.phoneVerified ?? false,
+      emailVerified: user.emailVerified ?? false,
+      authProvider: user.authProvider ?? "LOCAL",
+      needsProfileSetup: user.needsProfileSetup ?? false,
       banned: user.banned,
     };
   }

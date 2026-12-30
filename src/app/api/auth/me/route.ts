@@ -38,7 +38,10 @@ export async function PATCH(request: Request) {
     const target = db.users.find((u) => u.id === auth.user.id);
     if (!target) return null;
     if (parsed.data.ign !== undefined) target.ign = parsed.data.ign;
-    if (parsed.data.ffUid !== undefined) target.ffUid = parsed.data.ffUid;
+    if (parsed.data.ffUid !== undefined) {
+      target.ffUid = parsed.data.ffUid;
+      target.needsProfileSetup = false;
+    }
     if (parsed.data.inGameRole !== undefined) target.inGameRole = parsed.data.inGameRole;
     if (parsed.data.lookingForTeam !== undefined) target.lookingForTeam = parsed.data.lookingForTeam;
     if (parsed.data.bio !== undefined) target.bio = parsed.data.bio;

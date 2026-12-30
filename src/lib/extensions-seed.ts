@@ -19,6 +19,10 @@ export function ensureExtendedCollections(db: DatabaseSchema): boolean {
     db.povSubmissions = [];
     mutated = true;
   }
+  if (!db.authTokens) {
+    db.authTokens = [];
+    mutated = true;
+  }
   if (ensureSystemVoiceChannels(db)) {
     mutated = true;
   }

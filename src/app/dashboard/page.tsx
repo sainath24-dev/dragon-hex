@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Mic, Plus, ShieldCheck, Trophy, Users } from "lucide-react";
+import { AlertCircle, CheckCircle2, Mail, Mic, Plus, ShieldCheck, Trophy, Users } from "lucide-react";
 import { useAuth } from "@/components/providers";
 import { VoiceRoomPanel } from "@/components/voice-room-panel";
 import { apiFetch } from "@/lib/client-api";
-import type { Team } from "@/lib/types";
+import type { PlayerInGameRole, Team } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user, loading, refreshUser, pushToast } = useAuth();
@@ -18,6 +18,12 @@ export default function DashboardPage() {
   const [membersText, setMembersText] = useState("");
   const [lft, setLft] = useState(false);
 
+  const [resendBusy, setResendBusy] = useState(false);
+  const [setupIgn, setSetupIgn] = useState("");
+  const [setupUid, setSetupUid] = useState("");
+  const [setupRole, setSetupRole] = useState<PlayerInGameRole>("FLEX");
+  const [setupBusy, setSetupBusy] = useState(false);
+
   const loadTeams = async () => {
     const res = await apiFetch<{ teams: Team[] }>("/api/teams?mine=true");
     if (res.ok) setTeams(res.data.teams);
@@ -26,6 +32,9 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!user) return;
     setLft(user.lookingForTeam);
+    setSetupIgn(user.ign);
+    setSetupUid(user.ffUid || "");
+    setSetupRole(user.inGameRole);
     loadTeams();
   }, [user]);
 
@@ -64,6 +73,62 @@ export default function DashboardPage() {
     }
     await refreshUser();
     pushToast({ tone: "success", title: "Profile updated" });
+  };
+
+  const handleResendVerification = async () => {
+    setResendBusy(true);
+    try {
+      const res = await apiFetch<{ message?: string }>("/api/auth/resend-verification", {
+        method: "POST",
+      });
+      if (!res.ok) {
+        pushToast({ tone: "error", title: "Could not send link", detail: res.data.error });
+        return;
+      }
+      pushToast({
+        tone: "success",
+        title: "Verification email sent",
+        detail: res.data.message || "Check your inbox and spam folder.",
+      });
+    } finally {
+      setResendBusy(false);
+    }
+  };
+
+  const handleCompleteSetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanUid = setupUid.replace(/\D/g, "");
+    if (cleanUid.length < 7 || cleanUid.length > 14) {
+      pushToast({
+        tone: "error",
+        title: "Invalid Free Fire UID",
+        detail: "Enter 7 to 14 numeric digits.",
+      });
+      return;
+    }
+    setSetupBusy(true);
+    try {
+      const res = await apiFetch("/api/auth/me", {
+        method: "PATCH",
+        body: JSON.stringify({
+          ign: setupIgn.trim(),
+          ffUid: cleanUid,
+          inGameRole: setupRole,
+        }),
+      });
+      if (!res.ok) {
+        pushToast({ tone: "error", title: "Setup failed", detail: res.data.error });
+        return;
+      }
+      await refreshUser();
+      pushToast({
+        tone: "success",
+        title: "Player profile saved",
+        detail: "Your IGN and Free Fire UID are ready for tournaments.",
+      });
+    } finally {
+      setSetupBusy(false);
+    }
   };
 
   const handleCreateTeam = async (e: React.FormEvent) => {
@@ -140,6 +205,100 @@ export default function DashboardPage() {
       </section>
 
       <div className="mx-auto max-w-[1170px] space-y-10 px-4 py-12 sm:px-6">
+        {user.emailVerified === false && user.authProvider !== "GOOGLE" && (
+          <div className="flex flex-wrap items-center justify-between gap-4 border border-[#d1d0d3] border-l-4 border-l-[#fc6d26] bg-[#f2f1f5] px-5 py-4">
+            <div className="flex items-start gap-3">
+              <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#fc6d26]" />
+              <div>
+                <p className="font-mono text-[11px] uppercase text-[#74717a]">[ VERIFY EMAIL ]</p>
+                <p className="mt-0.5 text-[14px] text-[#18171d]">
+                  Confirm <span className="font-mono text-[13px]">{user.maskedEmail}</span> to secure your account and unlock password recovery.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={resendBusy}
+              onClick={handleResendVerification}
+              className="btn-outline !h-[40px] !text-[14px] disabled:opacity-50"
+            >
+              {resendBusy ? "Sending..." : "Resend verification email"}
+            </button>
+          </div>
+        )}
+
+        {user.needsProfileSetup === true && (
+          <form
+            onSubmit={handleCompleteSetup}
+            className="space-y-4 border border-[#18171d] bg-[#fcfbfc] p-6"
+          >
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#7759c2]" />
+              <div>
+                <p className="font-mono text-[11px] uppercase text-[#7759c2]">
+                  [ FINISH GOOGLE SETUP ]
+                </p>
+                <h2 className="type-h4 mt-1 text-[#18171d]">Complete your player profile</h2>
+                <p className="mt-1 text-[14px] text-[#74717a]">
+                  Add your real Free Fire IGN and UID (7–14 digits) before registering for tournaments or scrims.
+                </p>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold text-[#18171d]">
+                  In-game name (IGN)
+                </label>
+                <input
+                  required
+                  minLength={2}
+                  maxLength={24}
+                  value={setupIgn}
+                  onChange={(e) => setSetupIgn(e.target.value)}
+                  placeholder="DHX_Player"
+                  className="input-console !h-[42px]"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold text-[#18171d]">
+                  Free Fire UID
+                </label>
+                <input
+                  required
+                  inputMode="numeric"
+                  value={setupUid}
+                  onChange={(e) => setSetupUid(e.target.value.replace(/\D/g, "").slice(0, 14))}
+                  placeholder="1234567890"
+                  className="input-console !h-[42px] font-mono"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold text-[#18171d]">
+                  Primary role
+                </label>
+                <select
+                  value={setupRole}
+                  onChange={(e) => setSetupRole(e.target.value as PlayerInGameRole)}
+                  className="input-console !h-[42px]"
+                >
+                  {(["RUSHER", "IGL", "SNIPER", "SUPPORT", "FLEX"] as PlayerInGameRole[]).map((role) => (
+                    <option key={role} value={role}>
+                      {role}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={setupBusy}
+              className="btn-primary !h-[42px] !text-[14px] disabled:opacity-50"
+            >
+              {setupBusy ? "Saving..." : "Save player profile"}
+            </button>
+          </form>
+        )}
+
         <div className="grid grid-cols-3 gap-px border border-[#d1d0d3] bg-[#d1d0d3]">
           {[
             { label: "[ MATCHES ]", value: user.stats.matchesPlayed, icon: Trophy },

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { attachAuthCookies, createSessionForUser, verifyCsrfRequest } from "@/lib/auth";
+import { isEmailConfigured, sendVerificationEmail } from "@/lib/email";
 import { checkRateLimit, getClientIp, tooManyRequestsResponse } from "@/lib/rate-limit";
-import { generateToken, hashPassword, sanitizeUserPublic } from "@/lib/security";
+import { generateToken, hashPassword, sanitizeUserPublic, sha256Hex } from "@/lib/security";
 import { addAuditLog, mutateDb, readDb } from "@/lib/store";
 import { registerSchema } from "@/lib/validation";
 
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
 
   const userId = `usr-${generateToken(6)}`;
   const now = new Date().toISOString();
+  const verifyToken = generateToken(32);
 
   const created = await mutateDb((db) => {
     const newUser = {
@@ -57,6 +59,8 @@ export async function POST(request: Request) {
       role: "PLAYER" as const,
       inGameRole,
       verified: false,
+      emailVerified: false,
+      authProvider: "LOCAL" as const,
       banned: false,
       lookingForTeam: true,
       bio: `Competitive ${inGameRole} competing on DragonHex Esports.`,
@@ -72,6 +76,16 @@ export async function POST(request: Request) {
       updatedAt: now,
     };
     db.users.push(newUser);
+    db.authTokens = db.authTokens || [];
+    db.authTokens.push({
+      id: `tok-${generateToken(6)}`,
+      userId,
+      email: normalizedEmail,
+      purpose: "EMAIL_VERIFY",
+      tokenHash: sha256Hex(verifyToken),
+      expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+      createdAt: now,
+    });
     addAuditLog(
       db,
       { id: userId, ign, role: "PLAYER" },
@@ -82,6 +96,10 @@ export async function POST(request: Request) {
     );
     return newUser;
   });
+
+  if (isEmailConfigured()) {
+    await sendVerificationEmail(created.email, created.ign, verifyToken);
+  }
 
   const session = await createSessionForUser(created.id);
   const response = NextResponse.json(
