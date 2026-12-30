@@ -442,6 +442,31 @@ body.obs-overlay-mode {
   background: transparent !important;
 }
 
+@keyframes voiceBar {
+  0%, 100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.voice-eq-bar {
+  transform-origin: bottom;
+  animation: voiceBar 0.72s ease-in-out infinite;
+}
+
+.voice-speaking-ring {
+  box-shadow: 0 0 0 2px #7759c2, 0 0 20px rgba(119, 89, 194, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-eq-bar {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
+
 /* Clean custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

@@ -8,6 +8,7 @@ import { createVoiceChannelSchema } from "@/lib/validation";
 import {
   defaultLimitForPreset,
   ensureSystemVoiceChannels,
+  hydrateVoiceChannels,
   pruneStaleVoiceParticipants,
 } from "@/lib/voice-channels";
 
@@ -20,7 +21,7 @@ export async function GET() {
   const channels = await mutateDb((db) => {
     ensureSystemVoiceChannels(db);
     pruneStaleVoiceParticipants(db);
-    return db.voiceChannels;
+    return hydrateVoiceChannels(db);
   });
 
   return NextResponse.json({ channels });
@@ -97,8 +98,9 @@ export async function POST(request: Request) {
     };
 
     db.voiceChannels.push(channel);
-    broadcastVoiceEvent({ type: "channels", channels: db.voiceChannels });
-    return { status: 201 as const, channel, channels: db.voiceChannels };
+    const hydrated = hydrateVoiceChannels(db);
+    broadcastVoiceEvent({ type: "channels", channels: hydrated });
+    return { status: 201 as const, channel: hydrated.find((c) => c.id === channel.id) ?? channel, channels: hydrated };
   });
 
   if ("error" in outcome) {

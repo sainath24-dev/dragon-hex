@@ -11,7 +11,19 @@ export async function GET(
 ) {
   const { slug } = await context.params;
   const db = await readDb();
-  const initial = db.matchChats.filter((m) => m.tournamentSlug === slug).slice(-50);
+  const hydrateChat = (src: typeof db, list: MatchChatMessage[]) => {
+    const userMap = new Map(src.users.map((u) => [u.id, u]));
+    return list.map((m) => {
+      const u = userMap.get(m.senderId);
+      return u
+        ? { ...m, senderIgn: u.ign || m.senderIgn, senderAvatarUrl: u.avatarUrl || undefined }
+        : m;
+    });
+  };
+  const initial = hydrateChat(
+    db,
+    db.matchChats.filter((m) => m.tournamentSlug === slug).slice(-50)
+  );
 
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | null = null;
@@ -59,9 +71,12 @@ export async function GET(
             if (v > 0 && v !== lastVersion) {
               lastVersion = v;
               const freshDb = await readDb();
-              const freshMsgs = freshDb.matchChats
-                .filter((m) => m.tournamentSlug === slug)
-                .slice(-50);
+              const freshMsgs = hydrateChat(
+                freshDb,
+                freshDb.matchChats
+                  .filter((m) => m.tournamentSlug === slug)
+                  .slice(-50)
+              );
               for (const m of freshMsgs) {
                 if (!seenIds.has(m.id)) {
                   seenIds.add(m.id);

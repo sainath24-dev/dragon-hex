@@ -139,6 +139,15 @@ export default function ObsOverlayPage({
       ? data.prizePoolInr
       : 50000;
   const formatInr = (val: number) => `₹${Math.round(val).toLocaleString("en-IN")}`;
+  const getFreeFireMapImage = (mapName: string) => {
+    const k = mapName.toLowerCase();
+    if (k.includes("purgatory")) return "/images/maps/purgatory.jpg";
+    if (k.includes("kalahari")) return "/images/maps/kalahari.jpg";
+    if (k.includes("alpine")) return "/images/maps/alpine.jpg";
+    if (k.includes("nexterra") || k.includes("nextera")) return "/images/maps/nexterra.jpg";
+    if (k.includes("bermuda")) return "/images/maps/bermuda.jpg";
+    return "/images/games/freefire-max.jpg";
+  };
 
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const ss = String(secondsLeft % 60).padStart(2, "0");
@@ -767,13 +776,18 @@ export default function ObsOverlayPage({
                       {mapsList.slice(0, 6).map((m) => (
                         <span
                           key={m.matchNumber}
-                          className="bc-slant-pill px-4 py-1.5 bc-hud text-[12px] font-bold uppercase"
+                          className="bc-slant-pill inline-flex items-center gap-2 px-3 py-1 bc-hud text-[12px] font-bold uppercase"
                           style={{
                             backgroundColor:
                               m.matchNumber === data.activeMatchNumber ? t.badgeBg : t.subStyle.backgroundColor,
                             color: m.matchNumber === data.activeMatchNumber ? t.badgeText : t.panelStyle.color,
                           }}
                         >
+                          <img
+                            src={getFreeFireMapImage(m.map)}
+                            alt={m.map}
+                            className="h-5 w-5 rounded-[2px] object-cover"
+                          />
                           M{String(m.matchNumber).padStart(2, "0")} · {m.map}
                         </span>
                       ))}
@@ -781,19 +795,26 @@ export default function ObsOverlayPage({
                   </div>
 
                   <div
-                    className="bc-chamfer-sm p-8 text-center lg:col-span-5"
+                    className="bc-chamfer-sm relative overflow-hidden p-8 text-center lg:col-span-5"
                     style={{ backgroundImage: t.headerBg, color: t.headerText }}
                   >
-                    <p className="inline-flex items-center gap-2 bc-hud text-[12px] font-bold uppercase tracking-[0.24em] opacity-85">
-                      <Clock className="h-4 w-4" />
-                      {scene === "starting" ? "LIVE IN" : "BACK IN"}
-                    </p>
-                    <p className="bc-display mt-2 text-[94px] font-black leading-[0.82] tabular-nums">
-                      {mm}:{ss}
-                    </p>
-                    <p className="bc-hud mt-3 text-[12px] font-bold uppercase tracking-[0.18em] opacity-80">
-                      {standings.length} SQUADS
-                    </p>
+                    <img
+                      src={getFreeFireMapImage(activeMap)}
+                      alt={activeMap}
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
+                    />
+                    <div className="relative z-10">
+                      <p className="inline-flex items-center gap-2 bc-hud text-[12px] font-bold uppercase tracking-[0.24em] opacity-90">
+                        <Clock className="h-4 w-4" />
+                        {scene === "starting" ? "LIVE IN" : "BACK IN"}
+                      </p>
+                      <p className="bc-display mt-2 text-[94px] font-black leading-[0.82] tabular-nums drop-shadow">
+                        {mm}:{ss}
+                      </p>
+                      <p className="bc-hud mt-3 text-[12px] font-bold uppercase tracking-[0.18em] opacity-90">
+                        {standings.length} SQUADS • {activeMap}
+                      </p>
+                    </div>
                   </div>
                 </div>
                 {scene === "break" && standings.length > 0 && (
@@ -963,33 +984,53 @@ export default function ObsOverlayPage({
                     return (
                       <div
                         key={m.matchNumber}
-                        className="bc-chamfer-sm p-5"
+                        className="bc-chamfer-sm relative overflow-hidden"
                         style={{
                           backgroundColor: live ? t.highlightBg : t.subStyle.backgroundColor,
                           border: `1.5px solid ${live ? t.accentHex : t.dividerColor}`,
+                          boxShadow: live ? `0 0 28px ${t.accentHex}38` : "none",
                         }}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1 bc-hud text-[12px] font-bold uppercase" style={{ color: live ? t.accentHex : t.mutedColor }}>
-                            <MapPin className="h-3.5 w-3.5" /> MATCH {String(m.matchNumber).padStart(2, "0")}
-                          </span>
-                          <span
-                            className="bc-slant-pill px-2.5 py-0.5 bc-display text-[12px] font-bold"
-                            style={
-                              done
-                                ? { backgroundColor: t.badgeBg, color: t.badgeText }
-                                : live
-                                ? { border: `1px solid ${t.accentHex}`, color: t.accentHex }
-                                : { color: t.mutedColor }
-                            }
-                          >
-                            {done ? "DONE" : live ? "NEXT" : "SOON"}
-                          </span>
+                        <div className="relative h-40 w-full overflow-hidden border-b" style={{ borderColor: t.dividerColor }}>
+                          <img
+                            src={getFreeFireMapImage(m.map)}
+                            alt={`Free Fire map ${m.map}`}
+                            className="h-full w-full object-cover"
+                          />
+                          <div
+                            className="absolute inset-0"
+                            style={{
+                              background:
+                                "linear-gradient(to top, rgba(8,8,12,0.92) 0%, rgba(8,8,12,0.22) 55%, rgba(8,8,12,0.45) 100%)",
+                            }}
+                          />
+                          <div className="absolute inset-x-4 top-3 flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1 bc-hud text-[11px] font-bold uppercase text-white drop-shadow">
+                              <MapPin className="h-3.5 w-3.5" style={{ color: t.accentHex }} />
+                              MATCH {String(m.matchNumber).padStart(2, "0")}
+                            </span>
+                            <span
+                              className="bc-slant-pill px-2.5 py-0.5 bc-display text-[12px] font-bold"
+                              style={
+                                done
+                                  ? { backgroundColor: t.badgeBg, color: t.badgeText }
+                                  : live
+                                  ? { backgroundColor: t.accentHex, color: "#0b0a0e" }
+                                  : { backgroundColor: "rgba(0,0,0,0.65)", color: "#e5e7eb" }
+                              }
+                            >
+                              {done ? "DONE" : live ? "NEXT" : "SOON"}
+                            </span>
+                          </div>
+                          <h3 className="bc-display absolute bottom-2.5 left-4 text-[38px] font-black uppercase leading-none text-white drop-shadow">
+                            {m.map}
+                          </h3>
                         </div>
-                        <h3 className="bc-display mt-3 text-[40px] font-black leading-none">{m.map}</h3>
-                        <p className="bc-hud mt-2 text-[12px] font-bold uppercase" style={{ color: t.mutedColor }}>
-                          {m.winnerName ? `Winner: ${m.winnerName} · ${m.winnerKills ?? 0}K` : "Pending result"}
-                        </p>
+                        <div className="px-4 py-3">
+                          <p className="bc-hud text-[12px] font-bold uppercase" style={{ color: done && m.winnerName ? t.accentHex : t.mutedColor }}>
+                            {m.winnerName ? `Booyah: ${m.winnerName} · ${m.winnerKills ?? 0}K` : "Official Free Fire Map • Pending Result"}
+                          </p>
+                        </div>
                       </div>
                     );
                   })}
@@ -2051,7 +2092,13 @@ export default function ObsOverlayPage({
                               M{m.matchNumber}
                             </span>
                           </div>
-                          <div className="col-span-4 min-w-0">
+                          <div className="col-span-4 flex min-w-0 items-center gap-3">
+                            <img
+                              src={getFreeFireMapImage(m.map)}
+                              alt={m.map}
+                              className="h-10 w-10 shrink-0 rounded-[2px] border object-cover"
+                              style={{ borderColor: isLive ? t.accentHex : t.dividerColor }}
+                            />
                             <p className="bc-display truncate text-[30px] font-black uppercase leading-none">
                               {m.map}
                             </p>

@@ -6,6 +6,7 @@ import { voicePresenceSchema } from "@/lib/validation";
 import {
   deleteChannelIfEmptyPlayerVoice,
   ensureSystemVoiceChannels,
+  hydrateVoiceChannels,
   pruneStaleVoiceParticipants,
 } from "@/lib/voice-channels";
 
@@ -44,10 +45,23 @@ export async function POST(
     if (action === "heartbeat" || action === "mute") {
       if (existing) {
         existing.lastSeenAt = now;
+        existing.ign = auth.user.ign;
+        existing.avatarUrl = auth.user.avatarUrl || undefined;
         if (action === "mute") existing.muted = muted;
-        broadcastVoiceEvent({ type: "channels", channels: db.voiceChannels });
+        const hydrated = hydrateVoiceChannels(db);
+        broadcastVoiceEvent({ type: "channels", channels: hydrated });
+        return {
+          status: 200 as const,
+          channel: hydrated.find((c) => c.id === target.id) ?? target,
+          channels: hydrated,
+        };
       }
-      return { status: 200 as const, channel: target, channels: db.voiceChannels };
+      const hydrated = hydrateVoiceChannels(db);
+      return {
+        status: 200 as const,
+        channel: hydrated.find((c) => c.id === target.id) ?? target,
+        channels: hydrated,
+      };
     }
 
     // Remove user from any other voice room first (single active voice channel like Discord)
@@ -76,17 +90,25 @@ export async function POST(
         userId: auth.user.id,
         ign: auth.user.ign,
         role: auth.user.role,
+        avatarUrl: auth.user.avatarUrl || undefined,
         muted: false,
         joinedAt: now,
         lastSeenAt: now,
       });
     } else {
       existing.lastSeenAt = now;
+      existing.ign = auth.user.ign;
+      existing.avatarUrl = auth.user.avatarUrl || undefined;
       existing.muted = muted;
     }
 
-    broadcastVoiceEvent({ type: "channels", channels: db.voiceChannels });
-    return { status: 200 as const, channel: target, channels: db.voiceChannels };
+    const hydrated = hydrateVoiceChannels(db);
+    broadcastVoiceEvent({ type: "channels", channels: hydrated });
+    return {
+      status: 200 as const,
+      channel: hydrated.find((c) => c.id === target.id) ?? target,
+      channels: hydrated,
+    };
   });
 
   if ("error" in outcome) {

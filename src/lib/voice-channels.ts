@@ -1,4 +1,4 @@
-import type { DatabaseSchema, VoiceChannel } from "./types";
+import type { DatabaseSchema, VoiceChannel, VoiceChannelMessage } from "./types";
 
 const STALE_PARTICIPANT_MS = 90_000;
 export const EMPTY_PLAYER_ROOM_GRACE_MS = 120_000; // 2 min grace for brand-new empty room
@@ -171,4 +171,41 @@ export function defaultLimitForPreset(preset: "DUO" | "TRIO" | "SQUAD" | "CUSTOM
   if (preset === "TRIO") return 3;
   if (preset === "SQUAD") return 4;
   return 6;
+}
+
+/**
+ * Dynamically attaches the latest profile avatarUrl & ign from db.users so
+ * every player sees up-to-date profile pictures across voice rooms & chat.
+ */
+export function hydrateVoiceChannels(
+  db: DatabaseSchema,
+  channels: VoiceChannel[] = db.voiceChannels ?? []
+): VoiceChannel[] {
+  const userMap = new Map((db.users ?? []).map((u) => [u.id, u]));
+  return channels.map((ch) => ({
+    ...ch,
+    participants: (ch.participants ?? []).map((p) => {
+      const u = userMap.get(p.userId);
+      return u
+        ? { ...p, ign: u.ign || p.ign, avatarUrl: u.avatarUrl || undefined }
+        : p;
+    }),
+  }));
+}
+
+export function hydrateVoiceMessages(
+  db: DatabaseSchema,
+  messages: VoiceChannelMessage[]
+): VoiceChannelMessage[] {
+  const userMap = new Map((db.users ?? []).map((u) => [u.id, u]));
+  return messages.map((m) => {
+    const u = userMap.get(m.senderId);
+    return u
+      ? {
+          ...m,
+          senderIgn: u.ign || m.senderIgn,
+          senderAvatarUrl: u.avatarUrl || undefined,
+        }
+      : m;
+  });
 }

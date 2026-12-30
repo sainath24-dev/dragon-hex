@@ -3,7 +3,7 @@ import { requireAuth } from "@/lib/auth";
 import { broadcastVoiceEvent } from "@/lib/realtime";
 import { isAdminRole } from "@/lib/security";
 import { mutateDb } from "@/lib/store";
-import { ensureSystemVoiceChannels } from "@/lib/voice-channels";
+import { ensureSystemVoiceChannels, hydrateVoiceChannels } from "@/lib/voice-channels";
 
 export async function DELETE(
   request: Request,
@@ -26,8 +26,9 @@ export async function DELETE(
     }
     db.voiceChannels.splice(idx, 1);
     db.voiceMessages = db.voiceMessages.filter((m) => m.channelId !== id);
-    broadcastVoiceEvent({ type: "channels", channels: db.voiceChannels });
-    return { status: 200 as const, ok: true, channels: db.voiceChannels };
+    const hydrated = hydrateVoiceChannels(db);
+    broadcastVoiceEvent({ type: "channels", channels: hydrated });
+    return { status: 200 as const, ok: true, channels: hydrated };
   });
 
   if ("error" in outcome) {

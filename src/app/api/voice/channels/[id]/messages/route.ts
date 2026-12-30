@@ -5,7 +5,7 @@ import { broadcastVoiceEvent } from "@/lib/realtime";
 import { generateToken } from "@/lib/security";
 import { mutateDb, readDb } from "@/lib/store";
 import { voiceChannelMessageSchema } from "@/lib/validation";
-import { ensureSystemVoiceChannels } from "@/lib/voice-channels";
+import { ensureSystemVoiceChannels, hydrateVoiceMessages } from "@/lib/voice-channels";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +18,10 @@ export async function GET(
 
   const { id } = await context.params;
   const db = await readDb();
-  const messages = (db.voiceMessages ?? [])
-    .filter((m) => m.channelId === id)
-    .slice(-100);
+  const messages = hydrateVoiceMessages(
+    db,
+    (db.voiceMessages ?? []).filter((m) => m.channelId === id).slice(-100)
+  );
 
   return NextResponse.json({ messages });
 }
@@ -62,6 +63,7 @@ export async function POST(
       senderId: auth.user.id,
       senderIgn: auth.user.ign,
       senderRole: auth.user.role,
+      senderAvatarUrl: auth.user.avatarUrl || undefined,
       body: parsed.data.body,
       timestamp: new Date().toISOString(),
     };

@@ -282,6 +282,7 @@ export interface MatchChatMessage {
   senderId: string;
   senderIgn: string;
   senderRole: UserRole;
+  senderAvatarUrl?: string;
   body: string;
   timestamp: string;
 }
@@ -310,6 +311,7 @@ export interface VoiceChannelMember {
   userId: string;
   ign: string;
   role: UserRole;
+  avatarUrl?: string;
   muted: boolean;
   joinedAt: string;
   lastSeenAt: string;
@@ -338,6 +340,7 @@ export interface VoiceChannelMessage {
   senderId: string;
   senderIgn: string;
   senderRole: UserRole;
+  senderAvatarUrl?: string;
   body: string;
   timestamp: string;
 }

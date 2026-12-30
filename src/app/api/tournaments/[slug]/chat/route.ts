@@ -12,9 +12,16 @@ export async function GET(
 ) {
   const { slug } = await context.params;
   const db = await readDb();
+  const userMap = new Map(db.users.map((u) => [u.id, u]));
   const messages = db.matchChats
     .filter((m) => m.tournamentSlug === slug)
-    .slice(-60);
+    .slice(-60)
+    .map((m) => {
+      const u = userMap.get(m.senderId);
+      return u
+        ? { ...m, senderIgn: u.ign || m.senderIgn, senderAvatarUrl: u.avatarUrl || undefined }
+        : m;
+    });
   return NextResponse.json({ messages });
 }
 
@@ -57,6 +64,7 @@ export async function POST(
       senderId: auth.user.id,
       senderIgn: auth.user.ign,
       senderRole: auth.user.role,
+      senderAvatarUrl: auth.user.avatarUrl || undefined,
       body: parsed.data.body,
       timestamp: new Date().toISOString(),
     };

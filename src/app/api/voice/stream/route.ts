@@ -5,6 +5,8 @@ import { isSupabaseBackend, mutateDb, readDb, readDbVersion } from "@/lib/store"
 import {
   ensureSystemVoiceChannels,
   hasStaleOrExpiredVoiceState,
+  hydrateVoiceChannels,
+  hydrateVoiceMessages,
   pruneStaleVoiceParticipants,
 } from "@/lib/voice-channels";
 
@@ -28,9 +30,9 @@ export async function GET(request: Request) {
     ? await mutateDb((draft) => {
         ensureSystemVoiceChannels(draft);
         pruneStaleVoiceParticipants(draft);
-        return draft.voiceChannels;
+        return hydrateVoiceChannels(draft);
       })
-    : db.voiceChannels;
+    : hydrateVoiceChannels(db);
 
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | undefined;
@@ -77,8 +79,8 @@ export async function GET(request: Request) {
               lastVersion = v;
               const freshDb = await readDb();
               ensureSystemVoiceChannels(freshDb);
-              send({ type: "channels", channels: freshDb.voiceChannels });
-              for (const m of freshDb.voiceMessages.slice(-60)) {
+              send({ type: "channels", channels: hydrateVoiceChannels(freshDb) });
+              for (const m of hydrateVoiceMessages(freshDb, freshDb.voiceMessages.slice(-60))) {
                 if (!seenMsgIds.has(m.id)) {
                   seenMsgIds.add(m.id);
                   send({ type: "message", channelId: m.channelId, message: m });

@@ -5,6 +5,7 @@ import { mutateDb } from "@/lib/store";
 import {
   deleteChannelIfEmptyPlayerVoice,
   ensureSystemVoiceChannels,
+  hydrateVoiceChannels,
   pruneStaleVoiceParticipants,
 } from "@/lib/voice-channels";
 
@@ -35,8 +36,9 @@ export async function POST(
       deleteChannelIfEmptyPlayerVoice(db, emptiedId);
     }
 
-    broadcastVoiceEvent({ type: "channels", channels: db.voiceChannels });
-    return db.voiceChannels;
+    const hydrated = hydrateVoiceChannels(db);
+    broadcastVoiceEvent({ type: "channels", channels: hydrated });
+    return hydrated;
   });
 
   return NextResponse.json({ ok: true, channels });

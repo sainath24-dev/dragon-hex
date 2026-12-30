@@ -12,7 +12,7 @@ export function MatchHostChat({ slug }: { slug: string }) {
   const [messages, setMessages] = useState<MatchChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const es = new EventSource(`/api/tournaments/${encodeURIComponent(slug)}/chat/stream`);
@@ -38,7 +38,10 @@ export function MatchHostChat({ slug }: { slug: string }) {
   }, [slug]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = scrollRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
   }, [messages.length]);
 
   const sendMessage = async (e: React.FormEvent) => {
@@ -81,36 +84,51 @@ export function MatchHostChat({ slug }: { slug: string }) {
         </button>
       </div>
 
-      <div className="max-h-72 space-y-2.5 overflow-y-auto p-4">
+      <div ref={scrollRef} className="max-h-72 space-y-2.5 overflow-y-auto p-4">
         {messages.map((m) => {
           const isHost =
             m.senderRole === "ADMIN" || m.senderRole === "SUPER_ADMIN" || m.senderRole === "SCORER";
           return (
             <div
               key={m.id}
-              className={`border px-3.5 py-2.5 text-[13px] ${
+              className={`flex items-start gap-2.5 border px-3.5 py-2.5 text-[13px] ${
                 isHost
                   ? "promo-peach-note border-[#fc6d26]"
                   : "border-[#e8e7eb] bg-[#f2f1f5]"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-medium uppercase text-[#18171d]">
-                  {m.senderIgn}
-                  {isHost && (
-                    <span className="ml-2 bg-[#18171d] px-1.5 py-0.5 text-[9px] text-[#fcfbfc]">
-                      HOST
-                    </span>
-                  )}
-                </span>
-                <span className="font-mono text-[10px] text-[#74717a]">
-                  {new Date(m.timestamp).toLocaleTimeString("en-IN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
+              <div className="h-7 w-7 shrink-0 overflow-hidden rounded-[4px] border border-[#18171d]/15 bg-[#18171d] font-mono text-[10px] font-medium text-[#fcfbfc]">
+                {m.senderAvatarUrl ? (
+                  <img
+                    src={m.senderAvatarUrl}
+                    alt={m.senderIgn}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center">
+                    {m.senderIgn.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
               </div>
-              <p className="mt-1 text-[#18171d]">{m.body}</p>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] font-medium uppercase text-[#18171d]">
+                    {m.senderIgn}
+                    {isHost && (
+                      <span className="ml-2 bg-[#18171d] px-1.5 py-0.5 text-[9px] text-[#fcfbfc]">
+                        HOST
+                      </span>
+                    )}
+                  </span>
+                  <span className="font-mono text-[10px] text-[#74717a]">
+                    {new Date(m.timestamp).toLocaleTimeString("en-IN", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </div>
+                <p className="mt-1 break-words text-[#18171d]">{m.body}</p>
+              </div>
             </div>
           );
         })}
@@ -119,7 +137,6 @@ export function MatchHostChat({ slug }: { slug: string }) {
             No messages yet. Message the lobby host with any slot or room issues.
           </p>
         )}
-        <div ref={bottomRef} />
       </div>
 
       <div className="border-t border-[#d1d0d3] p-3">
