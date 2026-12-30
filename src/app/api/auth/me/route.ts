@@ -37,6 +37,7 @@ export async function PATCH(request: Request) {
   const updated = await mutateDb((db) => {
     const target = db.users.find((u) => u.id === auth.user.id);
     if (!target) return null;
+    if (parsed.data.fullName !== undefined) target.fullName = parsed.data.fullName;
     if (parsed.data.ign !== undefined) target.ign = parsed.data.ign;
     if (parsed.data.ffUid !== undefined) {
       target.ffUid = parsed.data.ffUid;
@@ -45,6 +46,15 @@ export async function PATCH(request: Request) {
     if (parsed.data.inGameRole !== undefined) target.inGameRole = parsed.data.inGameRole;
     if (parsed.data.lookingForTeam !== undefined) target.lookingForTeam = parsed.data.lookingForTeam;
     if (parsed.data.bio !== undefined) target.bio = parsed.data.bio;
+    if (parsed.data.avatarUrl !== undefined) {
+      target.avatarUrl = parsed.data.avatarUrl || undefined;
+    }
+    if (parsed.data.device !== undefined) target.device = parsed.data.device || undefined;
+    if (parsed.data.guildName !== undefined) target.guildName = parsed.data.guildName || undefined;
+    if (parsed.data.city !== undefined) target.city = parsed.data.city || undefined;
+    if (parsed.data.favoriteGames !== undefined) target.favoriteGames = parsed.data.favoriteGames;
+    if (parsed.data.instagram !== undefined) target.instagram = parsed.data.instagram || undefined;
+    if (parsed.data.youtube !== undefined) target.youtube = parsed.data.youtube || undefined;
     target.updatedAt = new Date().toISOString();
     return target;
   });

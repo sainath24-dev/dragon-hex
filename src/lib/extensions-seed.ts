@@ -27,6 +27,10 @@ export function ensureExtendedCollections(db: DatabaseSchema): boolean {
     db.disputes = [];
     mutated = true;
   }
+  if (!db.newsPosts) {
+    db.newsPosts = [];
+    mutated = true;
+  }
   if (ensureSystemVoiceChannels(db)) {
     mutated = true;
   }

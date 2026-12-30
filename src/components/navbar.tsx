@@ -14,7 +14,8 @@ const NAV_LINKS = [
   { href: "/leaderboard", label: "Rankings" },
   { href: "/live", label: "Live", liveDot: true },
   { href: "/voice", label: "Voice" },
-  { href: "/app", label: "App" },
+  { href: "/news", label: "News" },
+  { href: "/about", label: "About" },
 ];
 
 export function Navbar() {

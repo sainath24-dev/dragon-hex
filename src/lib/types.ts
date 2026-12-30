@@ -21,6 +21,13 @@ export interface User {
   emailVerified?: boolean;
   authProvider?: "LOCAL" | "GOOGLE";
   needsProfileSetup?: boolean;
+  avatarUrl?: string;
+  device?: string;
+  guildName?: string;
+  city?: string;
+  favoriteGames?: string[];
+  instagram?: string;
+  youtube?: string;
   stats: {
     matchesPlayed: number;
     kills: number;
@@ -53,6 +60,13 @@ export interface PublicUser {
   emailVerified?: boolean;
   authProvider?: "LOCAL" | "GOOGLE";
   needsProfileSetup?: boolean;
+  avatarUrl?: string;
+  device?: string;
+  guildName?: string;
+  city?: string;
+  favoriteGames?: string[];
+  instagram?: string;
+  youtube?: string;
   createdAt: string;
 }
 
@@ -358,6 +372,22 @@ export interface DisputeReport {
   updatedAt: string;
 }
 
+export type NewsCategory = "CAFE" | "TOURNAMENT" | "UPDATE" | "LAN";
+
+export interface NewsPost {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  category: NewsCategory;
+  coverImage?: string;
+  published: boolean;
+  authorIgn: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DatabaseSchema {
   users: User[];
   sessions: Session[];
@@ -368,6 +398,7 @@ export interface DatabaseSchema {
   matchChats: MatchChatMessage[];
   povSubmissions: PovSubmission[];
   disputes?: DisputeReport[];
+  newsPosts?: NewsPost[];
   voiceChannels: VoiceChannel[];
   voiceMessages: VoiceChannelMessage[];
   auditLogs: AuditLog[];

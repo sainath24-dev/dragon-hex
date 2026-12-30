@@ -2,27 +2,78 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Copy, Flag, Mail, Mic, Plus, ShieldCheck, Trophy, Users } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Copy,
+  Flag,
+  KeyRound,
+  Mail,
+  Mic,
+  Plus,
+  ShieldCheck,
+  Trophy,
+  UserCog,
+  Users,
+} from "lucide-react";
+import { AvatarPicker } from "@/components/avatar-picker";
 import { useAuth } from "@/components/providers";
 import { VoiceRoomPanel } from "@/components/voice-room-panel";
 import { apiFetch } from "@/lib/client-api";
 import type { PlayerInGameRole, Team } from "@/lib/types";
 
+const GAME_OPTIONS = [
+  "Free Fire MAX",
+  "Valorant",
+  "BGMI",
+  "CS2",
+  "FC 25",
+  "Tekken 8",
+  "GTA V",
+];
+
 export default function DashboardPage() {
   const { user, loading, refreshUser, pushToast } = useAuth();
+  const [tab, setTab] = useState<"OVERVIEW" | "PROFILE" | "SECURITY">("OVERVIEW");
   const [teams, setTeams] = useState<Team[]>([]);
 
+  // Create squad state
   const [teamName, setTeamName] = useState("");
   const [teamTag, setTeamTag] = useState("");
   const [teamRegion, setTeamRegion] = useState("");
   const [membersText, setMembersText] = useState("");
-  const [lft, setLft] = useState(false);
 
+  // Email verify resend
   const [resendBusy, setResendBusy] = useState(false);
-  const [setupIgn, setSetupIgn] = useState("");
-  const [setupUid, setSetupUid] = useState("");
-  const [setupRole, setSetupRole] = useState<PlayerInGameRole>("FLEX");
-  const [setupBusy, setSetupBusy] = useState(false);
+
+  // Full editable profile state
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [ign, setIgn] = useState("");
+  const [ffUid, setFfUid] = useState("");
+  const [inGameRole, setInGameRole] = useState<PlayerInGameRole>("FLEX");
+  const [device, setDevice] = useState("");
+  const [guildName, setGuildName] = useState("");
+  const [city, setCity] = useState("");
+  const [bio, setBio] = useState("");
+  const [instagram, setInstagram] = useState("");
+  const [youtube, setYoutube] = useState("");
+  const [favoriteGames, setFavoriteGames] = useState<string[]>([]);
+  const [lft, setLft] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  // Account Security state
+  const [newEmail, setNewEmail] = useState("");
+  const [emailPassword, setEmailPassword] = useState("");
+  const [emailBusy, setEmailBusy] = useState(false);
+
+  const [newPhone, setNewPhone] = useState("");
+  const [phonePassword, setPhonePassword] = useState("");
+  const [phoneBusy, setPhoneBusy] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [passBusy, setPassBusy] = useState(false);
 
   const loadTeams = async () => {
     const res = await apiFetch<{ teams: Team[] }>("/api/teams?mine=true");
@@ -31,10 +82,21 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!user) return;
+    setAvatarUrl(user.avatarUrl || "");
+    setFullName(user.fullName || "");
+    setIgn(user.ign || "");
+    setFfUid(user.ffUid || "");
+    setInGameRole(user.inGameRole);
+    setDevice(user.device || "");
+    setGuildName(user.guildName || "");
+    setCity(user.city || "");
+    setBio(user.bio || "");
+    setInstagram(user.instagram || "");
+    setYoutube(user.youtube || "");
+    setFavoriteGames(user.favoriteGames || []);
     setLft(user.lookingForTeam);
-    setSetupIgn(user.ign);
-    setSetupUid(user.ffUid || "");
-    setSetupRole(user.inGameRole);
+    setNewEmail(user.email || "");
+    setNewPhone(user.phone || "");
     loadTeams();
   }, [user]);
 
@@ -52,7 +114,7 @@ export default function DashboardPage() {
         <ShieldCheck className="mx-auto h-10 w-10 text-[#fc6d26]" />
         <h1 className="type-h2 mt-4 text-[#18171d]">Sign in required</h1>
         <p className="mt-3 text-[15px] text-[#74717a]">
-          Sign in to manage your squads, check room IDs, and join voice chat.
+          Sign in to customize your profile, manage squads, and join voice rooms.
         </p>
         <Link href="/login" className="btn-primary mt-6">
           Sign in
@@ -61,18 +123,65 @@ export default function DashboardPage() {
     );
   }
 
+  const toggleGame = (game: string) => {
+    setFavoriteGames((prev) =>
+      prev.includes(game) ? prev.filter((g) => g !== game) : [...prev, game].slice(0, 8)
+    );
+  };
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanUid = ffUid.replace(/\D/g, "");
+    if (cleanUid.length < 7 || cleanUid.length > 14) {
+      pushToast({ tone: "error", title: "Invalid Free Fire UID", detail: "Enter 7 to 14 digits." });
+      return;
+    }
+    setSavingProfile(true);
     const res = await apiFetch("/api/auth/me", {
       method: "PATCH",
-      body: JSON.stringify({ lookingForTeam: lft }),
+      body: JSON.stringify({
+        avatarUrl,
+        fullName: fullName.trim() || undefined,
+        ign: ign.trim(),
+        ffUid: cleanUid,
+        inGameRole,
+        device: device.trim(),
+        guildName: guildName.trim(),
+        city: city.trim(),
+        bio: bio.trim(),
+        instagram: instagram.trim(),
+        youtube: youtube.trim(),
+        favoriteGames,
+        lookingForTeam: lft,
+      }),
     });
+    setSavingProfile(false);
     if (!res.ok) {
       pushToast({ tone: "error", title: "Update failed", detail: res.data.error });
       return;
     }
     await refreshUser();
-    pushToast({ tone: "success", title: "Profile updated" });
+    pushToast({ tone: "success", title: "Profile saved" });
+  };
+
+  const handleSecurity = async (
+    payload: Record<string, string>,
+    setBusy: (b: boolean) => void,
+    onDone?: () => void
+  ) => {
+    setBusy(true);
+    const res = await apiFetch<{ message?: string }>("/api/auth/security", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    setBusy(false);
+    if (!res.ok) {
+      pushToast({ tone: "error", title: "Update failed", detail: res.data.error });
+      return;
+    }
+    await refreshUser();
+    onDone?.();
+    pushToast({ tone: "success", title: res.data.message || "Updated" });
   };
 
   const handleResendVerification = async () => {
@@ -85,49 +194,9 @@ export default function DashboardPage() {
         pushToast({ tone: "error", title: "Could not send link", detail: res.data.error });
         return;
       }
-      pushToast({
-        tone: "success",
-        title: "Verification email sent",
-        detail: res.data.message || "Check your inbox and spam folder.",
-      });
+      pushToast({ tone: "success", title: "Verification email sent" });
     } finally {
       setResendBusy(false);
-    }
-  };
-
-  const handleCompleteSetup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanUid = setupUid.replace(/\D/g, "");
-    if (cleanUid.length < 7 || cleanUid.length > 14) {
-      pushToast({
-        tone: "error",
-        title: "Invalid Free Fire UID",
-        detail: "Enter 7 to 14 numeric digits.",
-      });
-      return;
-    }
-    setSetupBusy(true);
-    try {
-      const res = await apiFetch("/api/auth/me", {
-        method: "PATCH",
-        body: JSON.stringify({
-          ign: setupIgn.trim(),
-          ffUid: cleanUid,
-          inGameRole: setupRole,
-        }),
-      });
-      if (!res.ok) {
-        pushToast({ tone: "error", title: "Setup failed", detail: res.data.error });
-        return;
-      }
-      await refreshUser();
-      pushToast({
-        tone: "success",
-        title: "Player profile saved",
-        detail: "Your IGN and Free Fire UID are ready for tournaments.",
-      });
-    } finally {
-      setSetupBusy(false);
     }
   };
 
@@ -139,35 +208,33 @@ export default function DashboardPage() {
       .filter(Boolean)
       .slice(0, 4)
       .map((line) => {
-        const [ign, ffUid, role] = line.split(":").map((s) => s.trim());
+        const [mIgn, mUid, mRole] = line.split(":").map((s) => s.trim());
         return {
-          ign: ign || "PLAYER",
-          ffUid: (ffUid || "").replace(/\D/g, ""),
-          inGameRole: (["RUSHER", "IGL", "SNIPER", "SUPPORT", "FLEX"].includes(role)
-            ? role
-            : "FLEX") as "RUSHER" | "IGL" | "SNIPER" | "SUPPORT" | "FLEX",
+          ign: mIgn || "PLAYER",
+          ffUid: (mUid || "").replace(/\D/g, ""),
+          inGameRole: (["RUSHER", "IGL", "SNIPER", "SUPPORT", "FLEX"].includes(mRole)
+            ? mRole
+            : "FLEX") as PlayerInGameRole,
           isSubstitute: false,
         };
       });
-
-    const members = [
-      {
-        ign: user.ign,
-        ffUid: user.ffUid,
-        inGameRole: user.inGameRole,
-        isSubstitute: false,
-      },
-      ...extraMembers,
-    ];
 
     const res = await apiFetch("/api/teams", {
       method: "POST",
       body: JSON.stringify({
         name: teamName,
         tag: teamTag,
-        region: teamRegion || "India",
+        region: teamRegion || city || "India",
         logoAccent: "#7759c2",
-        members,
+        members: [
+          {
+            ign: user.ign,
+            ffUid: user.ffUid,
+            inGameRole: user.inGameRole,
+            isSubstitute: false,
+          },
+          ...extraMembers,
+        ],
       }),
     });
     if (!res.ok) {
@@ -184,281 +251,533 @@ export default function DashboardPage() {
 
   return (
     <div className="bg-[#fcfbfc] text-[#18171d]">
-      <section className="border-b border-[#d1d0d3] py-14">
-        <div className="mx-auto flex max-w-[1170px] flex-wrap items-end justify-between gap-4 px-4 sm:px-6">
-          <div>
-            <p className="type-eyebrow-sm text-[#74717a]">
-              [ {user.role} · {user.inGameRole} ]
-            </p>
-            <h1 className="type-h1 mt-2 flex items-center gap-2.5 text-[#18171d]">
-              {user.ign}
-              {user.verified && <CheckCircle2 className="h-7 w-7 text-[#7759c2]" />}
-            </h1>
-            <p className="mt-2 font-mono text-[12px] text-[#74717a]">
-              FF UID: {user.ffUid} · {user.maskedEmail}
-            </p>
+      {/* Header with Avatar */}
+      <section className="border-b border-[#d1d0d3] py-12">
+        <div className="mx-auto flex max-w-[1170px] flex-wrap items-center justify-between gap-6 px-4 sm:px-6">
+          <div className="flex items-center gap-4">
+            <div className="h-16 w-16 shrink-0 overflow-hidden border border-[#18171d] bg-[#18171d] text-[#fcfbfc] sm:h-20 sm:w-20">
+              {user.avatarUrl ? (
+                <img src={user.avatarUrl} alt={user.ign} className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center font-mono text-[22px] font-medium">
+                  {user.ign.slice(0, 2).toUpperCase()}
+                </div>
+              )}
+            </div>
+            <div>
+              <p className="type-eyebrow-sm text-[#74717a]">
+                [ {user.role === "SCORER" ? "LOBBY HOST" : user.role} · {user.inGameRole} ]
+              </p>
+              <h1 className="type-h2 mt-1 flex items-center gap-2 text-[#18171d]">
+                {user.ign}
+                {user.verified && <CheckCircle2 className="h-6 w-6 text-[#7759c2]" />}
+              </h1>
+              <p className="mt-1 font-mono text-[12px] text-[#74717a]">
+                UID {user.ffUid}
+                {user.guildName ? ` · ${user.guildName}` : ""}
+                {user.city ? ` · ${user.city}` : ""}
+              </p>
+            </div>
           </div>
           <Link href="/tournaments" className="btn-primary">
-            Browse tournaments
+            Browse events
           </Link>
+        </div>
+
+        {/* Clean 3-tab strip */}
+        <div className="mx-auto mt-8 flex max-w-[1170px] gap-1 overflow-x-auto px-4 sm:px-6">
+          {(
+            [
+              { key: "OVERVIEW", label: "Overview", icon: Trophy },
+              { key: "PROFILE", label: "Edit Profile", icon: UserCog },
+              { key: "SECURITY", label: "Email & Password", icon: KeyRound },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setTab(item.key)}
+                className={`inline-flex h-[42px] shrink-0 items-center gap-2 rounded-t-[6px] px-4 text-[14px] font-[600] transition ${
+                  tab === item.key
+                    ? "bg-[#18171d] text-[#fcfbfc]"
+                    : "bg-[#f2f1f5] text-[#74717a] hover:text-[#18171d]"
+                }`}
+              >
+                <Icon className="h-4 w-4" /> {item.label}
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1170px] space-y-10 px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-[1170px] space-y-8 px-4 py-10 sm:px-6">
         {user.emailVerified === false && user.authProvider !== "GOOGLE" && (
           <div className="flex flex-wrap items-center justify-between gap-4 border border-[#d1d0d3] border-l-4 border-l-[#fc6d26] bg-[#f2f1f5] px-5 py-4">
             <div className="flex items-start gap-3">
               <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#fc6d26]" />
-              <div>
-                <p className="font-mono text-[11px] uppercase text-[#74717a]">[ VERIFY EMAIL ]</p>
-                <p className="mt-0.5 text-[14px] text-[#18171d]">
-                  Confirm <span className="font-mono text-[13px]">{user.maskedEmail}</span> to secure your account and unlock password recovery.
-                </p>
-              </div>
+              <p className="text-[14px] text-[#18171d]">
+                Verify <span className="font-mono text-[13px]">{user.maskedEmail}</span> to enable password recovery.
+              </p>
             </div>
             <button
               type="button"
               disabled={resendBusy}
               onClick={handleResendVerification}
-              className="btn-outline !h-[40px] !text-[14px] disabled:opacity-50"
+              className="btn-outline !h-[38px] !text-[13px] disabled:opacity-50"
             >
-              {resendBusy ? "Sending..." : "Resend verification email"}
+              {resendBusy ? "Sending..." : "Resend link"}
             </button>
           </div>
         )}
 
-        {user.needsProfileSetup === true && (
-          <form
-            onSubmit={handleCompleteSetup}
-            className="space-y-4 border border-[#18171d] bg-[#fcfbfc] p-6"
-          >
+        {user.needsProfileSetup === true && tab === "OVERVIEW" && (
+          <div className="flex flex-wrap items-center justify-between gap-4 border border-[#18171d] bg-[#fcfbfc] p-5">
             <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#7759c2]" />
+              <AlertCircle className="mt-0.5 h-5 w-5 text-[#7759c2]" />
               <div>
-                <p className="font-mono text-[11px] uppercase text-[#7759c2]">
-                  [ FINISH GOOGLE SETUP ]
-                </p>
-                <h2 className="type-h4 mt-1 text-[#18171d]">Complete your player profile</h2>
-                <p className="mt-1 text-[14px] text-[#74717a]">
-                  Add your real Free Fire IGN and UID (7–14 digits) before registering for tournaments or scrims.
-                </p>
+                <p className="text-[15px] font-[660]">Finish setting up your profile</p>
+                <p className="text-[13px] text-[#74717a]">Add your real Free Fire IGN, UID, and photo.</p>
               </div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <button type="button" onClick={() => setTab("PROFILE")} className="btn-primary !h-[40px] !text-[13px]">
+              Edit profile
+            </button>
+          </div>
+        )}
+
+        {/* TAB 1: OVERVIEW */}
+        {tab === "OVERVIEW" && (
+          <div className="space-y-8">
+            <div className="grid grid-cols-3 gap-px border border-[#d1d0d3] bg-[#d1d0d3]">
+              {[
+                { label: "[ MATCHES ]", value: user.stats.matchesPlayed },
+                { label: "[ KILLS ]", value: user.stats.kills },
+                { label: "[ BOOYAHS ]", value: user.stats.booyahs },
+              ].map((s) => (
+                <div key={s.label} className="bg-[#fcfbfc] p-4 sm:p-6">
+                  <p className="font-mono text-[10px] uppercase text-[#74717a]">{s.label}</p>
+                  <p className="type-stat-mono mt-1.5 !text-[24px] text-[#18171d] sm:!text-[36px]">
+                    {s.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="space-y-6 lg:col-span-7">
+                <div className="border border-[#d1d0d3] bg-[#fcfbfc] p-6">
+                  <h2 className="type-h4 flex items-center gap-2 text-[#18171d]">
+                    <Users className="h-5 w-5 text-[#fc6d26]" /> My squads ({teams.length})
+                  </h2>
+                  <div className="mt-5 space-y-3">
+                    {teams.map((tm) => (
+                      <div key={tm.id} className="border border-[#d1d0d3] bg-[#f2f1f5] p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-3">
+                            <span className="h-7 w-1" style={{ backgroundColor: tm.logoAccent }} />
+                            <div>
+                              <p className="font-[660] text-[#18171d]">
+                                {tm.name}{" "}
+                                <span className="font-mono text-[12px] font-normal text-[#74717a]">
+                                  [{tm.tag}]
+                                </span>
+                              </p>
+                              <p className="font-mono text-[11px] text-[#74717a]">
+                                {tm.region} · Code: {tm.inviteCode}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="badge-pill">{tm.members.length}/5</span>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const url = `${window.location.origin}/join/${tm.inviteCode}`;
+                              try {
+                                await navigator.clipboard.writeText(url);
+                                pushToast({ tone: "success", title: "Invite link copied" });
+                              } catch {
+                                pushToast({ tone: "info", title: url });
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#18171d] bg-[#fcfbfc] px-2.5 py-1 text-[11px] font-[600] text-[#18171d]"
+                          >
+                            <Copy className="h-3 w-3" /> Copy invite link
+                          </button>
+                          <a
+                            href={`https://wa.me/?text=${encodeURIComponent(
+                              `Join my squad "${tm.name}" [${tm.tag}] on DragonHex: ${
+                                typeof window !== "undefined" ? window.location.origin : ""
+                              }/join/${tm.inviteCode}`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#d1d0d3] bg-[#fcfbfc] px-2.5 py-1 text-[11px] font-[600] text-[#7759c2]"
+                          >
+                            Share on WhatsApp ↗
+                          </a>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {tm.members.map((m, i) => (
+                            <span
+                              key={i}
+                              className="border border-[#d1d0d3] bg-[#fcfbfc] px-2.5 py-1 font-mono text-[11px]"
+                            >
+                              {m.ign} ({m.inGameRole})
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    {teams.length === 0 && (
+                      <p className="text-[14px] text-[#74717a]">No squads yet. Create one below.</p>
+                    )}
+                  </div>
+
+                  <form onSubmit={handleCreateTeam} className="mt-6 space-y-4 border-t border-[#e8e7eb] pt-6">
+                    <p className="flex items-center gap-1.5 font-mono text-[12px] uppercase text-[#74717a]">
+                      <Plus className="h-3.5 w-3.5 text-[#fc6d26]" /> [ CREATE SQUAD ]
+                    </p>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <input
+                        required
+                        value={teamName}
+                        onChange={(e) => setTeamName(e.target.value)}
+                        placeholder="Squad name"
+                        className="input-console !h-[42px]"
+                      />
+                      <input
+                        required
+                        maxLength={4}
+                        value={teamTag}
+                        onChange={(e) => setTeamTag(e.target.value.toUpperCase())}
+                        placeholder="TAG (2-4)"
+                        className="input-console !h-[42px] font-mono uppercase"
+                      />
+                      <input
+                        value={teamRegion}
+                        onChange={(e) => setTeamRegion(e.target.value)}
+                        placeholder="City"
+                        className="input-console !h-[42px]"
+                      />
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={membersText}
+                      onChange={(e) => setMembersText(e.target.value)}
+                      className="w-full rounded-[4px] border border-[#18171d] bg-white px-3.5 py-2.5 font-mono text-[12px]"
+                      placeholder="Optional teammates — IGN:UID:ROLE (one per line)"
+                    />
+                    <button type="submit" className="btn-primary !h-[42px] !text-[14px]">
+                      Create squad
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div className="space-y-4 lg:col-span-5">
+                <VoiceRoomPanel
+                  roomSlug="main-lobby"
+                  scope={teams.length > 0 ? "squad" : "lobby"}
+                  teamId={teams[0]?.id}
+                  title={teams.length > 0 ? `Squad Voice — ${teams[0].name}` : "Lobby Voice"}
+                />
+                <Link href="/voice" className="btn-outline w-full">
+                  <Mic className="h-4 w-4 text-[#fc6d26]" /> Open voice server
+                </Link>
+                <Link href="/report" className="btn-outline w-full">
+                  <Flag className="h-4 w-4 text-[#fc6d26]" /> Report issue / dispute
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: EDIT PROFILE */}
+        {tab === "PROFILE" && (
+          <form
+            onSubmit={handleSaveProfile}
+            className="max-w-3xl space-y-6 border border-[#d1d0d3] bg-[#fcfbfc] p-6 sm:p-8"
+          >
+            <div>
+              <h2 className="type-h3 text-[#18171d]">Customize your profile</h2>
+              <p className="mt-1 text-[14px] text-[#74717a]">
+                Update your photo, name, game ID, device, games, and bio.
+              </p>
+            </div>
+
+            <AvatarPicker value={avatarUrl} ign={ign || user.ign} onChange={setAvatarUrl} />
+
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-[13px] font-semibold text-[#18171d]">
-                  In-game name (IGN)
-                </label>
+                <label className="mb-1.5 block text-[13px] font-semibold">Full name</label>
+                <input
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your name"
+                  className="input-console !h-[42px]"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold">In-game name (IGN)</label>
                 <input
                   required
                   minLength={2}
                   maxLength={24}
-                  value={setupIgn}
-                  onChange={(e) => setSetupIgn(e.target.value)}
-                  placeholder="DHX_Player"
+                  value={ign}
+                  onChange={(e) => setIgn(e.target.value)}
                   className="input-console !h-[42px]"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-[13px] font-semibold text-[#18171d]">
-                  Free Fire UID
-                </label>
+                <label className="mb-1.5 block text-[13px] font-semibold">Free Fire UID</label>
                 <input
                   required
                   inputMode="numeric"
-                  value={setupUid}
-                  onChange={(e) => setSetupUid(e.target.value.replace(/\D/g, "").slice(0, 14))}
-                  placeholder="1234567890"
+                  value={ffUid}
+                  onChange={(e) => setFfUid(e.target.value.replace(/\D/g, "").slice(0, 14))}
                   className="input-console !h-[42px] font-mono"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-[13px] font-semibold text-[#18171d]">
-                  Primary role
-                </label>
+                <label className="mb-1.5 block text-[13px] font-semibold">Primary role</label>
                 <select
-                  value={setupRole}
-                  onChange={(e) => setSetupRole(e.target.value as PlayerInGameRole)}
+                  value={inGameRole}
+                  onChange={(e) => setInGameRole(e.target.value as PlayerInGameRole)}
                   className="input-console !h-[42px]"
                 >
-                  {(["RUSHER", "IGL", "SNIPER", "SUPPORT", "FLEX"] as PlayerInGameRole[]).map((role) => (
-                    <option key={role} value={role}>
-                      {role}
+                  {(["RUSHER", "IGL", "SNIPER", "SUPPORT", "FLEX"] as PlayerInGameRole[]).map((r) => (
+                    <option key={r} value={r}>
+                      {r}
                     </option>
                   ))}
                 </select>
               </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold">Device</label>
+                <input
+                  value={device}
+                  onChange={(e) => setDevice(e.target.value)}
+                  placeholder="e.g. iQOO 12 / iPhone 15 / PC"
+                  className="input-console !h-[42px]"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold">Guild / Clan</label>
+                <input
+                  value={guildName}
+                  onChange={(e) => setGuildName(e.target.value)}
+                  placeholder="e.g. DragonHex Elite"
+                  className="input-console !h-[42px]"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold">City</label>
+                <input
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="e.g. Cuttack"
+                  className="input-console !h-[42px]"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold">Instagram handle</label>
+                <input
+                  value={instagram}
+                  onChange={(e) => setInstagram(e.target.value)}
+                  placeholder="@yourhandle"
+                  className="input-console !h-[42px]"
+                />
+              </div>
             </div>
-            <button
-              type="submit"
-              disabled={setupBusy}
-              className="btn-primary !h-[42px] !text-[14px] disabled:opacity-50"
-            >
-              {setupBusy ? "Saving..." : "Save player profile"}
+
+            <div>
+              <label className="mb-1.5 block text-[13px] font-semibold">YouTube channel (optional)</label>
+              <input
+                value={youtube}
+                onChange={(e) => setYoutube(e.target.value)}
+                placeholder="@yourchannel or https://youtube.com/..."
+                className="input-console !h-[42px]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-[13px] font-semibold">Games you play</label>
+              <div className="flex flex-wrap gap-2">
+                {GAME_OPTIONS.map((g) => {
+                  const active = favoriteGames.includes(g);
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => toggleGame(g)}
+                      className={`rounded-[4px] border px-3 py-1.5 text-[12px] font-[600] transition ${
+                        active
+                          ? "border-[#18171d] bg-[#18171d] text-[#fcfbfc]"
+                          : "border-[#d1d0d3] bg-[#fcfbfc] text-[#74717a] hover:text-[#18171d]"
+                      }`}
+                    >
+                      {g}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-[13px] font-semibold">Bio</label>
+              <textarea
+                rows={3}
+                maxLength={240}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Tell squads about your playstyle, K/D, or timings."
+                className="w-full rounded-[4px] border border-[#18171d] bg-white px-3.5 py-2.5 text-[14px]"
+              />
+            </div>
+
+            <label className="flex items-center gap-2.5 text-[14px] text-[#18171d]">
+              <input
+                type="checkbox"
+                checked={lft}
+                onChange={(e) => setLft(e.target.checked)}
+                className="h-4 w-4 accent-[#18171d]"
+              />
+              Show Looking For Team (LFT) badge publicly
+            </label>
+
+            <button type="submit" disabled={savingProfile} className="btn-primary disabled:opacity-50">
+              {savingProfile ? "Saving..." : "Save profile"}
             </button>
           </form>
         )}
 
-        <div className="grid grid-cols-3 gap-px border border-[#d1d0d3] bg-[#d1d0d3]">
-          {[
-            { label: "[ MATCHES ]", value: user.stats.matchesPlayed, icon: Trophy },
-            { label: "[ KILLS ]", value: user.stats.kills, icon: Users },
-            { label: "[ BOOYAHS ]", value: user.stats.booyahs, icon: CheckCircle2 },
-          ].map((s) => (
-            <div key={s.label} className="bg-[#fcfbfc] p-3.5 sm:p-6">
-              <p className="font-mono text-[9px] uppercase text-[#74717a] sm:text-[11px]">{s.label}</p>
-              <p className="type-stat-mono mt-1.5 !text-[24px] text-[#18171d] sm:mt-2 sm:!text-[36px]">{s.value}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="border border-[#d1d0d3] bg-[#fcfbfc] p-6">
-              <h2 className="type-h4 flex items-center gap-2 text-[#18171d]">
-                <Users className="h-5 w-5 text-[#fc6d26]" />
-                My squads ({teams.length})
-              </h2>
-              <div className="mt-5 space-y-3">
-                {teams.map((tm) => (
-                  <div key={tm.id} className="border border-[#d1d0d3] bg-[#f2f1f5] p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-3">
-                        <span className="h-7 w-1" style={{ backgroundColor: tm.logoAccent }} />
-                        <div>
-                          <p className="font-[660] text-[#18171d]">
-                            {tm.name}{" "}
-                            <span className="font-mono text-[12px] font-normal text-[#74717a]">
-                              [{tm.tag}]
-                            </span>
-                          </p>
-                          <p className="font-mono text-[11px] text-[#74717a]">
-                            {tm.region} · Invite: {tm.inviteCode}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="badge-pill">{tm.members.length} Players</span>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const url = `${window.location.origin}/join/${tm.inviteCode}`;
-                          try {
-                            await navigator.clipboard.writeText(url);
-                            pushToast({ tone: "success", title: "Invite link copied", detail: url });
-                          } catch {
-                            pushToast({ tone: "info", title: "Share link", detail: url });
-                          }
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#18171d] bg-[#fcfbfc] px-2.5 py-1 text-[11px] font-[600] text-[#18171d] hover:bg-[#e8e7eb]"
-                      >
-                        <Copy className="h-3 w-3" /> Copy invite link
-                      </button>
-                      <a
-                        href={`https://wa.me/?text=${encodeURIComponent(
-                          `Join my Free Fire squad "${tm.name}" [${tm.tag}] on DragonHex: ${
-                            typeof window !== "undefined" ? window.location.origin : ""
-                          }/join/${tm.inviteCode}`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#d1d0d3] bg-[#fcfbfc] px-2.5 py-1 text-[11px] font-[600] text-[#7759c2] hover:border-[#7759c2]"
-                      >
-                        Share on WhatsApp ↗
-                      </a>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {tm.members.map((m, i) => (
-                        <span
-                          key={i}
-                          className="border border-[#d1d0d3] bg-[#fcfbfc] px-2.5 py-1 font-mono text-[11px] text-[#18171d]"
-                        >
-                          {m.ign} ({m.inGameRole})
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                {teams.length === 0 && (
-                  <p className="text-[14px] text-[#74717a]">No squads yet. Create one below.</p>
-                )}
-              </div>
-
-              <form onSubmit={handleCreateTeam} className="mt-6 space-y-4 border-t border-[#e8e7eb] pt-6">
-                <p className="flex items-center gap-1.5 font-mono text-[12px] uppercase text-[#74717a]">
-                  <Plus className="h-3.5 w-3.5 text-[#fc6d26]" /> [ CREATE SQUAD ]
-                </p>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <input
-                    required
-                    value={teamName}
-                    onChange={(e) => setTeamName(e.target.value)}
-                    placeholder="Squad name"
-                    className="input-console !h-[42px]"
-                  />
-                  <input
-                    required
-                    maxLength={4}
-                    value={teamTag}
-                    onChange={(e) => setTeamTag(e.target.value.toUpperCase())}
-                    placeholder="TAG (2-4)"
-                    className="input-console !h-[42px] font-mono uppercase"
-                  />
-                  <input
-                    value={teamRegion}
-                    onChange={(e) => setTeamRegion(e.target.value)}
-                    placeholder="City / Region"
-                    className="input-console !h-[42px]"
-                  />
-                </div>
-                <textarea
-                  rows={3}
-                  value={membersText}
-                  onChange={(e) => setMembersText(e.target.value)}
-                  className="w-full rounded-[4px] border border-[#18171d] bg-white px-3.5 py-2.5 font-mono text-[12px] text-[#18171d] placeholder:text-[#666666] focus:outline-2 focus:outline-[#7759c2]"
-                  placeholder="Optional teammates — one per line: IGN:UID:ROLE"
-                />
-                <button type="submit" className="btn-primary !h-[42px] !text-[14px]">
-                  Create squad
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <div className="space-y-6 lg:col-span-5">
-            <VoiceRoomPanel
-              roomSlug="main-lobby"
-              scope={teams.length > 0 ? "squad" : "lobby"}
-              teamId={teams[0]?.id}
-              title={teams.length > 0 ? `Squad Voice — ${teams[0].name}` : "Lobby Voice"}
-              subtitle="Talk with your squad directly inside the dashboard."
-            />
-
-            <form onSubmit={handleSaveProfile} className="space-y-4 border border-[#d1d0d3] bg-[#fcfbfc] p-6">
-              <h2 className="type-h4 text-[#18171d]">Profile settings</h2>
-              <label className="flex items-center gap-2.5 text-[14px] text-[#18171d]">
+        {/* TAB 3: EMAIL, PHONE & PASSWORD */}
+        {tab === "SECURITY" && (
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* Change Email */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSecurity(
+                  { action: "change_email", newEmail, currentPassword: emailPassword },
+                  setEmailBusy,
+                  () => setEmailPassword("")
+                );
+              }}
+              className="space-y-4 border border-[#d1d0d3] bg-[#fcfbfc] p-6"
+            >
+              <h2 className="type-h4 text-[#18171d]">Update email</h2>
+              <p className="font-mono text-[12px] text-[#74717a]">Current: {user.email || user.maskedEmail}</p>
+              <input
+                required
+                type="email"
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                placeholder="New email address"
+                className="input-console !h-[42px]"
+              />
+              {user.authProvider !== "GOOGLE" && (
                 <input
-                  type="checkbox"
-                  checked={lft}
-                  onChange={(e) => setLft(e.target.checked)}
-                  className="h-4 w-4 accent-[#18171d]"
+                  required
+                  type="password"
+                  value={emailPassword}
+                  onChange={(e) => setEmailPassword(e.target.value)}
+                  placeholder="Current password"
+                  className="input-console !h-[42px]"
                 />
-                Show Looking For Team (LFT) badge publicly
-              </label>
-              <button type="submit" className="btn-outline !h-[42px] !text-[14px]">
-                Save settings
+              )}
+              <button type="submit" disabled={emailBusy} className="btn-primary !h-[42px] !text-[14px] disabled:opacity-50">
+                {emailBusy ? "Updating..." : "Update email"}
               </button>
             </form>
 
-            <Link href="/voice" className="btn-outline w-full">
-              <Mic className="h-4 w-4 text-[#fc6d26]" /> Open voice hub
-            </Link>
-            <Link href="/report" className="btn-outline w-full">
-              <Flag className="h-4 w-4 text-[#fc6d26]" /> Report issue / dispute
-            </Link>
+            {/* Change Phone */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSecurity(
+                  { action: "change_phone", newPhone, currentPassword: phonePassword },
+                  setPhoneBusy,
+                  () => setPhonePassword("")
+                );
+              }}
+              className="space-y-4 border border-[#d1d0d3] bg-[#fcfbfc] p-6"
+            >
+              <h2 className="type-h4 text-[#18171d]">Update phone</h2>
+              <p className="font-mono text-[12px] text-[#74717a]">Current: {user.phone || user.maskedPhone}</p>
+              <input
+                required
+                inputMode="numeric"
+                maxLength={10}
+                value={newPhone}
+                onChange={(e) => setNewPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                placeholder="10-digit mobile number"
+                className="input-console !h-[42px] font-mono"
+              />
+              {user.authProvider !== "GOOGLE" && (
+                <input
+                  required
+                  type="password"
+                  value={phonePassword}
+                  onChange={(e) => setPhonePassword(e.target.value)}
+                  placeholder="Current password"
+                  className="input-console !h-[42px]"
+                />
+              )}
+              <button type="submit" disabled={phoneBusy} className="btn-primary !h-[42px] !text-[14px] disabled:opacity-50">
+                {phoneBusy ? "Updating..." : "Update phone"}
+              </button>
+            </form>
+
+            {/* Change Password */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSecurity(
+                  { action: "change_password", currentPassword, newPassword },
+                  setPassBusy,
+                  () => {
+                    setCurrentPassword("");
+                    setNewPassword("");
+                  }
+                );
+              }}
+              className="space-y-4 border border-[#d1d0d3] bg-[#fcfbfc] p-6 lg:col-span-2"
+            >
+              <h2 className="type-h4 text-[#18171d]">
+                {user.authProvider === "GOOGLE" ? "Set account password" : "Change password"}
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {user.authProvider !== "GOOGLE" && (
+                  <input
+                    required
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Current password"
+                    className="input-console !h-[42px]"
+                  />
+                )}
+                <input
+                  required
+                  type="password"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New password (min 8 chars)"
+                  className="input-console !h-[42px]"
+                />
+              </div>
+              <button type="submit" disabled={passBusy} className="btn-primary !h-[42px] !text-[14px] disabled:opacity-50">
+                {passBusy ? "Saving..." : "Update password"}
+              </button>
+            </form>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

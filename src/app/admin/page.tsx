@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { AdminImagePicker } from "@/components/admin-image-picker";
 import { AdminLobbiesManager } from "@/components/admin-lobbies-manager";
+import { AdminNewsManager } from "@/components/admin-news-manager";
 import { AdminOverlayStudio } from "@/components/admin-overlay-studio";
 import { BrandLogo } from "@/components/brand-logo";
 import { MatchHostChat } from "@/components/match-host-chat";
@@ -39,6 +40,7 @@ import type {
   AuditLog,
   DisputeReport,
   DisputeStatus,
+  NewsPost,
   PovSubmission,
   PublicUser,
   StandingRow,
@@ -62,6 +64,7 @@ interface AdminOverviewData {
   players: PublicUser[];
   povSubmissions?: PovSubmission[];
   disputes?: DisputeReport[];
+  newsPosts?: NewsPost[];
   scrimSlots?: NormalizedLobby[];
   voiceChannels?: VoiceChannel[];
   auditLogs: AuditLog[];
@@ -105,7 +108,7 @@ const EMPTY_TOURNAMENT_FORM: TournamentFormState = {
 
 type SectionKey = "LIVE" | "TOURNAMENTS" | "LOBBIES" | "OVERLAYS" | "MANAGE";
 type LiveSubTab = "SCORING" | "ROOM" | "STANDINGS" | "COMMS";
-type ManageSubTab = "PLAYERS" | "VOICE" | "POV" | "REPORTS" | "AUDIT";
+type ManageSubTab = "PLAYERS" | "VOICE" | "POV" | "REPORTS" | "NEWS" | "AUDIT";
 
 export default function AdminPage() {
   const { user, loading, pushToast } = useAuth();
@@ -1589,6 +1592,7 @@ export default function AdminPage() {
                     { key: "VOICE", label: `Voice (${customVoiceChannels.length})` },
                     { key: "POV", label: `POV (${data.povSubmissions?.length ?? 0})` },
                     { key: "REPORTS", label: `Reports (${openDisputesCount})` },
+                    { key: "NEWS", label: `News (${data.newsPosts?.length ?? 0})` },
                     { key: "AUDIT", label: "Audit Log" },
                   ] as const
                 ).map((st) => (
@@ -2056,6 +2060,15 @@ export default function AdminPage() {
                     )}
                   </div>
                 </div>
+              )}
+
+              {/* News & Cafe Posts */}
+              {manageSub === "NEWS" && (
+                <AdminNewsManager
+                  posts={data.newsPosts ?? []}
+                  isAdmin={isAdmin}
+                  onReload={() => loadOverview()}
+                />
               )}
 
               {/* Audit Log */}

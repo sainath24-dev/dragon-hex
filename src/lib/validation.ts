@@ -123,6 +123,7 @@ export const povReviewSchema = z.object({
 });
 
 export const profileUpdateSchema = z.object({
+  fullName: z.string().trim().min(2).max(100).optional(),
   ign: z
     .string()
     .trim()
@@ -138,7 +139,35 @@ export const profileUpdateSchema = z.object({
   inGameRole: z.enum(["RUSHER", "IGL", "SNIPER", "SUPPORT", "FLEX"]).optional(),
   lookingForTeam: z.boolean().optional(),
   bio: z.string().trim().max(240).optional(),
+  avatarUrl: optionalCoverImageSchema.optional(),
+  device: z.string().trim().max(48).optional(),
+  guildName: z.string().trim().max(40).optional(),
+  city: z.string().trim().max(40).optional(),
+  favoriteGames: z.array(z.string().trim().min(1).max(32)).max(8).optional(),
+  instagram: z.string().trim().max(120).optional(),
+  youtube: z.string().trim().max(120).optional(),
 });
+
+export const accountSecuritySchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("change_email"),
+    newEmail: z.string().trim().email("Enter a valid email address").max(160),
+    currentPassword: z.string().min(1, "Enter your current password").max(128),
+  }),
+  z.object({
+    action: z.literal("change_password"),
+    currentPassword: z.string().max(128).optional(),
+    newPassword: z.string().min(8, "New password must be at least 8 characters").max(128),
+  }),
+  z.object({
+    action: z.literal("change_phone"),
+    newPhone: z
+      .string()
+      .trim()
+      .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
+    currentPassword: z.string().min(1, "Enter your current password").max(128),
+  }),
+]);
 
 export const teamMemberSchema = z.object({
   ign: z.string().trim().min(2).max(24),
@@ -311,3 +340,14 @@ export const disputeUpdateSchema = z.object({
   status: z.enum(["OPEN", "REVIEWED", "RESOLVED", "DISMISSED"]),
   adminNote: z.string().trim().max(300).optional(),
 });
+
+export const newsCreateSchema = z.object({
+  title: z.string().trim().min(4, "Title must be at least 4 characters").max(100),
+  summary: z.string().trim().min(8, "Add a short summary").max(240),
+  body: z.string().trim().min(15, "Write the full post").max(4000),
+  category: z.enum(["CAFE", "TOURNAMENT", "UPDATE", "LAN"]).default("UPDATE"),
+  coverImage: optionalCoverImageSchema.optional(),
+  published: z.boolean().default(true),
+});
+
+export const newsUpdateSchema = newsCreateSchema.partial();

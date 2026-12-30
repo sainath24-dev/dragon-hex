@@ -1,0 +1,174 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight, Gamepad2, MapPin, Monitor, Trophy, Users } from "lucide-react";
+import { PixelMosaic } from "@/components/pixel-mosaic";
+import { SITE_CONFIG } from "@/lib/site-config";
+
+export const metadata: Metadata = {
+  title: "About — DragonHex Gaming Cafe & Esports Arena",
+  description:
+    "About DragonHex Gaming Cafe & Esports Arena in Cuttack, Odisha — high-end gaming PCs, console lounge, LAN events, and multi-game tournaments.",
+};
+
+const GAMES_LINEUP = [
+  { name: "Free Fire MAX", tag: "MOBILE", desc: "Daily BR/CS scrims, Champion Rush & cup tournaments." },
+  { name: "Valorant", tag: "PC", desc: "High-refresh gaming PCs built for 5v5 competitive play." },
+  { name: "BGMI", tag: "MOBILE", desc: "Squad lobbies, custom rooms, and local LAN qualifiers." },
+  { name: "Counter-Strike 2", tag: "PC", desc: "Tactical FPS nights and weekend brackets." },
+  { name: "EA Sports FC 25", tag: "CONSOLE", desc: "1v1 and 2v2 couch matchups in the console lounge." },
+  { name: "Tekken 8 & GTA V", tag: "CONSOLE / PC", desc: "Casual hangouts, fighters, and party sessions." },
+];
+
+export default function AboutPage() {
+  return (
+    <div className="bg-[#fcfbfc] text-[#18171d]">
+      {/* Dark Hero */}
+      <section className="relative overflow-hidden bg-[#18171d] py-16 text-[#fcfbfc] sm:py-24">
+        <div className="pointer-events-none absolute inset-0 hero-dot-grid opacity-70" />
+        <div className="pointer-events-none absolute bottom-0 right-0 opacity-85">
+          <PixelMosaic variant="dark" align="right" />
+        </div>
+        <div className="relative z-10 mx-auto grid max-w-[1170px] gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6">
+            <p className="type-eyebrow text-[#a2a1a6]">[ ABOUT DRAGONHEX ]</p>
+            <h1 className="type-h1 mt-3 text-[#fcfbfc]">
+              Gaming cafe &amp; esports arena.
+            </h1>
+            <p className="mt-4 max-w-[520px] text-[17px] leading-[27px] text-[#a2a1a6]">
+              DragonHex is a gaming lounge and tournament hub in Cuttack, Odisha — built for PC,
+              console, and mobile esports players.
+            </p>
+            <p className="mt-4 inline-flex items-center gap-2 font-mono text-[12px] text-[#fcdfd2]">
+              <MapPin className="h-4 w-4 text-[#fc6d26]" />
+              CDA Sector-12 (Markat Nagar), Cuttack, Odisha 753014
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link href="/tournaments" className="btn-primary-inverse">
+                Browse events
+              </Link>
+              <Link href="/news" className="btn-tertiary-on-dark">
+                <span>Latest news</span>
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden border border-[#45424d] bg-[#24232a]">
+              <img
+                src="/images/cafe-pc-arena.jpg"
+                alt="DragonHex PC Gaming Arena"
+                className="aspect-[16/9] w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Cafe Zones */}
+      <section className="mx-auto max-w-[1170px] px-4 py-16 sm:px-6 sm:py-20">
+        <p className="type-eyebrow text-[#74717a]">[ OUR SETUP ]</p>
+        <h2 className="type-h2 mt-2 text-[#18171d]">Play your way</h2>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <article className="border border-[#d1d0d3] bg-[#fcfbfc]">
+            <img
+              src="/images/cafe-pc-arena.jpg"
+              alt="PC Arena"
+              className="aspect-[16/9] w-full border-b border-[#d1d0d3] object-cover"
+            />
+            <div className="p-6 sm:p-8">
+              <Monitor className="h-6 w-6 text-[#fc6d26]" strokeWidth={1.75} />
+              <h3 className="type-h3 mt-3 text-[#18171d]">PC Gaming Arena</h3>
+              <p className="mt-2 text-[15px] leading-6 text-[#74717a]">
+                High-FPS competitive PC setups made for Valorant, CS2, GTA V, and squad bootcamps.
+              </p>
+            </div>
+          </article>
+
+          <article className="border border-[#d1d0d3] bg-[#fcfbfc]">
+            <img
+              src="/images/cafe-console-lounge.jpg"
+              alt="Console Lounge"
+              className="aspect-[16/9] w-full border-b border-[#d1d0d3] object-cover"
+            />
+            <div className="p-6 sm:p-8">
+              <Gamepad2 className="h-6 w-6 text-[#fc6d26]" strokeWidth={1.75} />
+              <h3 className="type-h3 mt-3 text-[#18171d]">Console Lounge</h3>
+              <p className="mt-2 text-[15px] leading-6 text-[#74717a]">
+                Large-screen console zone for FC 25, Tekken 8, and relaxed matches with friends.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        {/* Highlights row */}
+        <div className="mt-10 grid gap-px border border-[#d1d0d3] bg-[#d1d0d3] sm:grid-cols-3">
+          {[
+            { icon: Trophy, title: "LAN & Online Events", body: "Regular Free Fire MAX cups, scrims, and local arena brackets." },
+            { icon: Users, title: "Community Hub", body: "Meet local squads, host bootcamps, and join voice rooms." },
+            { icon: MapPin, title: "Cuttack Arena", body: "Located at CDA Sector-12 (Markat Nagar), Odisha." },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="bg-[#fcfbfc] p-7">
+                <Icon className="h-5 w-5 text-[#fc6d26]" strokeWidth={1.75} />
+                <h3 className="mt-3 text-[18px] font-[660] text-[#18171d]">{item.title}</h3>
+                <p className="mt-1.5 text-[14px] leading-6 text-[#74717a]">{item.body}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Multi-Game Lineup */}
+      <section className="bg-[#18171d] py-16 text-[#fcfbfc] sm:py-20">
+        <div className="mx-auto max-w-[1170px] px-4 sm:px-6">
+          <p className="type-eyebrow text-[#a2a1a6]">[ GAMES ]</p>
+          <h2 className="type-h2 mt-2 text-[#fcfbfc]">Games we play &amp; host</h2>
+
+          <div className="mt-10 grid gap-px border border-[#45424d] bg-[#45424d] sm:grid-cols-2 lg:grid-cols-3">
+            {GAMES_LINEUP.map((g) => (
+              <div key={g.name} className="bg-[#18171d] p-6">
+                <p className="font-mono text-[10px] uppercase text-[#fcdfd2]">[ {g.tag} ]</p>
+                <h3 className="mt-2 text-[20px] font-[660] text-[#fcfbfc]">{g.name}</h3>
+                <p className="mt-2 text-[14px] leading-6 text-[#a2a1a6]">{g.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Connect Strip */}
+      <section className="mx-auto max-w-[1170px] px-4 py-16 sm:px-6">
+        <div className="flex flex-col justify-between gap-6 border border-[#d1d0d3] bg-[#f2f1f5] p-8 md:flex-row md:items-center">
+          <div>
+            <p className="type-eyebrow-sm text-[#74717a]">[ FOLLOW US ]</p>
+            <h2 className="type-h3 mt-2 text-[#18171d]">See the latest from the cafe</h2>
+            <p className="mt-1 text-[14px] text-[#74717a]">
+              Event posters, LAN clips, and daily updates on Instagram and YouTube.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={SITE_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+            >
+              Instagram
+            </a>
+            <a
+              href={SITE_CONFIG.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-outline"
+            >
+              YouTube
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

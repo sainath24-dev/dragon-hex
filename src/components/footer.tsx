@@ -72,9 +72,10 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-[15px] text-[#a2a1a6]">
               <li><Link href="/live" className="hover:text-[#fcfbfc]">Live streams</Link></li>
               <li><Link href="/voice" className="hover:text-[#fcfbfc]">Voice chat</Link></li>
+              <li><Link href="/about" className="hover:text-[#fcfbfc]">About &amp; Cafe</Link></li>
+              <li><Link href="/news" className="hover:text-[#fcfbfc]">News</Link></li>
               <li><Link href="/app" className="hover:text-[#fcfbfc]">Mobile web app</Link></li>
               <li><Link href="/report" className="hover:text-[#fcfbfc]">Report issue</Link></li>
-              <li><Link href="/players" className="hover:text-[#fcfbfc]">Players &amp; LFT</Link></li>
             </ul>
           </div>
 

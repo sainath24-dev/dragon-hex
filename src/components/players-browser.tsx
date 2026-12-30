@@ -67,25 +67,55 @@ export function PlayersBrowser({ players }: { players: PublicUser[] }) {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => (
             <div key={p.id} className="border border-[#d1d0d3] bg-[#fcfbfc] p-6">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] uppercase text-[#74717a]">
-                      [ {p.inGameRole} ]
-                    </span>
-                    {p.lookingForTeam && <span className="badge-promo">LFT</span>}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="h-12 w-12 shrink-0 overflow-hidden border border-[#18171d] bg-[#18171d] text-[#fcfbfc]">
+                    {p.avatarUrl ? (
+                      <img src={p.avatarUrl} alt={p.ign} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center font-mono text-[14px] font-medium">
+                        {p.ign.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
                   </div>
-                  <h2 className="type-h4 mt-1.5 flex items-center gap-1.5 text-[#18171d]">
-                    {p.ign}
-                    {p.verified && <CheckCircle2 className="h-4 w-4 text-[#7759c2]" />}
-                  </h2>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[10px] uppercase text-[#74717a]">
+                        [ {p.inGameRole} ]
+                      </span>
+                      {p.lookingForTeam && <span className="badge-promo">LFT</span>}
+                    </div>
+                    <h2 className="type-h4 mt-1 flex items-center gap-1.5 truncate text-[#18171d]">
+                      {p.ign}
+                      {p.verified && <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7759c2]" />}
+                    </h2>
+                  </div>
                 </div>
-                <span className="font-mono text-[11px] text-[#74717a]">
+                <span className="shrink-0 font-mono text-[10px] text-[#74717a]">
                   UID {p.ffUid.slice(0, 4)}••••{p.ffUid.slice(-2)}
                 </span>
               </div>
 
+              {(p.device || p.guildName || p.city) && (
+                <p className="mt-2 font-mono text-[10px] uppercase text-[#74717a]">
+                  {[p.guildName, p.device, p.city].filter(Boolean).join(" · ")}
+                </p>
+              )}
+
               <p className="mt-3 line-clamp-2 text-[14px] leading-[22px] text-[#74717a]">{p.bio}</p>
+
+              {p.favoriteGames && p.favoriteGames.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {p.favoriteGames.slice(0, 4).map((g) => (
+                    <span
+                      key={g}
+                      className="border border-[#d1d0d3] bg-[#f2f1f5] px-2 py-0.5 font-mono text-[10px] text-[#18171d]"
+                    >
+                      {g}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               <div className="mt-5 grid grid-cols-4 gap-2 border-t border-[#e8e7eb] pt-4 font-mono tabular-nums">
                 <div>
