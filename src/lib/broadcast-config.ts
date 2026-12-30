@@ -10,7 +10,12 @@ export type BroadcastSceneKey =
   | "map_rotation"
   | "starting"
   | "caster"
-  | "break";
+  | "break"
+  | "match_summary"
+  | "podium"
+  | "team_intro"
+  | "stats_board"
+  | "ending";
 
 export type BroadcastThemeKey =
   | "dark"
@@ -104,6 +109,36 @@ export const BROADCAST_SCENES: BroadcastSceneMeta[] = [
     label: "Intermission / BRB",
     desc: "Match break screen with Top 3 snapshot and next map info.",
     extraParam: "mins",
+  },
+  {
+    key: "match_summary",
+    group: "POST-MATCH",
+    label: "Match Summary",
+    desc: "Latest match winner, total lobby kills, and Top 6 match card.",
+  },
+  {
+    key: "podium",
+    group: "FINALS",
+    label: "Top 3 Podium",
+    desc: "Elevated 3-step championship podium for #1, #2, and #3 squads.",
+  },
+  {
+    key: "team_intro",
+    group: "PRE-SHOW",
+    label: "Squad Walkout",
+    desc: "4 vertical hype banners spotlighting top contenders before drop.",
+  },
+  {
+    key: "stats_board",
+    group: "POST-MATCH",
+    label: "Stats Wall",
+    desc: "AAA analytics board with hero totals and Place vs Elim bar race.",
+  },
+  {
+    key: "ending",
+    group: "BREAK",
+    label: "Stream Outro / GG",
+    desc: "Cinematic closing screen with champions strip and socials.",
   },
 ];
 

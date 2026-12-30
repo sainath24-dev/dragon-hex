@@ -1098,6 +1098,484 @@ export default function ObsOverlayPage({
           </div>
         )}
 
+        {/* ============================================================
+            13. MATCH SUMMARY CARD (POST-MATCH AAA RECAP)
+            ============================================================ */}
+        {scene === "match_summary" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              className="bc-chamfer w-full max-w-[1260px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 28px 90px rgba(0,0,0,0.75), 0 0 55px ${t.accentHex}38`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon relative overflow-hidden ${fxCardCls}`} style={plateInner}>
+                {renderMasthead("MATCH SUMMARY", `MAP ${String(data.activeMatchNumber).padStart(2, "0")}`)}
+                <div
+                  aria-hidden="true"
+                  className="bc-display pointer-events-none absolute -bottom-8 right-6 select-none text-[180px] font-black leading-none opacity-[0.04]"
+                  style={{ color: t.accentHex }}
+                >
+                  SUMMARY
+                </div>
+
+                <div className="relative z-10 grid gap-5 p-6 lg:grid-cols-12">
+                  {/* Left: Winner + Quick Match Totals */}
+                  <div className="space-y-4 lg:col-span-5">
+                    <div
+                      className="bc-chamfer-sm p-6"
+                      style={{ backgroundImage: t.headerBg, color: t.headerText }}
+                    >
+                      <span className="bc-slant-pill inline-flex items-center gap-1.5 bg-black/35 px-3 py-0.5 bc-hud text-[11px] font-bold uppercase tracking-[0.2em]">
+                        <Trophy className="h-3.5 w-3.5" /> MATCH WINNER
+                      </span>
+                      <h2 className="bc-display mt-3 text-[54px] font-black leading-[0.88]">
+                        {data.booyahBanner?.teamName || topRow?.teamName || "TBD"}
+                      </h2>
+                      <p className="bc-hud mt-1 text-[14px] font-bold uppercase opacity-90">
+                        [{data.booyahBanner?.teamTag || topRow?.teamTag || "---"}] · {activeMap}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        {
+                          label: "Lobby Elims",
+                          value: standings.reduce((s, r) => s + r.killPts, 0),
+                        },
+                        { label: "Total Squads", value: standings.length },
+                        { label: "Matches Done", value: mapsList.filter((m) => m.status === "COMPLETED").length || data.activeMatchNumber },
+                        {
+                          label: "High Score",
+                          value: topRow?.totalPts ?? 0,
+                        },
+                      ].map((stat) => (
+                        <div
+                          key={stat.label}
+                          className="bc-chamfer-sm p-4"
+                          style={{
+                            backgroundColor: t.subStyle.backgroundColor,
+                            border: `1px solid ${t.dividerColor}`,
+                          }}
+                        >
+                          <p className="bc-hud text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: t.mutedColor }}>
+                            {stat.label}
+                          </p>
+                          <p className="bc-display mt-1 text-[42px] font-black leading-none" style={{ color: t.accentHex }}>
+                            {stat.value}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right: Top 6 Standings Snapshot */}
+                  <div className="flex flex-col gap-2 lg:col-span-7">
+                    <p className="bc-hud px-1 text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: t.mutedColor }}>
+                      TOP 6 STANDINGS SNAPSHOT
+                    </p>
+                    {standings.slice(0, 6).map((row, idx) => {
+                      const pct = Math.max(10, Math.round((row.totalPts / maxPts) * 100));
+                      return (
+                        <motion.div
+                          key={row.teamId}
+                          initial={{ x: 20, opacity: 0 }}
+                          animate={{ x: 0, opacity: 1 }}
+                          transition={{ delay: 0.05 * idx }}
+                          className="bc-row-slant relative grid grid-cols-12 items-center overflow-hidden px-4 py-3"
+                          style={{
+                            backgroundColor: idx === 0 ? t.highlightBg : t.subStyle.backgroundColor,
+                            borderLeft: `4px solid ${row.logoAccent}`,
+                          }}
+                        >
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute bottom-0 left-0 h-[2px]"
+                            style={{ width: `${pct}%`, backgroundImage: t.headerRule }}
+                          />
+                          <span className="col-span-2 bc-display text-[28px] font-black leading-none" style={{ color: idx === 0 ? t.accentHex : t.panelStyle.color }}>
+                            0{row.rank}
+                          </span>
+                          <span className="col-span-5 truncate bc-display text-[26px] font-black leading-none">
+                            {row.teamName}
+                          </span>
+                          <span className="col-span-2 text-center bc-hud text-[13px] font-bold uppercase" style={{ color: t.mutedColor }}>
+                            {row.killPts} ELIM
+                          </span>
+                          <span className="col-span-3 text-right bc-display text-[32px] font-black leading-none" style={{ color: idx === 0 ? t.accentHex : t.panelStyle.color }}>
+                            {row.totalPts} <span className="text-[14px]">PTS</span>
+                          </span>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+                {renderFooterBar("POST-MATCH OFFICIAL RECAP • DRAGONHEX ESPORTS")}
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            14. TOP 3 CHAMPIONSHIP PODIUM (AAA 3-STEP STAGE)
+            ============================================================ */}
+        {scene === "podium" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: 26 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bc-chamfer w-full max-w-[1220px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 30px 95px rgba(0,0,0,0.78), 0 0 70px ${t.accentHex}44`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon relative overflow-hidden ${fxCardCls}`} style={plateInner}>
+                {renderMasthead("CHAMPIONS PODIUM", "FINAL TOP 3")}
+                <div
+                  aria-hidden="true"
+                  className="bc-display pointer-events-none absolute inset-x-0 bottom-8 text-center select-none text-[190px] font-black leading-none opacity-[0.04]"
+                  style={{ color: t.accentHex }}
+                >
+                  CHAMPIONS
+                </div>
+
+                <div className="relative z-10 grid items-end gap-5 px-8 pb-8 pt-12 md:grid-cols-3">
+                  {[
+                    { row: standings[1], pos: 2, label: "RUNNER-UP", h: "min-h-[260px]", metal: "#cbd5e1" },
+                    { row: standings[0], pos: 1, label: "CHAMPION", h: "min-h-[340px]", metal: t.accentHex },
+                    { row: standings[2], pos: 3, label: "2ND RUNNER-UP", h: "min-h-[225px]", metal: "#cd7f32" },
+                  ].map(({ row, pos, label, h, metal }, idx) => (
+                    <motion.div
+                      key={pos}
+                      initial={{ y: 50, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ delay: pos === 1 ? 0.15 : 0.05 * idx, type: "spring", stiffness: 220, damping: 24 }}
+                      className={`bc-chamfer flex flex-col justify-between overflow-hidden ${h}`}
+                      style={{
+                        backgroundColor: pos === 1 ? t.highlightBg : t.subStyle.backgroundColor,
+                        border: `2px solid ${metal}`,
+                        boxShadow: pos === 1 ? `0 0 50px ${t.accentHex}44` : "none",
+                      }}
+                    >
+                      <div
+                        className="flex items-center justify-between px-5 py-3"
+                        style={
+                          pos === 1
+                            ? { backgroundImage: t.headerBg, color: t.headerText }
+                            : { backgroundColor: "rgba(0,0,0,0.35)", color: metal }
+                        }
+                      >
+                        <span className="bc-display text-[22px] font-black tracking-[0.1em]">
+                          {label}
+                        </span>
+                        {pos === 1 && <Trophy className="h-5 w-5" />}
+                      </div>
+
+                      <div className="flex flex-1 flex-col items-center justify-center px-5 py-5 text-center">
+                        <span
+                          className="bc-display text-[72px] font-black leading-[0.8]"
+                          style={{ color: metal }}
+                        >
+                          #{pos}
+                        </span>
+                        <h3 className="bc-display mt-3 truncate text-[36px] font-black leading-[0.95]">
+                          {row?.teamName || "TBD"}
+                        </h3>
+                        <p className="bc-hud mt-1 text-[13px] font-bold uppercase tracking-[0.18em]" style={{ color: t.mutedColor }}>
+                          [{row?.teamTag || "---"}]
+                        </p>
+                      </div>
+
+                      <div
+                        className="grid grid-cols-3 gap-px border-t"
+                        style={{ borderColor: t.dividerColor, backgroundColor: t.dividerColor }}
+                      >
+                        {[
+                          { l: "W", v: row?.booyahs ?? 0 },
+                          { l: "Elim", v: row?.killPts ?? 0 },
+                          { l: "Pts", v: row?.totalPts ?? 0 },
+                        ].map((s) => (
+                          <div key={s.l} className="py-2.5 text-center" style={{ backgroundColor: t.panelStyle.backgroundColor }}>
+                            <p className="bc-hud text-[10px] font-bold uppercase" style={{ color: t.mutedColor }}>
+                              {s.l}
+                            </p>
+                            <p className="bc-display text-[26px] font-black leading-none" style={{ color: metal }}>
+                              {s.v}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+                {renderFooterBar("OFFICIAL TOURNAMENT PODIUM • DRAGONHEX ESPORTS")}
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            15. SQUAD WALKOUT / CONTENDER SPOTLIGHT BANNERS
+            ============================================================ */}
+        {scene === "team_intro" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="w-full max-w-[1260px] space-y-4"
+            >
+              <div className="bc-chamfer-sm" style={plateBorder(true)}>
+                <div className="bc-chamfer-sm flex items-center justify-between px-7 py-3" style={{ backgroundImage: t.headerBg, color: t.headerText }}>
+                  <span className="bc-display text-[30px] font-black tracking-[0.12em]">
+                    TOP CONTENDERS · SQUADS TO WATCH
+                  </span>
+                  <span className="bc-hud text-[13px] font-bold uppercase">{eventTitle}</span>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {standings.slice(0, 4).map((row, idx) => (
+                  <motion.div
+                    key={row.teamId}
+                    initial={{ y: 40, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.08 * idx }}
+                    className="bc-chamfer shadow-2xl"
+                    style={plateBorder(idx === 0)}
+                  >
+                    <div
+                      className={`bc-chamfer bc-carbon relative flex min-h-[380px] flex-col justify-between overflow-hidden p-6 ${fxCardCls}`}
+                      style={plateInner}
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="bc-display pointer-events-none absolute -right-3 top-6 select-none text-[120px] font-black leading-none opacity-[0.07]"
+                        style={{ color: row.logoAccent || t.accentHex }}
+                      >
+                        0{row.rank}
+                      </div>
+
+                      <div>
+                        <span
+                          className="bc-slant-pill inline-block px-3 py-0.5 bc-hud text-[11px] font-bold uppercase"
+                          style={{ backgroundColor: row.logoAccent, color: "#fff" }}
+                        >
+                          SEED #0{row.rank}
+                        </span>
+                        <h3 className="bc-display mt-5 text-[42px] font-black leading-[0.88]">
+                          {row.teamName}
+                        </h3>
+                        <p className="bc-hud mt-1 text-[14px] font-bold uppercase" style={{ color: t.accentHex }}>
+                          [{row.teamTag}]
+                        </p>
+                      </div>
+
+                      <div className="space-y-3 border-t pt-4" style={{ borderColor: t.dividerColor }}>
+                        <div className="flex items-end justify-between">
+                          <span className="bc-hud text-[11px] font-bold uppercase" style={{ color: t.mutedColor }}>
+                            Total Pts
+                          </span>
+                          <span className="bc-display text-[48px] font-black leading-[0.82]" style={{ color: t.accentHex }}>
+                            {row.totalPts}
+                          </span>
+                        </div>
+                        <div className="flex justify-between bc-hud text-[12px] font-bold uppercase" style={{ color: t.mutedColor }}>
+                          <span>Booyahs: <b style={{ color: t.panelStyle.color }}>{row.booyahs}</b></span>
+                          <span>Elims: <b style={{ color: t.panelStyle.color }}>{row.killPts}</b></span>
+                        </div>
+                        <div className="h-1.5 w-full" style={{ backgroundColor: t.dividerColor }}>
+                          <div
+                            className="h-full"
+                            style={{
+                              width: `${Math.max(12, Math.round((row.totalPts / maxPts) * 100))}%`,
+                              backgroundImage: t.headerRule,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            16. TOURNAMENT STATS WALL (AAA ANALYTICS)
+            ============================================================ */}
+        {scene === "stats_board" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              className="bc-chamfer w-full max-w-[1260px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 28px 90px rgba(0,0,0,0.75), 0 0 50px ${t.accentHex}33`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon overflow-hidden ${fxCardCls}`} style={plateInner}>
+                {renderMasthead("TOURNAMENT STATS", "ANALYTICS WALL")}
+                <div className="space-y-5 p-6">
+                  {/* 4 Hero KPIs */}
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    {[
+                      {
+                        label: "Total Eliminations",
+                        value: standings.reduce((s, r) => s + r.killPts, 0),
+                      },
+                      {
+                        label: "Total Booyahs",
+                        value: standings.reduce((s, r) => s + r.booyahs, 0),
+                      },
+                      {
+                        label: "Kill Leader",
+                        value: killLeaders[0]?.teamTag || "—",
+                        sub: `${killLeaders[0]?.killPts ?? 0} ELIMS`,
+                      },
+                      {
+                        label: "Points Leader",
+                        value: topRow?.teamTag || "—",
+                        sub: `${topRow?.totalPts ?? 0} PTS`,
+                      },
+                    ].map((kpi) => (
+                      <div
+                        key={kpi.label}
+                        className="bc-chamfer-sm p-5"
+                        style={{
+                          backgroundColor: t.subStyle.backgroundColor,
+                          borderTop: `3px solid ${t.accentHex}`,
+                        }}
+                      >
+                        <p className="bc-hud text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: t.mutedColor }}>
+                          {kpi.label}
+                        </p>
+                        <p className="bc-display mt-1 text-[48px] font-black leading-[0.88]" style={{ color: t.accentHex }}>
+                          {kpi.value}
+                        </p>
+                        {kpi.sub && (
+                          <p className="bc-hud mt-1 text-[11px] font-bold uppercase" style={{ color: t.panelStyle.color }}>
+                            {kpi.sub}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Place vs Elim Stacked Bar Race (Top 6) */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between px-1 bc-hud text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: t.mutedColor }}>
+                      <span>POINTS BREAKDOWN · TOP 6 SQUADS</span>
+                      <span className="flex items-center gap-4">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5" style={{ backgroundColor: t.accentHex }} /> Place Pts
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5" style={{ backgroundColor: t.accentSecondaryHex }} /> Elim Pts
+                        </span>
+                      </span>
+                    </div>
+                    {standings.slice(0, 6).map((row) => {
+                      const placeW = Math.round((row.placementPts / maxPts) * 100);
+                      const killW = Math.round((row.killPts / maxPts) * 100);
+                      return (
+                        <div key={row.teamId} className="grid grid-cols-12 items-center gap-3">
+                          <span className="col-span-3 truncate bc-display text-[22px] font-black leading-none">
+                            #{row.rank} {row.teamName}
+                          </span>
+                          <div className="col-span-7 flex h-6 overflow-hidden" style={{ backgroundColor: t.subStyle.backgroundColor }}>
+                            <div style={{ width: `${placeW}%`, backgroundColor: t.accentHex }} />
+                            <div style={{ width: `${killW}%`, backgroundColor: t.accentSecondaryHex }} />
+                          </div>
+                          <span className="col-span-2 text-right bc-display text-[24px] font-black leading-none" style={{ color: t.panelStyle.color }}>
+                            {row.totalPts} PTS
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                {renderFooterBar("LIVE ANALYTICS • UPDATED AUTOMATICALLY")}
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            17. STREAM OUTRO / GG WP CLOSING SCREEN
+            ============================================================ */}
+        {scene === "ending" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="bc-chamfer w-full max-w-[1180px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 30px 95px rgba(0,0,0,0.78), 0 0 70px ${t.accentHex}44`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon relative overflow-hidden p-10 text-center ${fxCardCls}`} style={plateInner}>
+                <div
+                  aria-hidden="true"
+                  className="bc-display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-[240px] font-black leading-none opacity-[0.05]"
+                  style={{ color: t.accentHex }}
+                >
+                  GG WP
+                </div>
+
+                <div className="relative z-10">
+                  <BrandLogo className="mx-auto h-16 w-16" inverted={!t.isLight} />
+                  <p className="bc-hud mt-4 text-[13px] font-bold uppercase tracking-[0.28em]" style={{ color: t.accentHex }}>
+                    {eventTitle}
+                  </p>
+                  <h1 className="bc-display mt-2 text-[78px] font-black leading-[0.86] drop-shadow">
+                    THANKS FOR WATCHING
+                  </h1>
+
+                  {standings.length > 0 && (
+                    <div className="mx-auto mt-8 grid max-w-[820px] gap-3 sm:grid-cols-3">
+                      {standings.slice(0, 3).map((row) => (
+                        <div
+                          key={row.teamId}
+                          className="bc-chamfer-sm p-4"
+                          style={{
+                            backgroundColor: row.rank === 1 ? t.highlightBg : t.subStyle.backgroundColor,
+                            border: `1px solid ${row.rank === 1 ? t.accentHex : t.dividerColor}`,
+                          }}
+                        >
+                          <p className="bc-hud text-[10px] font-bold uppercase" style={{ color: t.mutedColor }}>
+                            #{row.rank} PLACE
+                          </p>
+                          <p className="bc-display mt-1 truncate text-[26px] font-black leading-none">
+                            {row.teamName}
+                          </p>
+                          <p className="bc-display mt-1 text-[28px] font-black leading-none" style={{ color: t.accentHex }}>
+                            {row.totalPts} PTS
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-4 bc-hud text-[14px] font-bold uppercase tracking-[0.16em]" style={{ color: t.mutedColor }}>
+                    <span>IG: @DRAGONHEXESPORTS</span>
+                    <span style={{ color: t.accentHex }}>•</span>
+                    <span>YT: @DRAGONHEXESPORTS</span>
+                    <span style={{ color: t.accentHex }}>•</span>
+                    <span>CUTTACK, ODISHA</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
         {/* Auto-firing Booyah Toast on live scenes */}
         <AnimatePresence>
           {(scene === "standings" || scene === "rail" || scene === "topbar") && data.booyahBanner && (
