@@ -43,20 +43,20 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="bg-[#fcfbfc] py-16 text-[#18171d]">
+    <div className="bg-[#0c0d14] py-16 text-[#f4f5f8]">
       <div className="mx-auto max-w-[720px] px-4 sm:px-6">
         <div className="dither-brand p-5 sm:p-8">
-          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-[#d1d0d3] bg-[#fcfbfc]">
-            <div className="h-1.5 w-full bg-[#18171d]" />
+          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-white/12 bg-[#0c0d14]">
+            <div className="h-1.5 w-full bg-[#090a10]" />
             <div className="p-8">
-              <p className="type-eyebrow-sm text-[#74717a]">[ CREATE ACCOUNT ]</p>
-              <h1 className="type-h2 mt-2 text-[#18171d]">Player sign up</h1>
-              <p className="mt-2 text-[15px] text-[#74717a]">
+              <p className="type-eyebrow-sm text-[#9aa0b4]">[ CREATE ACCOUNT ]</p>
+              <h1 className="type-h2 mt-2 text-[#f4f5f8]">Player sign up</h1>
+              <p className="mt-2 text-[15px] text-[#9aa0b4]">
                 Enter your real Free Fire IGN and UID for tournament check-in.
               </p>
 
               {error && (
-                <div className="promo-peach-note mt-5 border border-[#e53c97] px-4 py-3 text-[14px] text-[#18171d]">
+                <div className="promo-peach-note mt-5 border border-[#e53c97] px-4 py-3 text-[14px] text-[#f4f5f8]">
                   {error}
                 </div>
               )}
@@ -71,15 +71,15 @@ export default function RegisterPage() {
                 <span>Continue with Google</span>
               </a>
 
-              <div className="my-5 flex items-center gap-3 text-[12px] uppercase text-[#74717a]">
-                <span className="h-px flex-1 bg-[#e8e7eb]" />
+              <div className="my-5 flex items-center gap-3 text-[12px] uppercase text-[#9aa0b4]">
+                <span className="h-px flex-1 bg-[#1b1d2b]" />
                 <span className="font-mono text-[10px]">or create with email</span>
-                <span className="h-px flex-1 bg-[#e8e7eb]" />
+                <span className="h-px flex-1 bg-[#1b1d2b]" />
               </div>
 
               <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-[15px] font-[600] text-[#18171d]">
+                  <label className="mb-2 block text-[15px] font-[600] text-[#f4f5f8]">
                     Full name
                   </label>
                   <input
@@ -92,7 +92,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-[15px] font-[600] text-[#18171d]">
+                  <label className="mb-2 block text-[15px] font-[600] text-[#f4f5f8]">
                     In-Game Name (IGN)
                   </label>
                   <input
@@ -106,7 +106,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-[15px] font-[600] text-[#18171d]">
+                  <label className="mb-2 block text-[15px] font-[600] text-[#f4f5f8]">
                     Free Fire UID (7–14 digits)
                   </label>
                   <input
@@ -121,7 +121,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-[15px] font-[600] text-[#18171d]">
+                  <label className="mb-2 block text-[15px] font-[600] text-[#f4f5f8]">
                     Primary role
                   </label>
                   <select
@@ -138,7 +138,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-[15px] font-[600] text-[#18171d]">
+                  <label className="mb-2 block text-[15px] font-[600] text-[#f4f5f8]">
                     Email address
                   </label>
                   <input
@@ -151,7 +151,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-[15px] font-[600] text-[#18171d]">
+                  <label className="mb-2 block text-[15px] font-[600] text-[#f4f5f8]">
                     Mobile number (10 digits)
                   </label>
                   <input
@@ -168,7 +168,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="mb-2 block text-[15px] font-[600] text-[#18171d]">
+                  <label className="mb-2 block text-[15px] font-[600] text-[#f4f5f8]">
                     Password (minimum 8 characters)
                   </label>
                   <input
@@ -182,13 +182,13 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <p className="mb-4 text-[13px] leading-5 text-[#74717a]">
+                  <p className="mb-4 text-[13px] leading-5 text-[#9aa0b4]">
                     By registering you agree to our{" "}
-                    <Link href="/legal/anti-cheat" className="text-[#7759c2] underline">
+                    <Link href="/legal/anti-cheat" className="text-[#38bdf8] underline">
                       Fair Play Rules
                     </Link>{" "}
                     and{" "}
-                    <Link href="/legal/terms" className="text-[#7759c2] underline">
+                    <Link href="/legal/terms" className="text-[#38bdf8] underline">
                       Terms of Service
                     </Link>
                     .
@@ -196,9 +196,9 @@ export default function RegisterPage() {
                   <button type="submit" disabled={submitting} className="btn-primary w-full">
                     {submitting ? "Creating..." : "Create account"}
                   </button>
-                  <p className="mt-4 text-center text-[14px] text-[#74717a]">
+                  <p className="mt-4 text-center text-[14px] text-[#9aa0b4]">
                     Already registered?{" "}
-                    <Link href="/login" className="text-[#7759c2] underline underline-offset-4">
+                    <Link href="/login" className="text-[#38bdf8] underline underline-offset-4">
                       Sign in
                     </Link>
                   </p>

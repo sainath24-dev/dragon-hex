@@ -143,8 +143,8 @@ export function EasyRegisterModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#18171d]/80 p-3 backdrop-blur-sm sm:p-4">
-      <div className="shadow-spotlight relative max-h-[90dvh] w-full max-w-lg overflow-y-auto border border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d]">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#090a10]/80 p-3 backdrop-blur-sm sm:p-4">
+      <div className="shadow-spotlight relative max-h-[90dvh] w-full max-w-lg overflow-y-auto border border-white/12 bg-[#0c0d14] text-[#f4f5f8]">
         <div
           aria-hidden="true"
           className="h-[3px] w-full"
@@ -152,20 +152,20 @@ export function EasyRegisterModal({
             backgroundImage: "linear-gradient(90deg, #7759c2 0%, #e53c97 50%, #fc6d26 100%)",
           }}
         />
-        <div className="flex items-start justify-between gap-4 border-b border-[#d1d0d3] bg-[#f2f1f5] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-white/12 bg-[#141622] px-6 py-4">
           <div>
-            <p className="font-mono text-[11px] uppercase text-[#74717a]">
+            <p className="font-mono text-[11px] uppercase text-[#9aa0b4]">
               [ QUICK REGISTER · {target.gameMode ? `${target.gameMode} · ` : ""}{target.format} ]
             </p>
-            <h2 className="type-h4 mt-0.5 text-[#18171d]">{target.title}</h2>
+            <h2 className="type-h4 mt-0.5 text-[#f4f5f8]">{target.title}</h2>
             {target.subtitle && (
-              <p className="mt-1 text-[13px] text-[#74717a]">{target.subtitle}</p>
+              <p className="mt-1 text-[13px] text-[#9aa0b4]">{target.subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[4px] border border-[#d1d0d3] bg-[#fcfbfc] p-1.5 text-[#18171d] hover:bg-[#e8e7eb]"
+            className="rounded-[4px] border border-white/12 bg-[#0c0d14] p-1.5 text-[#f4f5f8] hover:bg-[#1b1d2b]"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -175,8 +175,8 @@ export function EasyRegisterModal({
         <div className="p-6">
           {!user ? (
             <div className="space-y-4 py-3 text-center">
-              <Lock className="mx-auto h-8 w-8 text-[#fc6d26]" />
-              <p className="text-[15px] text-[#74717a]">
+              <Lock className="mx-auto h-8 w-8 text-[#ff6a00]" />
+              <p className="text-[15px] text-[#9aa0b4]">
                 Sign in once to confirm your slot in seconds.
               </p>
               <div className="flex justify-center gap-3">
@@ -190,9 +190,9 @@ export function EasyRegisterModal({
             </div>
           ) : done ? (
             <div className="space-y-4 py-4 text-center">
-              <CheckCircle2 className="mx-auto h-10 w-10 text-[#7759c2]" />
-              <h3 className="type-h3 text-[#18171d]">Registration confirmed</h3>
-              <p className="text-[14px] text-[#74717a]">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-[#38bdf8]" />
+              <h3 className="type-h3 text-[#f4f5f8]">Registration confirmed</h3>
+              <p className="text-[14px] text-[#9aa0b4]">
                 Your slot is locked. Room ID &amp; password will be released before match start.
               </p>
               <button type="button" onClick={onClose} className="btn-primary">
@@ -202,32 +202,32 @@ export function EasyRegisterModal({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               {errorMsg && (
-                <div className="promo-peach-note border border-[#e53c97] px-4 py-2.5 text-[13px] text-[#18171d]">
+                <div className="promo-peach-note border border-[#e53c97] px-4 py-2.5 text-[13px] text-[#f4f5f8]">
                   {errorMsg}
                 </div>
               )}
 
               {target.format === "SOLO" ? (
-                <div className="border border-[#d1d0d3] bg-[#f2f1f5] p-4">
-                  <p className="font-mono text-[10px] uppercase text-[#74717a]">
+                <div className="border border-white/12 bg-[#141622] p-4">
+                  <p className="font-mono text-[10px] uppercase text-[#9aa0b4]">
                     [ 1-CLICK SOLO ENTRY ]
                   </p>
-                  <p className="mt-1 text-[18px] font-[660] text-[#18171d]">{user.ign}</p>
-                  <p className="font-mono text-[12px] text-[#74717a]">
+                  <p className="mt-1 text-[18px] font-[660] text-[#f4f5f8]">{user.ign}</p>
+                  <p className="font-mono text-[12px] text-[#9aa0b4]">
                     FF UID: {user.ffUid}
                   </p>
                 </div>
               ) : (
                 <>
                   {/* Mode Switcher */}
-                  <div className="grid grid-cols-2 gap-1 border border-[#d1d0d3] bg-[#e8e7eb] p-1">
+                  <div className="grid grid-cols-2 gap-1 border border-white/12 bg-[#1b1d2b] p-1">
                     <button
                       type="button"
                       onClick={() => setMode("EXISTING")}
                       className={`h-[38px] rounded-[4px] text-[13px] font-[600] transition ${
                         mode === "EXISTING"
-                          ? "bg-[#18171d] text-[#fcfbfc]"
-                          : "text-[#18171d] hover:bg-[#fcfbfc]/60"
+                          ? "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
+                          : "text-[#f4f5f8] hover:bg-[#0c0d14]/60"
                       }`}
                     >
                       My squads ({teams.length})
@@ -237,8 +237,8 @@ export function EasyRegisterModal({
                       onClick={() => setMode("QUICK")}
                       className={`h-[38px] rounded-[4px] text-[13px] font-[600] transition ${
                         mode === "QUICK"
-                          ? "bg-[#18171d] text-[#fcfbfc]"
-                          : "text-[#18171d] hover:bg-[#fcfbfc]/60"
+                          ? "bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white"
+                          : "text-[#f4f5f8] hover:bg-[#0c0d14]/60"
                       }`}
                     >
                       Quick new team
@@ -248,7 +248,7 @@ export function EasyRegisterModal({
                   {mode === "EXISTING" ? (
                     teams.length > 0 ? (
                       <div>
-                        <label className="mb-1.5 block text-[14px] font-[600] text-[#18171d]">
+                        <label className="mb-1.5 block text-[14px] font-[600] text-[#f4f5f8]">
                           Choose squad
                         </label>
                         <select
@@ -264,7 +264,7 @@ export function EasyRegisterModal({
                         </select>
                       </div>
                     ) : (
-                      <div className="border border-[#d1d0d3] bg-[#f2f1f5] p-4 text-[13px] text-[#74717a]">
+                      <div className="border border-white/12 bg-[#141622] p-4 text-[13px] text-[#9aa0b4]">
                         No saved squads yet — switch to <strong>Quick new team</strong> to register
                         right here.
                       </div>
@@ -273,7 +273,7 @@ export function EasyRegisterModal({
                     <div className="space-y-4">
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div className="sm:col-span-2">
-                          <label className="mb-1 block text-[13px] font-[600] text-[#18171d]">
+                          <label className="mb-1 block text-[13px] font-[600] text-[#f4f5f8]">
                             Team name
                           </label>
                           <input
@@ -285,7 +285,7 @@ export function EasyRegisterModal({
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-[13px] font-[600] text-[#18171d]">
+                          <label className="mb-1 block text-[13px] font-[600] text-[#f4f5f8]">
                             Tag (2–4)
                           </label>
                           <input
@@ -299,15 +299,15 @@ export function EasyRegisterModal({
                         </div>
                       </div>
 
-                      <div className="border border-[#e8e7eb] bg-[#f2f1f5] p-3 text-[12px] text-[#74717a]">
-                        <Users className="mr-1.5 inline h-3.5 w-3.5 text-[#fc6d26]" />
-                        Captain added automatically: <strong className="text-[#18171d]">{user.ign}</strong>{" "}
+                      <div className="border border-white/10 bg-[#141622] p-3 text-[12px] text-[#9aa0b4]">
+                        <Users className="mr-1.5 inline h-3.5 w-3.5 text-[#ff6a00]" />
+                        Captain added automatically: <strong className="text-[#f4f5f8]">{user.ign}</strong>{" "}
                         ({user.ffUid})
                       </div>
 
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[13px] font-[600] text-[#18171d]">
+                          <span className="text-[13px] font-[600] text-[#f4f5f8]">
                             Teammates (optional now)
                           </span>
                           {teammates.length < maxTeammates && (
@@ -316,7 +316,7 @@ export function EasyRegisterModal({
                               onClick={() =>
                                 setTeammates((prev) => [...prev, { ign: "", ffUid: "" }])
                               }
-                              className="inline-flex items-center gap-1 text-[12px] font-[600] text-[#7759c2]"
+                              className="inline-flex items-center gap-1 text-[12px] font-[600] text-[#38bdf8]"
                             >
                               <Plus className="h-3.5 w-3.5" /> Add player
                             </button>
@@ -343,7 +343,7 @@ export function EasyRegisterModal({
                                 onClick={() =>
                                   setTeammates((prev) => prev.filter((_, i) => i !== idx))
                                 }
-                                className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[4px] border border-[#d1d0d3] text-[#74717a] hover:text-[#18171d]"
+                                className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[4px] border border-white/12 text-[#9aa0b4] hover:text-white"
                                 aria-label="Remove teammate"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />

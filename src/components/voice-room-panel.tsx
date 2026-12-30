@@ -318,16 +318,16 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
   };
 
   return (
-    <div className="border border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d]">
+    <div className="border border-white/12 bg-[#0c0d14] text-[#f4f5f8]">
       <div ref={audioContainerRef} className="sr-only" aria-hidden="true" />
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d1d0d3] bg-[#f2f1f5] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 bg-[#141622] px-5 py-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <Radio className={`h-4 w-4 ${connected ? "text-[#7759c2] animate-live-dot" : "text-[#fc6d26]"}`} />
-            <h3 className="text-[18px] font-[660] text-[#18171d]">{title}</h3>
+            <Radio className={`h-4 w-4 ${connected ? "text-[#38bdf8] animate-live-dot" : "text-[#ff6a00]"}`} />
+            <h3 className="text-[18px] font-[660] text-[#f4f5f8]">{title}</h3>
             <span className="badge-pill font-mono text-[10px] uppercase">{scope}</span>
           </div>
-          {subtitle && <p className="mt-1 text-[14px] text-[#74717a]">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-[14px] text-[#9aa0b4]">{subtitle}</p>}
         </div>
 
         {!connected ? (
@@ -346,8 +346,8 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
               onClick={toggleMute}
               className={`rounded-[4px] border px-3 py-2 text-xs transition ${
                 muted
-                  ? "border-[#e53c97] bg-[#fcdfd2] text-[#18171d]"
-                  : "border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d] hover:bg-[#e8e7eb]"
+                  ? "border-[#e53c97] bg-[#ff3b1f]/20 text-[#ff8a65]"
+                  : "border-white/12 bg-[#0c0d14] text-[#f4f5f8] hover:bg-[#1b1d2b]"
               }`}
               aria-label={muted ? "Unmute microphone" : "Mute microphone"}
             >
@@ -358,8 +358,8 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
               onClick={toggleDeafen}
               className={`rounded-[4px] border px-3 py-2 text-xs transition ${
                 deafened
-                  ? "border-[#fc6d26] bg-[#fcdfd2] text-[#18171d]"
-                  : "border-[#d1d0d3] bg-[#fcfbfc] text-[#18171d] hover:bg-[#e8e7eb]"
+                  ? "border-[#fc6d26] bg-[#ff3b1f]/20 text-[#ff8a65]"
+                  : "border-white/12 bg-[#0c0d14] text-[#f4f5f8] hover:bg-[#1b1d2b]"
               }`}
               aria-label={deafened ? "Undeafen audio" : "Deafen audio"}
             >
@@ -368,7 +368,7 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
             <button
               type="button"
               onClick={cleanup}
-              className="rounded-[4px] border border-[#18171d] bg-[#18171d] px-3 py-2 text-xs text-[#fcfbfc]"
+              className="rounded-[4px] border border-white/25 bg-[#090a10] px-3 py-2 text-xs text-[#fcfbfc]"
               aria-label="Disconnect voice"
             >
               <PhoneOff className="h-4 w-4" />
@@ -380,25 +380,25 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
       <div className="p-5">
         {connected ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between border border-[#d1d0d3] bg-[#f2f1f5] px-4 py-2.5 text-[12px]">
-              <span className="font-mono uppercase text-[#18171d]">
+            <div className="flex items-center justify-between border border-white/12 bg-[#141622] px-4 py-2.5 text-[12px]">
+              <span className="font-mono uppercase text-[#f4f5f8]">
                 {mode === "livekit" ? "[ CONNECTED ]" : "[ MIC TEST ]"}
               </span>
-              <span className="flex items-center gap-2 font-mono text-[11px] text-[#74717a]">
-                <Volume2 className="h-3.5 w-3.5 text-[#7759c2]" />
+              <span className="flex items-center gap-2 font-mono text-[11px] text-[#9aa0b4]">
+                <Volume2 className="h-3.5 w-3.5 text-[#38bdf8]" />
                 {muted ? "MUTED" : "LIVE MIC"}
               </span>
             </div>
 
             {mode === "preview" && (
               <div className="space-y-1.5">
-                <div className="flex justify-between font-mono text-[11px] uppercase text-[#74717a]">
+                <div className="flex justify-between font-mono text-[11px] uppercase text-[#9aa0b4]">
                   <span>Input Level</span>
                   <span>{muted ? 0 : micLevel}%</span>
                 </div>
-                <div className="h-1.5 w-full bg-[#e8e7eb]">
+                <div className="h-1.5 w-full bg-[#1b1d2b]">
                   <div
-                    className="h-full bg-[#18171d] transition-all duration-75"
+                    className="h-full bg-[#090a10] transition-all duration-75"
                     style={{ width: `${muted ? 0 : micLevel}%` }}
                   />
                 </div>
@@ -412,19 +412,19 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
                   <div
                     key={p.identity}
                     className={`flex items-center justify-between border px-3.5 py-2.5 transition ${
-                      active ? "border-[#7759c2] bg-[#f2f1f5]" : "border-[#e8e7eb] bg-[#fcfbfc]"
+                      active ? "border-[#7759c2] bg-[#141622]" : "border-white/10 bg-[#0c0d14]"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <span
-                        className={`h-2 w-2 rounded-full ${active ? "bg-[#7759c2]" : "bg-[#d1d0d3]"}`}
+                        className={`h-2 w-2 rounded-full ${active ? "bg-[#7759c2]" : "bg-white/10"}`}
                       />
-                      <span className="font-mono text-[12px] text-[#18171d]">{p.name}</span>
+                      <span className="font-mono text-[12px] text-[#f4f5f8]">{p.name}</span>
                     </div>
                     {p.isMuted || (p.identity === user?.id && muted) ? (
                       <MicOff className="h-3.5 w-3.5 text-[#e53c97]" />
                     ) : (
-                      <Mic className="h-3.5 w-3.5 text-[#7759c2]" />
+                      <Mic className="h-3.5 w-3.5 text-[#38bdf8]" />
                     )}
                   </div>
                 );
@@ -435,16 +435,16 @@ export function VoiceRoomPanel({ roomSlug, scope, teamId, title, subtitle }: Voi
               <button
                 type="button"
                 onClick={unlockAudio}
-                className="inline-flex h-[38px] items-center gap-2 rounded-[4px] bg-[#18171d] px-4 text-[13px] font-[600] text-[#fcfbfc]"
+                className="inline-flex h-[38px] items-center gap-2 rounded-[4px] bg-[#090a10] px-4 text-[13px] font-[600] text-[#fcfbfc]"
               >
                 <Volume2 className="h-4 w-4" /> Enable speaker audio
               </button>
             )}
 
-            {statusNote && <p className="text-[13px] text-[#74717a]">{statusNote}</p>}
+            {statusNote && <p className="text-[13px] text-[#9aa0b4]">{statusNote}</p>}
           </div>
         ) : (
-          <p className="text-[14px] leading-[22px] text-[#74717a]">
+          <p className="text-[14px] leading-[22px] text-[#9aa0b4]">
             Click Join voice to talk with your squad.
           </p>
         )}

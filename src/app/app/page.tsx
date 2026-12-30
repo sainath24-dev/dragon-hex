@@ -66,16 +66,16 @@ export default function AppCompanionPage() {
   };
 
   return (
-    <div className="bg-[#fcfbfc] text-[#18171d]">
+    <div className="bg-[#0c0d14] text-[#f4f5f8]">
       {/* Band 1 — Light Header Split */}
-      <section className="border-b border-[#d1d0d3] py-16 sm:py-20">
+      <section className="border-b border-white/12 py-16 sm:py-20">
         <div className="mx-auto grid max-w-[1170px] gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
-            <p className="type-eyebrow text-[#74717a]">[ MOBILE WEB APP ]</p>
-            <h1 className="type-h1 mt-3 text-[#18171d]">
+            <p className="type-eyebrow text-[#9aa0b4]">[ MOBILE WEB APP ]</p>
+            <h1 className="type-h1 mt-3 text-[#f4f5f8]">
               Instant Room ID alerts on your phone.
             </h1>
-            <p className="mt-4 max-w-[540px] text-[18px] leading-[26px] text-[#74717a]">
+            <p className="mt-4 max-w-[540px] text-[18px] leading-[26px] text-[#9aa0b4]">
               Install {SITE_CONFIG.shortName} on your phone for Room ID alerts, chat, and squad voice.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -91,7 +91,7 @@ export default function AppCompanionPage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="border border-[#d1d0d3] bg-[#fcfbfc]">
+            <div className="border border-white/12 bg-[#0c0d14]">
               <div className="dither-card-header flex items-center justify-between px-6 py-5 text-[#fcfbfc]">
                 <Smartphone className="h-7 w-7" strokeWidth={1.75} />
                 <span className="font-mono text-[11px] uppercase tracking-[0.2em]">
@@ -99,18 +99,18 @@ export default function AppCompanionPage() {
                 </span>
               </div>
               <div className="p-6">
-                <p className="type-h4 text-[#18171d]">What you get</p>
-                <ul className="mt-4 space-y-3 text-[14px] text-[#18171d]">
-                  <li className="flex items-center gap-2.5 border-b border-[#e8e7eb] pb-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7759c2]" />
+                <p className="type-h4 text-[#f4f5f8]">What you get</p>
+                <ul className="mt-4 space-y-3 text-[14px] text-[#f4f5f8]">
+                  <li className="flex items-center gap-2.5 border-b border-white/10 pb-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#38bdf8]" />
                     Room ID &amp; password alerts
                   </li>
-                  <li className="flex items-center gap-2.5 border-b border-[#e8e7eb] pb-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7759c2]" />
+                  <li className="flex items-center gap-2.5 border-b border-white/10 pb-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#38bdf8]" />
                     Find Team &amp; Custom IDP chat
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7759c2]" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#38bdf8]" />
                     Duo, Trio &amp; Squad voice rooms
                   </li>
                 </ul>
@@ -121,7 +121,7 @@ export default function AppCompanionPage() {
       </section>
 
       {/* Band 2 — Dark Graphite 3-Step Setup */}
-      <section className="relative bg-[#18171d] py-20 text-[#fcfbfc]">
+      <section className="relative bg-[#090a10] py-20 text-[#fcfbfc]">
         <div className="pointer-events-none absolute right-0 top-0 opacity-85">
           <PixelMosaic variant="dark" align="right" />
         </div>
@@ -149,7 +149,7 @@ export default function AppCompanionPage() {
             ].map((item) => (
               <div
                 key={item.num}
-                className="flex min-h-[200px] flex-col justify-between border border-[#45424d] bg-[#18171d] p-6"
+                className="flex min-h-[200px] flex-col justify-between border border-white/12 bg-[#090a10] p-6"
               >
                 <span className="brand-gradient-text font-mono text-[22px] font-medium">
                   {item.num}
@@ -171,14 +171,14 @@ export default function AppCompanionPage() {
             href={SITE_CONFIG.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="border border-[#d1d0d3] bg-[#fcfbfc] p-8 transition hover:border-[#18171d]"
+            className="border border-white/12 bg-[#0c0d14] p-8 transition hover:border-[#00d2ff]/60"
           >
-            <MessageCircle className="h-6 w-6 text-[#fc6d26]" strokeWidth={1.75} />
-            <h2 className="type-h4 mt-4 text-[#18171d]">Instagram (@dragonhexesports)</h2>
-            <p className="mt-2 text-[14px] leading-[22px] text-[#74717a]">
+            <MessageCircle className="h-6 w-6 text-[#ff6a00]" strokeWidth={1.75} />
+            <h2 className="type-h4 mt-4 text-[#f4f5f8]">Instagram (@dragonhexesports)</h2>
+            <p className="mt-2 text-[14px] leading-[22px] text-[#9aa0b4]">
               Tournament announcements, scrim posters, schedules, and live highlights.
             </p>
-            <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-[500] text-[#7759c2] underline underline-offset-4">
+            <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-[500] text-[#38bdf8] underline underline-offset-4">
               Follow on Instagram <ChevronRight className="h-4 w-4" />
             </span>
           </a>
@@ -187,20 +187,20 @@ export default function AppCompanionPage() {
             href={SITE_CONFIG.youtubeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="border border-[#d1d0d3] bg-[#fcfbfc] p-8 transition hover:border-[#18171d]"
+            className="border border-white/12 bg-[#0c0d14] p-8 transition hover:border-[#00d2ff]/60"
           >
-            <MessageCircle className="h-6 w-6 text-[#fc6d26]" strokeWidth={1.75} />
-            <h2 className="type-h4 mt-4 text-[#18171d]">YouTube (@DragonHexESports)</h2>
-            <p className="mt-2 text-[14px] leading-[22px] text-[#74717a]">
+            <MessageCircle className="h-6 w-6 text-[#ff6a00]" strokeWidth={1.75} />
+            <h2 className="type-h4 mt-4 text-[#f4f5f8]">YouTube (@DragonHexESports)</h2>
+            <p className="mt-2 text-[14px] leading-[22px] text-[#9aa0b4]">
               Watch official DragonHex Esports live streams, finals, and match replays.
             </p>
-            <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-[500] text-[#7759c2] underline underline-offset-4">
+            <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-[500] text-[#38bdf8] underline underline-offset-4">
               Open YouTube <ChevronRight className="h-4 w-4" />
             </span>
           </a>
         </div>
 
-        <div className="flex flex-col justify-between gap-6 bg-[#18171d] p-8 text-[#fcfbfc] md:flex-row md:items-center md:p-10">
+        <div className="flex flex-col justify-between gap-6 bg-[#090a10] p-8 text-[#fcfbfc] md:flex-row md:items-center md:p-10">
           <div>
             <p className="type-eyebrow-sm text-[#a2a1a6]">[ VOICE SERVER ]</p>
             <h2 className="type-h4 mt-2 text-[#fcfbfc]">

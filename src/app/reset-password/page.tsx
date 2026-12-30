@@ -42,23 +42,23 @@ function ResetPasswordForm() {
 
   return (
     <div className="p-6 sm:p-8">
-      <p className="type-eyebrow-sm text-[#74717a]">[ PASSWORD RESET ]</p>
-      <h1 className="type-h2 mt-2 text-[#18171d]">Set new password</h1>
+      <p className="type-eyebrow-sm text-[#9aa0b4]">[ PASSWORD RESET ]</p>
+      <h1 className="type-h2 mt-2 text-[#f4f5f8]">Set new password</h1>
 
       {!token ? (
-        <div className="mt-5 space-y-4 border border-[#e53c97] bg-[#fcdfd2]/40 p-4 text-[14px]">
+        <div className="mt-5 space-y-4 border border-[#e53c97] bg-[#ff3b1f]/20/40 p-4 text-[14px]">
           <p>Missing reset token. Request a new password reset link.</p>
           <Link href="/forgot-password" className="btn-primary w-full">
             Request new link
           </Link>
         </div>
       ) : done ? (
-        <div className="mt-6 space-y-4 border border-[#d1d0d3] bg-[#f2f1f5] p-5 text-center">
-          <CheckCircle2 className="mx-auto h-9 w-9 text-[#7759c2]" />
-          <p className="text-[15px] font-[600] text-[#18171d]">
+        <div className="mt-6 space-y-4 border border-white/12 bg-[#141622] p-5 text-center">
+          <CheckCircle2 className="mx-auto h-9 w-9 text-[#38bdf8]" />
+          <p className="text-[15px] font-[600] text-[#f4f5f8]">
             Password updated successfully
           </p>
-          <p className="text-[13px] text-[#74717a]">
+          <p className="text-[13px] text-[#9aa0b4]">
             All old sessions have been signed out for security.
           </p>
           <Link href="/login" className="btn-primary w-full">
@@ -68,12 +68,12 @@ function ResetPasswordForm() {
       ) : (
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           {error && (
-            <div className="promo-peach-note border border-[#e53c97] px-4 py-3 text-[13px] text-[#18171d]">
+            <div className="promo-peach-note border border-[#e53c97] px-4 py-3 text-[13px] text-[#f4f5f8]">
               {error}
             </div>
           )}
           <div>
-            <label className="mb-2 block text-[14px] font-[600] text-[#18171d]">
+            <label className="mb-2 block text-[14px] font-[600] text-[#f4f5f8]">
               New password (min 8 chars)
             </label>
             <input
@@ -87,7 +87,7 @@ function ResetPasswordForm() {
             />
           </div>
           <div>
-            <label className="mb-2 block text-[14px] font-[600] text-[#18171d]">
+            <label className="mb-2 block text-[14px] font-[600] text-[#f4f5f8]">
               Confirm new password
             </label>
             <input
@@ -111,12 +111,12 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="bg-[#fcfbfc] py-14 text-[#18171d] sm:py-20">
+    <div className="bg-[#0c0d14] py-14 text-[#f4f5f8] sm:py-20">
       <div className="mx-auto max-w-[560px] px-4 sm:px-6">
         <div className="dither-brand p-5 sm:p-8">
-          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-[#d1d0d3] bg-[#fcfbfc]">
-            <div className="h-1.5 w-full bg-[#18171d]" />
-            <Suspense fallback={<div className="p-8 text-[14px] text-[#74717a]">Loading...</div>}>
+          <div className="shadow-form-card relative z-10 overflow-hidden rounded-b-[16px] border border-white/12 bg-[#0c0d14]">
+            <div className="h-1.5 w-full bg-[#090a10]" />
+            <Suspense fallback={<div className="p-8 text-[14px] text-[#9aa0b4]">Loading...</div>}>
               <ResetPasswordForm />
             </Suspense>
           </div>

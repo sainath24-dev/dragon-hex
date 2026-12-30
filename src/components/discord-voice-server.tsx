@@ -655,7 +655,7 @@ export function DiscordVoiceServer() {
 
   if (loading) {
     return (
-      <div className="bg-[#18171d] px-4 py-24 text-center font-mono text-[13px] text-[#a2a1a6]">
+      <div className="bg-[#090a10] px-4 py-24 text-center font-mono text-[13px] text-[#a2a1a6]">
         Loading server...
       </div>
     );
@@ -666,14 +666,14 @@ export function DiscordVoiceServer() {
      ============================================================ */
   if (!user) {
     return (
-      <div className="bg-[#fcfbfc] text-[#18171d]">
-        <section className="border-b border-[#d1d0d3] py-16">
+      <div className="bg-[#0c0d14] text-[#f4f5f8]">
+        <section className="border-b border-white/12 py-16">
           <div className="mx-auto max-w-[1170px] px-4 sm:px-6">
-            <p className="type-eyebrow text-[#74717a]">[ VOICE &amp; CHAT SERVER ]</p>
-            <h1 className="type-h1 mt-3 text-[#18171d]">
+            <p className="type-eyebrow text-[#9aa0b4]">[ VOICE &amp; CHAT SERVER ]</p>
+            <h1 className="type-h1 mt-3 text-[#f4f5f8]">
               {SITE_CONFIG.shortName} Community Server
             </h1>
-            <p className="mt-4 max-w-[620px] text-[18px] leading-[26px] text-[#74717a]">
+            <p className="mt-4 max-w-[620px] text-[18px] leading-[26px] text-[#9aa0b4]">
               Sign in to join voice rooms, chat, and create Duo, Trio, or Squad channels.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -695,13 +695,13 @@ export function DiscordVoiceServer() {
               { tag: "[ VOICE · 24 ]", name: "Find Team Voice", desc: "Open lobby mic channel." },
               { tag: "[ CUSTOM ]", name: "Duo / Trio / Squad", desc: "Create your own limited room." },
             ].map((item) => (
-              <div key={item.name} className="border border-[#d1d0d3] bg-[#f2f1f5] p-6">
-                <p className="flex items-center justify-between font-mono text-[11px] uppercase text-[#74717a]">
+              <div key={item.name} className="border border-white/12 bg-[#141622] p-6">
+                <p className="flex items-center justify-between font-mono text-[11px] uppercase text-[#9aa0b4]">
                   <span>{item.tag}</span>
-                  <Lock className="h-3.5 w-3.5 text-[#fc6d26]" />
+                  <Lock className="h-3.5 w-3.5 text-[#ff6a00]" />
                 </p>
-                <p className="type-h4 mt-3 text-[#18171d]">{item.name}</p>
-                <p className="mt-2 text-[14px] text-[#74717a]">{item.desc}</p>
+                <p className="type-h4 mt-3 text-[#f4f5f8]">{item.name}</p>
+                <p className="mt-2 text-[14px] text-[#9aa0b4]">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -725,7 +725,7 @@ export function DiscordVoiceServer() {
         <div
           className={`flex items-center justify-between rounded-[4px] px-2.5 py-2 text-[14px] transition ${
             active
-              ? "border-l-2 border-[#7225ba] bg-[#3a3a3f] font-[600] text-[#fcfbfc]"
+              ? "border-l-2 border-[#00d2ff] bg-[#1a1c29] font-[600] text-[#fcfbfc]"
               : "text-[#a2a1a6] hover:bg-white/[0.06] hover:text-[#fcfbfc]"
           }`}
         >
@@ -742,7 +742,7 @@ export function DiscordVoiceServer() {
             ) : (
               <Volume2
                 className={`h-4 w-4 shrink-0 ${
-                  isConnectedHere ? "text-[#fc6d26]" : "text-[#a2a1a6]"
+                  isConnectedHere ? "text-[#ff6a00]" : "text-[#a2a1a6]"
                 }`}
               />
             )}
@@ -796,46 +796,46 @@ export function DiscordVoiceServer() {
      SIGNED-IN DISCORD-LAYOUT SERVER IN EXACT GITLAB THEME
      ============================================================ */
   return (
-    <div className="min-h-[calc(100vh-120px)] bg-[#18171d] text-[#fcfbfc]">
+    <div className="min-h-[calc(100vh-120px)] bg-gradient-to-r from-[#ff2a1f] to-[#ff6a00] text-white">
       {/* Hidden container for attached LiveKit remote <audio> tracks */}
       <div ref={audioContainerRef} className="sr-only" aria-hidden="true" />
       {/* Mobile Header */}
-      <div className="flex items-center justify-between border-b border-[#45424d] bg-[#24232a] px-4 py-3 lg:hidden">
+      <div className="flex items-center justify-between border-b border-white/12 bg-[#12131d] px-4 py-3 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileRailOpen((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-[4px] border border-[#45424d] px-3 py-1.5 text-[13px] font-[600]"
+          className="inline-flex items-center gap-2 rounded-[4px] border border-white/12 px-3 py-1.5 text-[13px] font-[600]"
         >
           <Menu className="h-4 w-4" /> Channels
         </button>
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="inline-flex items-center gap-1 rounded-[4px] bg-[#fcfbfc] px-3 py-1.5 text-[13px] font-[660] text-[#18171d]"
+          className="inline-flex items-center gap-1 rounded-[4px] bg-[#0c0d14] px-3 py-1.5 text-[13px] font-[660] text-[#f4f5f8]"
         >
           <Plus className="h-4 w-4" /> New Room
         </button>
       </div>
 
-      <div className="mx-auto grid min-h-[calc(100vh-120px)] max-w-[1440px] border-x border-[#45424d] lg:grid-cols-[270px_1fr]">
+      <div className="mx-auto grid min-h-[calc(100vh-120px)] max-w-[1440px] border-x border-white/12 lg:grid-cols-[270px_1fr]">
         {/* Mobile Drawer Backdrop */}
         {mobileRailOpen && (
           <div
-            className="fixed inset-0 z-[65] bg-[#18171d]/75 backdrop-blur-xs lg:hidden"
+            className="fixed inset-0 z-[65] bg-[#090a10]/75 backdrop-blur-xs lg:hidden"
             onClick={() => setMobileRailOpen(false)}
           />
         )}
 
         {/* LEFT CHANNEL SIDEBAR */}
         <aside
-          className={`flex flex-col justify-between border-r border-[#45424d] bg-[#24232a] ${
+          className={`flex flex-col justify-between border-r border-white/12 bg-[#12131d] ${
             mobileRailOpen
               ? "fixed inset-y-0 left-0 z-[70] flex w-[280px] max-w-[85vw] overflow-y-auto shadow-2xl lg:static lg:z-auto lg:w-auto lg:max-w-none lg:shadow-none"
               : "hidden lg:flex"
           }`}
         >
           <div>
-            <div className="border-b border-[#45424d]">
+            <div className="border-b border-white/12">
               <div
                 aria-hidden="true"
                 className="h-[3px] w-full"
@@ -860,7 +860,7 @@ export function DiscordVoiceServer() {
                       setShowCreate(true);
                     }}
                     title="Create channel"
-                    className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#fcfbfc] text-[#18171d] transition hover:bg-[#e8e7eb]"
+                    className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#0c0d14] text-[#f4f5f8] transition hover:bg-[#1b1d2b]"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -868,7 +868,7 @@ export function DiscordVoiceServer() {
                     type="button"
                     onClick={() => setMobileRailOpen(false)}
                     aria-label="Close channels"
-                    className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#45424d] text-[#a2a1a6] hover:text-[#fcfbfc] lg:hidden"
+                    className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/12 text-[#a2a1a6] hover:text-[#fcfbfc] lg:hidden"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -910,7 +910,7 @@ export function DiscordVoiceServer() {
                   <button
                     type="button"
                     onClick={() => setShowCreate(true)}
-                    className="w-full rounded-[4px] border border-dashed border-[#45424d] px-3 py-3 text-left text-[12px] text-[#a2a1a6] transition hover:border-[#fcfbfc] hover:text-[#fcfbfc]"
+                    className="w-full rounded-[4px] border border-dashed border-white/12 px-3 py-3 text-left text-[12px] text-[#a2a1a6] transition hover:border-[#fcfbfc] hover:text-[#fcfbfc]"
                   >
                     + Create Duo / Trio / Squad room
                   </button>
@@ -920,9 +920,9 @@ export function DiscordVoiceServer() {
           </div>
 
           {/* BOTTOM USER & VOICE DOCK */}
-          <div className="border-t border-[#45424d] bg-[#1e1d24]">
+          <div className="border-t border-white/12 bg-[#1e1d24]">
             {activeVoiceChannel && (
-              <div className="flex items-center justify-between border-b border-[#45424d] px-3.5 py-2.5">
+              <div className="flex items-center justify-between border-b border-white/12 px-3.5 py-2.5">
                 <div className="min-w-0">
                   <p className="font-mono text-[10px] uppercase text-[#fcdfd2]">
                     ● Voice Connected
@@ -944,7 +944,7 @@ export function DiscordVoiceServer() {
 
             <div className="flex items-center justify-between px-3.5 py-3">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#3a3a3f] font-mono text-[12px] font-medium text-[#fcfbfc]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#1a1c29] font-mono text-[12px] font-medium text-[#fcfbfc]">
                   {user.ign.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0">
@@ -959,7 +959,7 @@ export function DiscordVoiceServer() {
                     type="button"
                     onClick={toggleMute}
                     className={`rounded-[4px] p-1.5 ${
-                      muted ? "bg-[#fcdfd2] text-[#18171d]" : "text-[#fcfbfc] hover:bg-[#3a3a3f]"
+                      muted ? "bg-[#ff3b1f]/20 text-[#ff8a65]" : "text-[#fcfbfc] hover:bg-[#1a1c29]"
                     }`}
                     title={muted ? "Unmute" : "Mute"}
                   >
@@ -969,7 +969,7 @@ export function DiscordVoiceServer() {
                     type="button"
                     onClick={toggleDeafen}
                     className={`rounded-[4px] p-1.5 ${
-                      deafened ? "bg-[#fcdfd2] text-[#18171d]" : "text-[#fcfbfc] hover:bg-[#3a3a3f]"
+                      deafened ? "bg-[#ff3b1f]/20 text-[#ff8a65]" : "text-[#fcfbfc] hover:bg-[#1a1c29]"
                     }`}
                     title={deafened ? "Undeafen" : "Deafen"}
                   >
@@ -983,19 +983,19 @@ export function DiscordVoiceServer() {
 
         {/* CENTER STAGE + CHANNEL CHAT */}
         {selectedChannel ? (
-          <div className="flex min-h-[calc(100vh-120px)] flex-col bg-[#18171d]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#45424d] bg-[#212028] px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-h-[calc(100vh-120px)] flex-col bg-[#090a10]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 bg-[#212028] px-4 py-3 sm:px-6 sm:py-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
                   {selectedChannel.kind === "TEXT" ? (
-                    <Hash className="h-5 w-5 text-[#fc6d26]" />
+                    <Hash className="h-5 w-5 text-[#ff6a00]" />
                   ) : (
-                    <Volume2 className="h-5 w-5 text-[#fc6d26]" />
+                    <Volume2 className="h-5 w-5 text-[#ff6a00]" />
                   )}
                   <h1 className="truncate text-[20px] font-[660] text-[#fcfbfc]">
                     {selectedChannel.name}
                   </h1>
-                  <span className="border border-[#45424d] bg-[#18171d] px-2 py-0.5 font-mono text-[10px] uppercase text-[#fcdfd2]">
+                  <span className="border border-white/12 bg-[#090a10] px-2 py-0.5 font-mono text-[10px] uppercase text-[#fcdfd2]">
                     {selectedChannel.preset}
                   </span>
                   {selectedChannel.kind === "VOICE" && (
@@ -1047,7 +1047,7 @@ export function DiscordVoiceServer() {
               }`}
             >
               {selectedChannel.kind === "VOICE" && (
-                <div className="flex flex-col justify-between border-b border-[#45424d] p-4 sm:p-6 xl:col-span-7 xl:border-b-0 xl:border-r">
+                <div className="flex flex-col justify-between border-b border-white/12 p-4 sm:p-6 xl:col-span-7 xl:border-b-0 xl:border-r">
                   <div>
                     <div className="mb-4 flex items-center justify-between font-mono text-[11px] uppercase text-[#a2a1a6]">
                       <span>
@@ -1072,13 +1072,13 @@ export function DiscordVoiceServer() {
                             key={p.userId}
                             className={`flex flex-col items-center justify-center border p-6 text-center transition ${
                               speaking
-                                ? "border-[#7759c2] bg-[#3a3a3f]"
-                                : "border-[#45424d] bg-[#24232a]"
+                                ? "border-[#7759c2] bg-[#1a1c29]"
+                                : "border-white/12 bg-[#12131d]"
                             }`}
                           >
                             <div
                               className={`flex h-14 w-14 items-center justify-center font-mono text-[18px] font-medium text-[#fcfbfc] ${
-                                speaking ? "border-2 border-[#7759c2] bg-[#18171d]" : "bg-[#3a3a3f]"
+                                speaking ? "border-2 border-[#7759c2] bg-[#090a10]" : "bg-[#1a1c29]"
                               }`}
                             >
                               {p.ign.slice(0, 2).toUpperCase()}
@@ -1102,7 +1102,7 @@ export function DiscordVoiceServer() {
                       }).map((_, i) => (
                         <div
                           key={`empty-${i}`}
-                          className="flex min-h-[146px] flex-col items-center justify-center border border-dashed border-[#45424d] bg-[#18171d] text-[12px] text-[#a2a1a6]"
+                          className="flex min-h-[146px] flex-col items-center justify-center border border-dashed border-white/12 bg-[#090a10] text-[12px] text-[#a2a1a6]"
                         >
                           Open slot
                         </div>
@@ -1110,14 +1110,14 @@ export function DiscordVoiceServer() {
                     </div>
                   </div>
 
-                  <div className="mt-6 space-y-3 border-t border-[#45424d] pt-5">
+                  <div className="mt-6 space-y-3 border-t border-white/12 pt-5">
                     {activeVoiceId === selectedChannel.id && voiceMode === "preview" && (
                       <div className="space-y-1">
                         <div className="flex justify-between font-mono text-[10px] uppercase text-[#a2a1a6]">
                           <span>Mic input level</span>
                           <span>{muted ? 0 : micLevel}%</span>
                         </div>
-                        <div className="h-1.5 w-full bg-[#3a3a3f]">
+                        <div className="h-1.5 w-full bg-[#1a1c29]">
                           <div
                             className="h-full bg-[#7759c2] transition-all duration-75"
                             style={{ width: `${muted ? 0 : micLevel}%` }}
@@ -1134,7 +1134,7 @@ export function DiscordVoiceServer() {
                       <button
                         type="button"
                         onClick={unlockAudio}
-                        className="inline-flex h-[40px] items-center gap-2 rounded-[4px] bg-[#fcdfd2] px-4 text-[13px] font-[660] text-[#18171d]"
+                        className="inline-flex h-[40px] items-center gap-2 rounded-[4px] bg-[#ff3b1f]/20 px-4 text-[13px] font-[660] text-[#f4f5f8]"
                       >
                         <Volume2 className="h-4 w-4" /> Enable speaker audio
                       </button>
@@ -1149,8 +1149,8 @@ export function DiscordVoiceServer() {
                           onClick={toggleMute}
                           className={`inline-flex h-[40px] items-center gap-2 rounded-[4px] px-4 text-[13px] font-[600] ${
                             muted
-                              ? "bg-[#fcdfd2] text-[#18171d]"
-                              : "border border-[#45424d] bg-[#24232a] text-[#fcfbfc]"
+                              ? "bg-[#ff3b1f]/20 text-[#ff8a65]"
+                              : "border border-white/12 bg-[#12131d] text-[#fcfbfc]"
                           }`}
                         >
                           {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -1161,8 +1161,8 @@ export function DiscordVoiceServer() {
                           onClick={toggleDeafen}
                           className={`inline-flex h-[40px] items-center gap-2 rounded-[4px] px-4 text-[13px] font-[600] ${
                             deafened
-                              ? "bg-[#fcdfd2] text-[#18171d]"
-                              : "border border-[#45424d] bg-[#24232a] text-[#fcfbfc]"
+                              ? "bg-[#ff3b1f]/20 text-[#ff8a65]"
+                              : "border border-white/12 bg-[#12131d] text-[#fcfbfc]"
                           }`}
                         >
                           {deafened ? (
@@ -1191,8 +1191,8 @@ export function DiscordVoiceServer() {
                 }`}
               >
                 {selectedChannel.kind === "VOICE" && (
-                  <div className="flex items-center gap-2 border-b border-[#45424d] bg-[#212028] px-4 py-2.5 font-mono text-[11px] uppercase text-[#a2a1a6]">
-                    <MessageSquare className="h-3.5 w-3.5 text-[#fc6d26]" />
+                  <div className="flex items-center gap-2 border-b border-white/12 bg-[#212028] px-4 py-2.5 font-mono text-[11px] uppercase text-[#a2a1a6]">
+                    <MessageSquare className="h-3.5 w-3.5 text-[#ff6a00]" />
                     Room Chat — paste Room ID / UID
                   </div>
                 )}
@@ -1205,7 +1205,7 @@ export function DiscordVoiceServer() {
                       m.senderRole === "SCORER";
                     return (
                       <div key={m.id} className="flex items-start gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#3a3a3f] font-mono text-[11px] font-medium text-[#fcfbfc]">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#1a1c29] font-mono text-[11px] font-medium text-[#fcfbfc]">
                           {m.senderIgn.slice(0, 2).toUpperCase()}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -1214,7 +1214,7 @@ export function DiscordVoiceServer() {
                               {m.senderIgn}
                             </span>
                             {isHost && (
-                              <span className="bg-[#fcdfd2] px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#18171d]">
+                              <span className="bg-[#ff3b1f]/20 px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#f4f5f8]">
                                 ADMIN
                               </span>
                             )}
@@ -1248,7 +1248,7 @@ export function DiscordVoiceServer() {
 
                 <form
                   onSubmit={handleSendMessage}
-                  className="flex gap-2 border-t border-[#45424d] bg-[#212028] p-4"
+                  className="flex gap-2 border-t border-white/12 bg-[#212028] p-4"
                 >
                   <input
                     type="text"
@@ -1256,7 +1256,7 @@ export function DiscordVoiceServer() {
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder={`Message ${selectedChannel.kind === "TEXT" ? "#" : ""}${selectedChannel.name}...`}
-                    className="h-[44px] flex-1 rounded-[4px] border border-[#45424d] bg-[#18171d] px-3.5 text-[14px] text-[#fcfbfc] placeholder:text-[#a2a1a6] focus:border-[#7759c2] focus:outline-none"
+                    className="h-[44px] flex-1 rounded-[4px] border border-white/12 bg-[#090a10] px-3.5 text-[14px] text-[#fcfbfc] placeholder:text-[#a2a1a6] focus:border-[#7759c2] focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -1279,9 +1279,9 @@ export function DiscordVoiceServer() {
 
       {/* CREATE CUSTOM CHANNEL MODAL */}
       {showCreate && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#18171d]/80 p-3 backdrop-blur-sm sm:p-4">
-          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto border border-[#45424d] bg-[#24232a] text-[#fcfbfc]">
-            <div className="flex items-center justify-between border-b border-[#45424d] px-6 py-4">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#090a10]/80 p-3 backdrop-blur-sm sm:p-4">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto border border-white/12 bg-[#12131d] text-[#fcfbfc]">
+            <div className="flex items-center justify-between border-b border-white/12 px-6 py-4">
               <div>
                 <p className="font-mono text-[10px] uppercase text-[#a2a1a6]">[ NEW CHANNEL ]</p>
                 <h2 className="text-[20px] font-[660]">Create your own room</h2>
@@ -1289,7 +1289,7 @@ export function DiscordVoiceServer() {
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="rounded-[4px] border border-[#45424d] p-1.5 text-[#a2a1a6] hover:text-[#fcfbfc]"
+                className="rounded-[4px] border border-white/12 p-1.5 text-[#a2a1a6] hover:text-[#fcfbfc]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1308,8 +1308,8 @@ export function DiscordVoiceServer() {
                       onClick={() => setNewKind(k)}
                       className={`flex h-[42px] items-center justify-center gap-2 rounded-[4px] text-[13px] font-[600] ${
                         newKind === k
-                          ? "bg-[#fcfbfc] text-[#18171d]"
-                          : "border border-[#45424d] bg-[#18171d] text-[#a2a1a6]"
+                          ? "bg-[#0c0d14] text-[#f4f5f8]"
+                          : "border border-white/12 bg-[#090a10] text-[#a2a1a6]"
                       }`}
                     >
                       {k === "VOICE" ? <Volume2 className="h-4 w-4" /> : <Hash className="h-4 w-4" />}
@@ -1334,8 +1334,8 @@ export function DiscordVoiceServer() {
                       }}
                       className={`h-[38px] rounded-[4px] font-mono text-[11px] font-medium ${
                         newPreset === p
-                          ? "bg-[#fcfbfc] text-[#18171d]"
-                          : "border border-[#45424d] bg-[#18171d] text-[#a2a1a6]"
+                          ? "bg-[#0c0d14] text-[#f4f5f8]"
+                          : "border border-white/12 bg-[#090a10] text-[#a2a1a6]"
                       }`}
                     >
                       {p}
@@ -1355,7 +1355,7 @@ export function DiscordVoiceServer() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="e.g. BR Rank Push Squad"
-                  className="h-[44px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3.5 text-[14px] text-[#fcfbfc] focus:border-[#7759c2] focus:outline-none"
+                  className="h-[44px] w-full rounded-[4px] border border-white/12 bg-[#090a10] px-3.5 text-[14px] text-[#fcfbfc] focus:border-[#7759c2] focus:outline-none"
                 />
               </div>
 
@@ -1385,7 +1385,7 @@ export function DiscordVoiceServer() {
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="e.g. Need 1 sniper for evening scrims"
-                  className="h-[42px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3.5 text-[13px] text-[#fcfbfc] focus:border-[#7759c2] focus:outline-none"
+                  className="h-[42px] w-full rounded-[4px] border border-white/12 bg-[#090a10] px-3.5 text-[13px] text-[#fcfbfc] focus:border-[#7759c2] focus:outline-none"
                 />
               </div>
 

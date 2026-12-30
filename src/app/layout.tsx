@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { MotionConfig } from "framer-motion";
+import { TopScrollRail } from "@/components/aaa-fx";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
@@ -9,7 +10,7 @@ import { formatSafeJsonLd } from "@/lib/security";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#18171d",
+  themeColor: "#08080c",
   width: "device-width",
   initialScale: 1,
 };
@@ -70,13 +71,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#fcfbfc] text-[#18171d] antialiased">
+      <body className="min-h-screen bg-[#08080c] text-[#f4f5f8] antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: formatSafeJsonLd(orgJsonLd) }}
         />
         <MotionConfig reducedMotion="user">
           <AppProviders>
+            <TopScrollRail />
             <AnnouncementBar />
             <Navbar />
             <main className="min-h-[calc(100vh-4rem)]">{children}</main>

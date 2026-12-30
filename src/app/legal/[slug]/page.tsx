@@ -127,29 +127,29 @@ export default async function LegalPage({
   if (!doc) notFound();
 
   return (
-    <div className="bg-[#fcfbfc] text-[#18171d]">
-      <section className="border-b border-[#d1d0d3] bg-[#fcfbfc] py-16">
+    <div className="bg-[#0c0d14] text-[#f4f5f8]">
+      <section className="border-b border-white/12 bg-[#0c0d14] py-16">
         <div className="mx-auto max-w-[920px] px-4 sm:px-6">
-          <p className="type-eyebrow text-[#74717a]">[ LEGAL · UPDATED {doc.updated} ]</p>
-          <h1 className="type-h1 mt-3 text-[#18171d]">{doc.title}</h1>
-          <p className="mt-4 text-[18px] leading-[26px] text-[#74717a]">{doc.summary}</p>
+          <p className="type-eyebrow text-[#9aa0b4]">[ LEGAL · UPDATED {doc.updated} ]</p>
+          <h1 className="type-h1 mt-3 text-[#f4f5f8]">{doc.title}</h1>
+          <p className="mt-4 text-[18px] leading-[26px] text-[#9aa0b4]">{doc.summary}</p>
         </div>
       </section>
 
       <div className="mx-auto max-w-[920px] px-4 py-14 sm:px-6">
-        <div className="divide-y divide-[#d1d0d3] border-y border-[#d1d0d3]">
+        <div className="divide-y divide-[#d1d0d3] border-y border-white/12">
           {doc.sections.map((s) => (
             <section key={s.heading} className="py-8">
-              <h2 className="type-h4 text-[#18171d]">{s.heading}</h2>
-              <p className="mt-3 text-[15px] leading-[24px] text-[#74717a]">{s.body}</p>
+              <h2 className="type-h4 text-[#f4f5f8]">{s.heading}</h2>
+              <p className="mt-3 text-[15px] leading-[24px] text-[#9aa0b4]">{s.body}</p>
             </section>
           ))}
         </div>
 
-        <div className="mt-10 border border-[#d1d0d3] bg-[#f2f1f5] p-6 text-[13px] leading-6 text-[#74717a]">
+        <div className="mt-10 border border-white/12 bg-[#141622] p-6 text-[13px] leading-6 text-[#9aa0b4]">
           Template notice: Have a qualified advocate and Chartered Accountant review and finalize
           these documents with your organization details before public launch.{" "}
-          <Link href="/" className="text-[#7759c2] underline underline-offset-4">
+          <Link href="/" className="text-[#38bdf8] underline underline-offset-4">
             Return home
           </Link>
         </div>

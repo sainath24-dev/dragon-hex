@@ -57,7 +57,7 @@ export default function ReportPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1170px] px-4 py-20 text-[14px] text-[#74717a] sm:px-6">
+      <div className="mx-auto max-w-[1170px] px-4 py-20 text-[14px] text-[#9aa0b4] sm:px-6">
         Loading...
       </div>
     );
@@ -66,9 +66,9 @@ export default function ReportPage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-4 py-24 text-center">
-        <ShieldCheck className="mx-auto h-10 w-10 text-[#fc6d26]" />
-        <h1 className="type-h2 mt-4 text-[#18171d]">Sign in to report</h1>
-        <p className="mt-3 text-[15px] text-[#74717a]">
+        <ShieldCheck className="mx-auto h-10 w-10 text-[#ff6a00]" />
+        <h1 className="type-h2 mt-4 text-[#f4f5f8]">Sign in to report</h1>
+        <p className="mt-3 text-[15px] text-[#9aa0b4]">
           Sign in so our hosts can verify your report and reply with updates.
         </p>
         <Link href="/login" className="btn-primary mt-6">
@@ -79,12 +79,12 @@ export default function ReportPage() {
   }
 
   return (
-    <div className="bg-[#fcfbfc] text-[#18171d]">
-      <section className="border-b border-[#d1d0d3] py-14">
+    <div className="bg-[#0c0d14] text-[#f4f5f8]">
+      <section className="border-b border-white/12 py-14">
         <div className="mx-auto max-w-[1170px] px-4 sm:px-6">
-          <p className="type-eyebrow text-[#74717a]">[ SUPPORT ]</p>
-          <h1 className="type-h1 mt-2 text-[#18171d]">Report an issue</h1>
-          <p className="mt-3 max-w-[540px] text-[17px] text-[#74717a]">
+          <p className="type-eyebrow text-[#9aa0b4]">[ SUPPORT ]</p>
+          <h1 className="type-h1 mt-2 text-[#f4f5f8]">Report an issue</h1>
+          <p className="mt-3 max-w-[540px] text-[17px] text-[#9aa0b4]">
             Report hackers, emulators, or wrong match scores with a video link.
           </p>
         </div>
@@ -93,10 +93,10 @@ export default function ReportPage() {
       <div className="mx-auto grid max-w-[1170px] gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12">
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 border border-[#d1d0d3] bg-[#fcfbfc] p-6 lg:col-span-6"
+          className="space-y-4 border border-white/12 bg-[#0c0d14] p-6 lg:col-span-6"
         >
-          <h2 className="type-h4 flex items-center gap-2 text-[#18171d]">
-            <Flag className="h-5 w-5 text-[#fc6d26]" /> Submit report
+          <h2 className="type-h4 flex items-center gap-2 text-[#f4f5f8]">
+            <Flag className="h-5 w-5 text-[#ff6a00]" /> Submit report
           </h2>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -168,7 +168,7 @@ export default function ReportPage() {
               value={details}
               onChange={(e) => setDetails(e.target.value)}
               placeholder="Explain what happened and the match time."
-              className="w-full rounded-[4px] border border-[#18171d] bg-white px-3.5 py-2.5 text-[14px] text-[#18171d] focus:outline-2 focus:outline-[#7759c2]"
+              className="w-full rounded-[4px] border border-white/25 bg-[#12131d] px-3.5 py-2.5 text-[14px] text-[#f4f5f8] focus:outline-2 focus:outline-[#7759c2]"
             />
           </div>
 
@@ -178,29 +178,29 @@ export default function ReportPage() {
         </form>
 
         <div className="space-y-4 lg:col-span-6">
-          <h2 className="type-h4 text-[#18171d]">My reports ({reports.length})</h2>
+          <h2 className="type-h4 text-[#f4f5f8]">My reports ({reports.length})</h2>
           {reports.length > 0 ? (
-            <div className="divide-y divide-[#d1d0d3] border border-[#d1d0d3] bg-[#fcfbfc]">
+            <div className="divide-y divide-[#d1d0d3] border border-white/12 bg-[#0c0d14]">
               {reports.map((r) => (
                 <div key={r.id} className="space-y-1.5 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] uppercase text-[#74717a]">
+                    <span className="font-mono text-[10px] uppercase text-[#9aa0b4]">
                       [ {r.type} · {r.eventName} ]
                     </span>
                     <span
                       className={`px-2 py-0.5 font-mono text-[10px] uppercase ${
                         r.status === "RESOLVED"
-                          ? "bg-[#fcdfd2] text-[#18171d]"
-                          : "bg-[#f2f1f5] text-[#18171d]"
+                          ? "bg-[#ff3b1f]/20 text-[#ff8a65]"
+                          : "bg-[#141622] text-[#f4f5f8]"
                       }`}
                     >
                       {r.status}
                     </span>
                   </div>
-                  <p className="text-[15px] font-[660] text-[#18171d]">{r.subject}</p>
-                  <p className="text-[13px] text-[#74717a]">{r.details}</p>
+                  <p className="text-[15px] font-[660] text-[#f4f5f8]">{r.subject}</p>
+                  <p className="text-[13px] text-[#9aa0b4]">{r.details}</p>
                   {r.adminNote && (
-                    <p className="border-l-2 border-[#7759c2] bg-[#f2f1f5] px-3 py-2 text-[12px] text-[#18171d]">
+                    <p className="border-l-2 border-[#7759c2] bg-[#141622] px-3 py-2 text-[12px] text-[#f4f5f8]">
                       <strong>Reply:</strong> {r.adminNote}
                     </p>
                   )}
@@ -208,7 +208,7 @@ export default function ReportPage() {
               ))}
             </div>
           ) : (
-            <div className="border border-[#d1d0d3] bg-[#f2f1f5] p-8 text-center text-[14px] text-[#74717a]">
+            <div className="border border-white/12 bg-[#141622] p-8 text-center text-[14px] text-[#9aa0b4]">
               No reports submitted yet.
             </div>
           )}
