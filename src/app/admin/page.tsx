@@ -37,6 +37,8 @@ import { FREE_FIRE_MAPS } from "@/lib/site-config";
 import type { NormalizedLobby } from "@/lib/lobbies";
 import type {
   AuditLog,
+  DisputeReport,
+  DisputeStatus,
   PovSubmission,
   PublicUser,
   StandingRow,
@@ -59,6 +61,7 @@ interface AdminOverviewData {
   teams: Team[];
   players: PublicUser[];
   povSubmissions?: PovSubmission[];
+  disputes?: DisputeReport[];
   scrimSlots?: NormalizedLobby[];
   voiceChannels?: VoiceChannel[];
   auditLogs: AuditLog[];
@@ -79,6 +82,9 @@ type TournamentFormState = {
   maxSlots: number;
   maps: string[];
   coverImage: string;
+  stage: NonNullable<Tournament["stage"]>;
+  qualifyTopN: number;
+  rushTargetPts: number;
 };
 
 const EMPTY_TOURNAMENT_FORM: TournamentFormState = {
@@ -92,11 +98,14 @@ const EMPTY_TOURNAMENT_FORM: TournamentFormState = {
   maxSlots: 12,
   maps: ["Bermuda", "Purgatory", "Kalahari"],
   coverImage: "",
+  stage: "OPEN",
+  qualifyTopN: 0,
+  rushTargetPts: 0,
 };
 
 type SectionKey = "LIVE" | "TOURNAMENTS" | "LOBBIES" | "OVERLAYS" | "MANAGE";
 type LiveSubTab = "SCORING" | "ROOM" | "STANDINGS" | "COMMS";
-type ManageSubTab = "PLAYERS" | "VOICE" | "POV" | "AUDIT";
+type ManageSubTab = "PLAYERS" | "VOICE" | "POV" | "REPORTS" | "AUDIT";
 
 export default function AdminPage() {
   const { user, loading, pushToast } = useAuth();
@@ -134,6 +143,10 @@ export default function AdminPage() {
   const [confirmDeleteVoiceId, setConfirmDeleteVoiceId] = useState<string | null>(null);
   const [povFilter, setPovFilter] = useState<"ALL" | "PENDING" | "VERIFIED" | "FLAGGED">("ALL");
   const [auditQuery, setAuditQuery] = useState("");
+  const [disputeFilter, setDisputeFilter] = useState<"ALL" | DisputeStatus>("ALL");
+  const [advanceTopN, setAdvanceTopN] = useState(4);
+  const [advanceStage, setAdvanceStage] = useState<"SEMIS" | "FINALS">("FINALS");
+  const [advancing, setAdvancing] = useState(false);
 
   const isStaff =
     user?.role === "ADMIN" || user?.role === "SUPER_ADMIN" || user?.role === "SCORER";
@@ -403,6 +416,9 @@ export default function AdminPage() {
       maxSlots: t.maxSlots,
       maps: t.maps.length > 0 ? t.maps : ["Bermuda", "Purgatory", "Kalahari"],
       coverImage: t.coverImage || "",
+      stage: t.stage || "OPEN",
+      qualifyTopN: t.qualifyTopN ?? 0,
+      rushTargetPts: t.rushTargetPts ?? 0,
     });
     setTrnModalOpen(true);
   };
@@ -422,6 +438,9 @@ export default function AdminPage() {
       maxSlots: Number(trnForm.maxSlots),
       maps: trnForm.maps,
       coverImage: trnForm.coverImage.trim(),
+      stage: trnForm.stage,
+      qualifyTopN: Number(trnForm.qualifyTopN) || 0,
+      rushTargetPts: Number(trnForm.rushTargetPts) || 0,
     };
 
     const res = editingTrnSlug
@@ -522,6 +541,50 @@ export default function AdminPage() {
     pushToast({ tone: "success", title: `POV marked ${status}` });
     loadOverview();
   };
+
+  const handleAdvanceStage = async () => {
+    if (!activeTournament) return;
+    setAdvancing(true);
+    const res = await apiFetch<{ tournament: Tournament; promotedCount: number }>(
+      `/api/tournaments/${encodeURIComponent(activeTournament.slug)}/advance`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          nextStage: advanceStage,
+          topN: Number(advanceTopN) || 4,
+        }),
+      }
+    );
+    setAdvancing(false);
+    if (!res.ok) {
+      pushToast({ tone: "error", title: "Could not advance", detail: res.data.error });
+      return;
+    }
+    pushToast({
+      tone: "success",
+      title: `Created ${advanceStage === "SEMIS" ? "Semis" : "Grand Finals"}`,
+      detail: `Advanced top ${res.data.promotedCount} squads.`,
+    });
+    loadOverview(res.data.tournament.slug);
+  };
+
+  const handleDisputeAction = async (id: string, status: DisputeStatus) => {
+    const res = await apiFetch(`/api/disputes/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+    if (!res.ok) {
+      pushToast({ tone: "error", title: "Update failed", detail: res.data.error });
+      return;
+    }
+    pushToast({ tone: "success", title: `Report marked ${status}` });
+    loadOverview();
+  };
+
+  const openDisputesCount = (data?.disputes ?? []).filter((d) => d.status === "OPEN").length;
+  const filteredDisputes = (data?.disputes ?? []).filter((d) =>
+    disputeFilter === "ALL" ? true : d.status === disputeFilter
+  );
 
   const filteredPlayers = (data?.players ?? []).filter((p) => {
     if (playerFilter === "VERIFIED" && (!p.verified || p.banned)) return false;
@@ -1119,50 +1182,111 @@ export default function AdminPage() {
 
                   {/* SUB: STANDINGS */}
                   {liveSub === "STANDINGS" && (
-                    <div className="overflow-x-auto border border-[#45424d] bg-[#24232a]">
-                      {activeTournament.standings.length > 0 ? (
-                        <table className="w-full min-w-[480px] text-left text-[13px]">
-                          <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase text-[#a2a1a6]">
-                            <tr>
-                              <th className="px-4 py-3">#</th>
-                              <th className="px-3 py-3">Squad</th>
-                              <th className="px-3 py-3 text-center">M</th>
-                              <th className="px-3 py-3 text-center">Booyah</th>
-                              <th className="px-3 py-3 text-center">Kills</th>
-                              <th className="px-4 py-3 text-right">Total</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-[#45424d]/70 font-mono tabular-nums">
-                            {activeTournament.standings.map((row) => (
-                              <tr key={row.teamId}>
-                                <td className="px-4 py-3 text-[#fcdfd2]">{row.rank}</td>
-                                <td className="px-3 py-3 font-sans font-[600] text-[#fcfbfc]">
-                                  {row.teamName}{" "}
-                                  <span className="font-mono text-[10px] font-normal text-[#a2a1a6]">
-                                    [{row.teamTag}]
-                                  </span>
-                                </td>
-                                <td className="px-3 py-3 text-center text-[#a2a1a6]">
-                                  {row.matchesPlayed}
-                                </td>
-                                <td className="px-3 py-3 text-center text-[#fc6d26]">
-                                  {row.booyahs}
-                                </td>
-                                <td className="px-3 py-3 text-center text-[#a2a1a6]">
-                                  {row.killPts}
-                                </td>
-                                <td className="px-4 py-3 text-right text-[16px] font-medium text-[#fcfbfc]">
-                                  {row.totalPts}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      ) : (
-                        <p className="p-10 text-center text-[13px] text-[#a2a1a6]">
-                          No matches scored yet.
-                        </p>
+                    <div className="space-y-4">
+                      {isAdmin && activeTournament.standings.length > 0 && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 border border-[#45424d] bg-[#24232a] p-4">
+                          <div>
+                            <p className="font-mono text-[10px] uppercase text-[#fcdfd2]">
+                              [ STAGE ADVANCE ]
+                            </p>
+                            <p className="mt-0.5 text-[13px] text-[#fcfbfc]">
+                              Promote top squads into a new Semis or Grand Finals lobby.
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="number"
+                              min={1}
+                              max={24}
+                              value={advanceTopN}
+                              onChange={(e) => setAdvanceTopN(Number(e.target.value))}
+                              className="h-[36px] w-16 rounded-[4px] border border-[#45424d] bg-[#18171d] px-2 text-center font-mono text-[12px] text-[#fcfbfc]"
+                              aria-label="Top N squads"
+                            />
+                            <select
+                              value={advanceStage}
+                              onChange={(e) =>
+                                setAdvanceStage(e.target.value as "SEMIS" | "FINALS")
+                              }
+                              className="h-[36px] rounded-[4px] border border-[#45424d] bg-[#18171d] px-2.5 font-mono text-[11px] text-[#fcfbfc]"
+                            >
+                              <option value="SEMIS">Semis</option>
+                              <option value="FINALS">Grand Finals</option>
+                            </select>
+                            <button
+                              type="button"
+                              disabled={advancing}
+                              onClick={handleAdvanceStage}
+                              className="h-[36px] rounded-[4px] bg-[#fcfbfc] px-3.5 text-[12px] font-[660] text-[#18171d] disabled:opacity-50"
+                            >
+                              {advancing ? "Advancing..." : `Advance top ${advanceTopN}`}
+                            </button>
+                          </div>
+                        </div>
                       )}
+                      <div className="overflow-x-auto border border-[#45424d] bg-[#24232a]">
+                        {activeTournament.standings.length > 0 ? (
+                          <table className="w-full min-w-[480px] text-left text-[13px]">
+                            <thead className="border-b border-[#45424d] bg-[#212028] font-mono text-[10px] uppercase text-[#a2a1a6]">
+                              <tr>
+                                <th className="px-4 py-3">#</th>
+                                <th className="px-3 py-3">Squad</th>
+                                <th className="px-3 py-3 text-center">M</th>
+                                <th className="px-3 py-3 text-center">Booyah</th>
+                                <th className="px-3 py-3 text-center">Kills</th>
+                                <th className="px-4 py-3 text-right">Total</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#45424d]/70 font-mono tabular-nums">
+                              {activeTournament.standings.map((row) => {
+                                const isQ =
+                                  (activeTournament.qualifyTopN ?? 0) > 0 &&
+                                  row.rank <= (activeTournament.qualifyTopN ?? 0);
+                                const rushHit =
+                                  (activeTournament.rushTargetPts ?? 0) > 0 &&
+                                  row.totalPts >= (activeTournament.rushTargetPts ?? 0);
+                                return (
+                                  <tr key={row.teamId}>
+                                    <td className="px-4 py-3 text-[#fcdfd2]">{row.rank}</td>
+                                    <td className="px-3 py-3 font-sans font-[600] text-[#fcfbfc]">
+                                      {row.teamName}{" "}
+                                      <span className="font-mono text-[10px] font-normal text-[#a2a1a6]">
+                                        [{row.teamTag}]
+                                      </span>
+                                      {isQ && (
+                                        <span className="ml-2 bg-[#fcdfd2] px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#18171d]">
+                                          Q
+                                        </span>
+                                      )}
+                                      {rushHit && (
+                                        <span className="ml-1.5 border border-[#fc6d26] px-1.5 py-0.5 font-mono text-[9px] text-[#fcdfd2]">
+                                          RUSH
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td className="px-3 py-3 text-center text-[#a2a1a6]">
+                                      {row.matchesPlayed}
+                                    </td>
+                                    <td className="px-3 py-3 text-center text-[#fc6d26]">
+                                      {row.booyahs}
+                                    </td>
+                                    <td className="px-3 py-3 text-center text-[#a2a1a6]">
+                                      {row.killPts}
+                                    </td>
+                                    <td className="px-4 py-3 text-right text-[16px] font-medium text-[#fcfbfc]">
+                                      {row.totalPts}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        ) : (
+                          <p className="p-10 text-center text-[13px] text-[#a2a1a6]">
+                            No matches scored yet.
+                          </p>
+                        )}
+                      </div>
                     </div>
                   )}
 
@@ -1464,6 +1588,7 @@ export default function AdminPage() {
                     { key: "PLAYERS", label: `Players (${data.metrics.totalPlayers})` },
                     { key: "VOICE", label: `Voice (${customVoiceChannels.length})` },
                     { key: "POV", label: `POV (${data.povSubmissions?.length ?? 0})` },
+                    { key: "REPORTS", label: `Reports (${openDisputesCount})` },
                     { key: "AUDIT", label: "Audit Log" },
                   ] as const
                 ).map((st) => (
@@ -1592,7 +1717,9 @@ export default function AdminPage() {
                               <td className="px-4 py-3 font-[600] text-[#fcfbfc]">{p.ign}</td>
                               <td className="px-4 py-3 font-mono text-[#f7f7f5]">{p.ffUid}</td>
                               <td className="px-4 py-3">
-                                {isSuperAdmin && p.role !== "SUPER_ADMIN" ? (
+                                {(isSuperAdmin ||
+                                  (isAdmin && p.role !== "ADMIN" && p.role !== "SUPER_ADMIN")) &&
+                                p.role !== "SUPER_ADMIN" ? (
                                   <select
                                     value={p.role}
                                     onChange={(e) =>
@@ -1600,13 +1727,15 @@ export default function AdminPage() {
                                     }
                                     className="h-[30px] rounded-[4px] border border-[#45424d] bg-[#18171d] px-2 font-mono text-[11px] text-[#fcfbfc]"
                                   >
-                                    <option value="PLAYER">PLAYER</option>
-                                    <option value="CAPTAIN">CAPTAIN</option>
-                                    <option value="SCORER">SCORER</option>
-                                    <option value="ADMIN">ADMIN</option>
+                                    <option value="PLAYER">Player</option>
+                                    <option value="CAPTAIN">Captain</option>
+                                    <option value="SCORER">Lobby Host</option>
+                                    {isSuperAdmin && <option value="ADMIN">Admin</option>}
                                   </select>
                                 ) : (
-                                  <span className="font-mono text-[#a2a1a6]">{p.role}</span>
+                                  <span className="font-mono text-[#a2a1a6]">
+                                    {p.role === "SCORER" ? "Lobby Host" : p.role}
+                                  </span>
                                 )}
                               </td>
                               <td className="px-4 py-3 font-mono text-[11px]">
@@ -1852,6 +1981,83 @@ export default function AdminPage() {
                 </div>
               )}
 
+              {/* Reports / Disputes */}
+              {manageSub === "REPORTS" && (
+                <div className="space-y-4">
+                  <div className="flex flex-nowrap gap-1.5 overflow-x-auto border border-[#45424d] bg-[#24232a] p-3">
+                    {(["ALL", "OPEN", "REVIEWED", "RESOLVED", "DISMISSED"] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setDisputeFilter(st)}
+                        className={`h-[34px] shrink-0 rounded-[4px] px-3 text-[12px] font-[600] ${
+                          disputeFilter === st
+                            ? "bg-[#fcfbfc] text-[#18171d]"
+                            : "border border-[#45424d] text-[#a2a1a6]"
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="border border-[#45424d] bg-[#24232a]">
+                    {filteredDisputes.length > 0 ? (
+                      <div className="divide-y divide-[#45424d]/70">
+                        {filteredDisputes.map((d) => (
+                          <div key={d.id} className="space-y-2 p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-mono text-[10px] uppercase text-[#fcdfd2]">
+                                [ {d.type} · {d.eventName} · by {d.reporterIgn} ]
+                              </span>
+                              <span className="font-mono text-[10px] uppercase text-[#a2a1a6]">
+                                {d.status}
+                              </span>
+                            </div>
+                            <p className="text-[14px] font-[660] text-[#fcfbfc]">{d.subject}</p>
+                            <p className="text-[12px] text-[#a2a1a6]">{d.details}</p>
+                            {d.reportedIgn && (
+                              <p className="font-mono text-[11px] text-[#fcdfd2]">
+                                Reported: {d.reportedIgn}
+                              </p>
+                            )}
+                            {d.proofUrl && d.proofUrl.startsWith("https://") && (
+                              <a
+                                href={d.proofUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block font-mono text-[11px] text-[#fcdfd2] underline"
+                              >
+                                View proof ↗
+                              </a>
+                            )}
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              {(["REVIEWED", "RESOLVED", "DISMISSED"] as const).map((next) => (
+                                <button
+                                  key={next}
+                                  type="button"
+                                  onClick={() => handleDisputeAction(d.id, next)}
+                                  className={`h-[30px] rounded-[4px] px-3 font-mono text-[10px] uppercase ${
+                                    next === "RESOLVED"
+                                      ? "bg-[#fcfbfc] font-[660] text-[#18171d]"
+                                      : "border border-[#45424d] text-[#fcfbfc]"
+                                  }`}
+                                >
+                                  {next}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="p-10 text-center text-[13px] text-[#a2a1a6]">
+                        No player reports right now.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Audit Log */}
               {manageSub === "AUDIT" && (
                 <div className="space-y-4">
@@ -2053,6 +2259,54 @@ export default function AdminPage() {
                       </button>
                     );
                   })}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className={labelCls}>Stage</label>
+                  <select
+                    value={trnForm.stage}
+                    onChange={(e) =>
+                      setTrnForm({
+                        ...trnForm,
+                        stage: e.target.value as NonNullable<Tournament["stage"]>,
+                      })
+                    }
+                    className={inputCls}
+                  >
+                    <option value="OPEN">Open</option>
+                    <option value="GROUP_A">Group A</option>
+                    <option value="GROUP_B">Group B</option>
+                    <option value="GROUP_C">Group C</option>
+                    <option value="SEMIS">Semis</option>
+                    <option value="FINALS">Grand Finals</option>
+                  </select>
+                </div>
+                <div>
+                  <label className={labelCls}>Qualify Top N</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={24}
+                    value={trnForm.qualifyTopN}
+                    onChange={(e) =>
+                      setTrnForm({ ...trnForm, qualifyTopN: Number(e.target.value) })
+                    }
+                    className={`${inputCls} font-mono`}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Rush Target Pts</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={500}
+                    value={trnForm.rushTargetPts}
+                    onChange={(e) =>
+                      setTrnForm({ ...trnForm, rushTargetPts: Number(e.target.value) })
+                    }
+                    className={`${inputCls} font-mono`}
+                  />
                 </div>
               </div>
               <AdminImagePicker

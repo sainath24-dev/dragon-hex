@@ -27,6 +27,7 @@ export async function GET() {
     teams: db.teams,
     players: isAdmin ? db.users.map((u) => sanitizeUserPublic(u, true)) : [],
     povSubmissions: db.povSubmissions.slice(0, 80),
+    disputes: (db.disputes ?? []).slice(0, 80),
     scrimSlots: db.scrimSlots.map(normalizeLobby),
     voiceChannels: db.voiceChannels,
     auditLogs: db.auditLogs.slice(0, 80),

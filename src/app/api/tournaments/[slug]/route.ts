@@ -100,6 +100,9 @@ export async function PATCH(
     d.prizePoolInr !== undefined ||
     d.maxSlots !== undefined ||
     d.coverImage !== undefined ||
+    d.stage !== undefined ||
+    d.qualifyTopN !== undefined ||
+    d.rushTargetPts !== undefined ||
     d.maps !== undefined;
 
   if (hasMetadataUpdate && !isAdminRole(auth.user.role)) {
@@ -143,6 +146,9 @@ export async function PATCH(
           ? "/images/tournament-finals.jpg"
           : "/images/tournament-scrims.jpg";
     }
+    if (d.stage !== undefined) t.stage = d.stage;
+    if (d.qualifyTopN !== undefined) t.qualifyTopN = d.qualifyTopN;
+    if (d.rushTargetPts !== undefined) t.rushTargetPts = d.rushTargetPts;
     if (d.maps !== undefined) t.maps = d.maps;
 
     if (d.isLive !== undefined) {

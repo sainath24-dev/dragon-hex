@@ -18,6 +18,8 @@ interface LiveWatchClientProps {
     streamUrl: string;
     activeMatchNumber: number;
     feed: FeedEvent[];
+    qualifyTopN?: number;
+    rushTargetPts?: number;
     booyahBanner?: LiveTournamentPayload["booyahBanner"];
   };
   initialStandings: StandingRow[];
@@ -104,6 +106,8 @@ export function LiveWatchClient({ tournament, initialStandings }: LiveWatchClien
             initialActiveMatch={activeMatch}
             initialBooyahBanner={tournament.booyahBanner ?? null}
             theme="dark"
+            qualifyTopN={tournament.qualifyTopN ?? 0}
+            rushTargetPts={tournament.rushTargetPts ?? 0}
             onPayload={(payload) => {
               setStreamUrl(payload.streamUrl);
               setIsLive(payload.isLive);

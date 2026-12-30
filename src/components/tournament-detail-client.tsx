@@ -33,6 +33,8 @@ interface TournamentDetailProps {
     rules: string[];
     feed: FeedEvent[];
     stages?: TournamentStageGroup[];
+    qualifyTopN?: number;
+    rushTargetPts?: number;
     booyahBanner?: {
       teamId: string;
       teamName: string;
@@ -230,6 +232,8 @@ export function TournamentDetailClient({
                 initialActiveMatch={tournament.activeMatchNumber}
                 initialBooyahBanner={tournament.booyahBanner ?? null}
                 theme="dark"
+                qualifyTopN={tournament.qualifyTopN ?? 0}
+                rushTargetPts={tournament.rushTargetPts ?? 0}
               />
             )}
 

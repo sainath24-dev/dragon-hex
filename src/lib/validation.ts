@@ -177,6 +177,9 @@ export const createTournamentSchema = z.object({
   endAt: z.string().datetime(),
   streamUrl: z.string().trim().max(300).default(""),
   coverImage: optionalCoverImageSchema.optional(),
+  stage: z.enum(["OPEN", "GROUP_A", "GROUP_B", "GROUP_C", "SEMIS", "FINALS"]).optional(),
+  qualifyTopN: z.number().int().min(0).max(24).optional(),
+  rushTargetPts: z.number().int().min(0).max(500).optional(),
   maps: z.array(z.enum(FREE_FIRE_MAPS)).min(1).max(6).default(["Bermuda", "Purgatory", "Kalahari"]),
   rules: z.array(z.string().trim().min(3).max(240)).min(1).max(20).optional(),
 });
@@ -216,6 +219,9 @@ export const liveControlSchema = z.object({
   prizePoolInr: z.number().int().min(0).max(10000000).optional(),
   maxSlots: z.number().int().min(4).max(48).optional(),
   coverImage: optionalCoverImageSchema.optional(),
+  stage: z.enum(["OPEN", "GROUP_A", "GROUP_B", "GROUP_C", "SEMIS", "FINALS"]).optional(),
+  qualifyTopN: z.number().int().min(0).max(24).optional(),
+  rushTargetPts: z.number().int().min(0).max(500).optional(),
   maps: z.array(z.enum(FREE_FIRE_MAPS)).min(1).max(6).optional(),
 });
 
@@ -271,4 +277,37 @@ export const resetPasswordSchema = z.object({
 
 export const verifyEmailSchema = z.object({
   token: z.string().trim().min(32, "Invalid or expired verification link").max(200),
+});
+
+export const advanceStageSchema = z.object({
+  nextStage: z.enum(["SEMIS", "FINALS"]).default("FINALS"),
+  topN: z.number().int().min(1).max(24).default(4),
+  nextTitle: z.string().trim().min(4).max(80).optional(),
+  targetSlug: z.string().trim().min(2).max(80).optional(),
+});
+
+export const joinTeamByCodeSchema = z.object({
+  inviteCode: z.string().trim().min(3).max(24),
+});
+
+export const disputeCreateSchema = z.object({
+  type: z.enum(["HACKER", "EMULATOR", "SCORE", "OTHER"]),
+  subject: z.string().trim().min(4, "Enter a short title").max(100),
+  eventName: z.string().trim().min(2, "Enter tournament or scrim name").max(80),
+  reportedIgn: z.string().trim().max(40).optional(),
+  proofUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .optional()
+    .refine(
+      (v) => !v || v.startsWith("https://"),
+      "Proof link must start with https://"
+    ),
+  details: z.string().trim().min(10, "Add a short description").max(800),
+});
+
+export const disputeUpdateSchema = z.object({
+  status: z.enum(["OPEN", "REVIEWED", "RESOLVED", "DISMISSED"]),
+  adminNote: z.string().trim().max(300).optional(),
 });

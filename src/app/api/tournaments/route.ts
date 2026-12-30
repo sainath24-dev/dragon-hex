@@ -113,6 +113,9 @@ export async function POST(request: Request) {
         checkInNote: "Check in 10 minutes before match start.",
       },
       registeredTeamIds: [],
+      stage: d.stage || "OPEN",
+      qualifyTopN: d.qualifyTopN ?? 0,
+      rushTargetPts: d.rushTargetPts ?? 0,
       matches: d.maps.map((map, i) => ({
         id: `m-${generateToken(4)}-${i + 1}`,
         matchNumber: i + 1,

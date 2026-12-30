@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Mail, Mic, Plus, ShieldCheck, Trophy, Users } from "lucide-react";
+import { AlertCircle, CheckCircle2, Copy, Flag, Mail, Mic, Plus, ShieldCheck, Trophy, Users } from "lucide-react";
 import { useAuth } from "@/components/providers";
 import { VoiceRoomPanel } from "@/components/voice-room-panel";
 import { apiFetch } from "@/lib/client-api";
@@ -340,6 +340,35 @@ export default function DashboardPage() {
                       <span className="badge-pill">{tm.members.length} Players</span>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const url = `${window.location.origin}/join/${tm.inviteCode}`;
+                          try {
+                            await navigator.clipboard.writeText(url);
+                            pushToast({ tone: "success", title: "Invite link copied", detail: url });
+                          } catch {
+                            pushToast({ tone: "info", title: "Share link", detail: url });
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#18171d] bg-[#fcfbfc] px-2.5 py-1 text-[11px] font-[600] text-[#18171d] hover:bg-[#e8e7eb]"
+                      >
+                        <Copy className="h-3 w-3" /> Copy invite link
+                      </button>
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(
+                          `Join my Free Fire squad "${tm.name}" [${tm.tag}] on DragonHex: ${
+                            typeof window !== "undefined" ? window.location.origin : ""
+                          }/join/${tm.inviteCode}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#d1d0d3] bg-[#fcfbfc] px-2.5 py-1 text-[11px] font-[600] text-[#7759c2] hover:border-[#7759c2]"
+                      >
+                        Share on WhatsApp ↗
+                      </a>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
                       {tm.members.map((m, i) => (
                         <span
                           key={i}
@@ -424,6 +453,9 @@ export default function DashboardPage() {
 
             <Link href="/voice" className="btn-outline w-full">
               <Mic className="h-4 w-4 text-[#fc6d26]" /> Open voice hub
+            </Link>
+            <Link href="/report" className="btn-outline w-full">
+              <Flag className="h-4 w-4 text-[#fc6d26]" /> Report issue / dispute
             </Link>
           </div>
         </div>

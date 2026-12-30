@@ -23,6 +23,10 @@ export function ensureExtendedCollections(db: DatabaseSchema): boolean {
     db.authTokens = [];
     mutated = true;
   }
+  if (!db.disputes) {
+    db.disputes = [];
+    mutated = true;
+  }
   if (ensureSystemVoiceChannels(db)) {
     mutated = true;
   }

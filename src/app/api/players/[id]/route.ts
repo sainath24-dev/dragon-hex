@@ -42,8 +42,21 @@ export async function PATCH(
       user.banned = parsed.data.banned;
       user.banReason = parsed.data.banReason;
     }
-    if (parsed.data.role !== undefined && auth.user.role === "SUPER_ADMIN") {
-      user.role = parsed.data.role;
+    if (parsed.data.role !== undefined) {
+      const nextRole = parsed.data.role;
+      // Super Admins can assign any role up to ADMIN.
+      // Regular Admins can manage Players, Captains, and Lobby Hosts (SCORER), never ADMINs.
+      if (auth.user.role === "SUPER_ADMIN") {
+        user.role = nextRole;
+      } else if (
+        user.role !== "ADMIN" &&
+        user.role !== "SUPER_ADMIN" &&
+        (nextRole === "PLAYER" || nextRole === "CAPTAIN" || nextRole === "SCORER")
+      ) {
+        user.role = nextRole;
+      } else {
+        return { forbidden: true as const };
+      }
     }
     user.updatedAt = new Date().toISOString();
 

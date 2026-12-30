@@ -40,6 +40,7 @@ export function createSeedDatabase(): { db: DatabaseSchema; creds: SeedCredentia
     users,
     sessions: [],
     authTokens: [],
+    disputes: [],
     teams: [],
     tournaments: [],
     scrimSlots: [],

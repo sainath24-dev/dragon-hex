@@ -16,6 +16,8 @@ interface LivePointsTableProps {
   compact?: boolean;
   showFeed?: boolean;
   theme?: "light" | "dark";
+  qualifyTopN?: number;
+  rushTargetPts?: number;
   onPayload?: (payload: LiveTournamentPayload) => void;
 }
 
@@ -29,6 +31,8 @@ export function LivePointsTable({
   compact = false,
   showFeed = true,
   theme = "light",
+  qualifyTopN = 0,
+  rushTargetPts = 0,
   onPayload,
 }: LivePointsTableProps) {
   const [standings, setStandings] = useState<StandingRow[]>(initialStandings);
@@ -365,6 +369,16 @@ export function LivePointsTable({
                             >
                               {row.teamTag}
                             </span>
+                            {selectedView === "OVERALL" && qualifyTopN > 0 && row.rank <= qualifyTopN && (
+                              <span className="bg-[#fcdfd2] px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#18171d]">
+                                Q
+                              </span>
+                            )}
+                            {selectedView === "OVERALL" && rushTargetPts > 0 && row.totalPts >= rushTargetPts && (
+                              <span className="border border-[#fc6d26] px-1.5 py-0.5 font-mono text-[9px] text-[#fc6d26]">
+                                RUSH
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>

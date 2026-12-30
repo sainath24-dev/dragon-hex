@@ -153,6 +153,10 @@ export interface Tournament {
   maps: string[];
   roomCredentials: RoomCredentials;
   registeredTeamIds: string[];
+  stage?: "OPEN" | "GROUP_A" | "GROUP_B" | "GROUP_C" | "SEMIS" | "FINALS";
+  qualifyTopN?: number;
+  rushTargetPts?: number;
+  parentTournamentSlug?: string;
   stages?: TournamentStageGroup[];
   matches: TournamentMatch[];
   feed: FeedEvent[];
@@ -335,6 +339,25 @@ export interface AuthActionToken {
   createdAt: string;
 }
 
+export type DisputeType = "HACKER" | "EMULATOR" | "SCORE" | "OTHER";
+export type DisputeStatus = "OPEN" | "REVIEWED" | "RESOLVED" | "DISMISSED";
+
+export interface DisputeReport {
+  id: string;
+  type: DisputeType;
+  subject: string;
+  eventName: string;
+  reportedIgn?: string;
+  proofUrl?: string;
+  details: string;
+  reporterId: string;
+  reporterIgn: string;
+  status: DisputeStatus;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DatabaseSchema {
   users: User[];
   sessions: Session[];
@@ -344,6 +367,7 @@ export interface DatabaseSchema {
   scrimSlots: ScrimSlot[];
   matchChats: MatchChatMessage[];
   povSubmissions: PovSubmission[];
+  disputes?: DisputeReport[];
   voiceChannels: VoiceChannel[];
   voiceMessages: VoiceChannelMessage[];
   auditLogs: AuditLog[];
