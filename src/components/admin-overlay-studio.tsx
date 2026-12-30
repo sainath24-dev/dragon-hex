@@ -33,6 +33,7 @@ export function AdminOverlayStudio({
   const [groupFilter, setGroupFilter] = useState<(typeof GROUPS)[number] | "ALL">("ALL");
   const [mins, setMins] = useState(5);
   const [rushTarget, setRushTarget] = useState(80);
+  const [prizeOverride, setPrizeOverride] = useState("");
   const [casters, setCasters] = useState("Caster 01, Analyst 02");
   const previewBoxRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.6);
@@ -57,6 +58,9 @@ export function AdminOverlayStudio({
   const queryParams = new URLSearchParams({ scene, theme, fx, bg: showBg });
   if (activeSceneMeta.extraParam === "mins") queryParams.set("mins", String(mins));
   if (activeSceneMeta.extraParam === "target") queryParams.set("target", String(rushTarget));
+  if (activeSceneMeta.extraParam === "prize" && prizeOverride.trim()) {
+    queryParams.set("prize", String(Math.max(0, Number(prizeOverride) || 0)));
+  }
   if (activeSceneMeta.extraParam === "casters" && casters.trim()) {
     queryParams.set("casters", casters.trim());
   }
@@ -169,9 +173,9 @@ export function AdminOverlayStudio({
 
               <div className="min-w-0 md:col-span-6">
                 <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-[#a2a1a6]">
-                  Theme
+                  Theme ({BROADCAST_THEMES.length})
                 </label>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="grid max-h-[168px] grid-cols-2 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-4">
                   {BROADCAST_THEMES.map((th) => {
                     const active = theme === th.key;
                     return (
@@ -179,7 +183,8 @@ export function AdminOverlayStudio({
                         key={th.key}
                         type="button"
                         onClick={() => setTheme(th.key)}
-                        className={`flex min-w-0 flex-col items-start gap-1.5 rounded-[4px] border px-2.5 py-2 text-left transition ${
+                        title={`${th.label} (${th.tag})`}
+                        className={`flex min-w-0 flex-col items-start gap-1 rounded-[4px] border px-2 py-1.5 text-left transition ${
                           active
                             ? "border-[#fcfbfc] bg-[#3a3a3f]"
                             : "border-[#45424d] bg-[#18171d] hover:border-[#fcfbfc]/50"
@@ -189,9 +194,10 @@ export function AdminOverlayStudio({
                           className="block h-[4px] w-full"
                           style={{ backgroundImage: th.swatch }}
                         />
-                        <span className="w-full truncate text-[11px] font-[600] text-[#fcfbfc]">
+                        <span className="w-full truncate text-[10px] font-[600] text-[#fcfbfc]">
                           {th.label
                             .replace("DragonHex ", "")
+                            .replace("FFWS Championship ", "Ch. ")
                             .replace("FFWS ", "")
                             .replace("FFIC / SEA ", "")}
                         </span>
@@ -334,6 +340,23 @@ export function AdminOverlayStudio({
                   onChange={(e) =>
                     setRushTarget(Math.max(10, Math.min(500, Number(e.target.value) || 80)))
                   }
+                  className="h-[40px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 font-mono text-[13px] text-[#fcfbfc]"
+                />
+              </div>
+            )}
+
+            {activeSceneMeta.extraParam === "prize" && (
+              <div className="border-t border-[#45424d] pt-3 sm:max-w-[260px]">
+                <label className="mb-1 block font-mono text-[10px] uppercase text-[#a2a1a6]">
+                  Total Prize Pool INR (optional override)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={500}
+                  value={prizeOverride}
+                  onChange={(e) => setPrizeOverride(e.target.value)}
+                  placeholder="Uses tournament prize pool"
                   className="h-[40px] w-full rounded-[4px] border border-[#45424d] bg-[#18171d] px-3 font-mono text-[13px] text-[#fcfbfc]"
                 />
               </div>

@@ -4,14 +4,20 @@ import { use, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
+  Award,
+  Calendar,
   Clock,
   Crosshair,
   Flame,
   MapPin,
   Radio,
+  ShieldCheck,
   Swords,
+  Target,
   Trophy,
+  Users,
   Zap,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
@@ -41,6 +47,7 @@ export default function ObsOverlayPage({
   const [fxLevel, setFxLevel] = useState<BroadcastFxLevel>("high");
   const [useStageBg, setUseStageBg] = useState(true);
   const [rushTarget, setRushTarget] = useState(80);
+  const [prizeOverride, setPrizeOverride] = useState<number | null>(null);
   const [casterNames, setCasterNames] = useState<[string, string]>(["Caster 01", "Analyst 02"]);
   const [secondsLeft, setSecondsLeft] = useState(300);
 
@@ -56,6 +63,12 @@ export default function ObsOverlayPage({
     const targetParam = Number(qs.get("target"));
     if (Number.isFinite(targetParam) && targetParam >= 10 && targetParam <= 500) {
       setRushTarget(Math.round(targetParam));
+    }
+
+    const rawPrize = qs.get("prize");
+    if (rawPrize !== null && rawPrize.trim() !== "") {
+      const pVal = Number(rawPrize);
+      if (Number.isFinite(pVal) && pVal >= 0) setPrizeOverride(Math.round(pVal));
     }
 
     const minsParam = Number(qs.get("mins"));
@@ -118,6 +131,14 @@ export default function ObsOverlayPage({
               ? "LIVE"
               : "SCHEDULED",
         }));
+
+  const resolvedPrizePool =
+    prizeOverride !== null
+      ? prizeOverride
+      : typeof data.prizePoolInr === "number" && data.prizePoolInr > 0
+      ? data.prizePoolInr
+      : 50000;
+  const formatInr = (val: number) => `₹${Math.round(val).toLocaleString("en-IN")}`;
 
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const ss = String(secondsLeft % 60).padStart(2, "0");
@@ -1571,6 +1592,599 @@ export default function ObsOverlayPage({
                     <span>CUTTACK, ODISHA</span>
                   </div>
                 </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            18. TOURNAMENT FORMAT & PROCESS EXPLAINED
+            ============================================================ */}
+        {scene === "format" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bc-chamfer w-full max-w-[1260px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 28px 90px rgba(0,0,0,0.78), 0 0 60px ${t.accentHex}38`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon relative overflow-hidden ${fxCardCls}`} style={plateInner}>
+                {renderMasthead("TOURNAMENT FORMAT", "ROAD TO CHAMPION")}
+                <div
+                  aria-hidden="true"
+                  className="bc-display pointer-events-none absolute -right-6 bottom-12 select-none text-[190px] font-black leading-none opacity-[0.04]"
+                  style={{ color: t.accentHex }}
+                >
+                  FORMAT
+                </div>
+
+                <div className="relative z-10 space-y-6 p-7">
+                  {/* 4-Stage Pipeline */}
+                  <div className="grid gap-3 md:grid-cols-4">
+                    {[
+                      {
+                        step: "01",
+                        title: "OPEN QUALIFIERS",
+                        tag: "GROUP STAGE",
+                        detail: "Registered squads split into lobbies. 3 matches played across rotation maps.",
+                        advance: "TOP 6 / LOBBY ADVANCE",
+                      },
+                      {
+                        step: "02",
+                        title: "PLAY-INS",
+                        tag: "ELIMINATION",
+                        detail: "Qualified teams face off in high-intensity lobby battles with cumulative points.",
+                        advance: "TOP 12 ADVANCE",
+                      },
+                      {
+                        step: "03",
+                        title: "SEMIFINALS",
+                        tag: "POINT RACE",
+                        detail: "6-match series under official 6+6 LAN scoring rules to determine finalists.",
+                        advance: "TOP 12 TO FINALS",
+                      },
+                      {
+                        step: "04",
+                        title: "GRAND FINALS",
+                        tag: "CHAMPIONSHIP",
+                        detail: `${mapsList.length}-map finals showdown${data.format === "CHAMPION_RUSH" ? ` · Rush Target ${rushTarget} pts` : " · Highest total points wins"}.`,
+                        advance: "CROWNED CHAMPION",
+                      },
+                    ].map((st, idx) => (
+                      <motion.div
+                        key={st.step}
+                        initial={{ y: 28, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 0.08 * idx }}
+                        className="relative flex flex-col justify-between bc-chamfer-sm p-5"
+                        style={{
+                          backgroundColor: idx === 3 ? t.highlightBg : t.subStyle.backgroundColor,
+                          borderTop: `3px solid ${idx === 3 ? t.accentHex : t.accentSecondaryHex}`,
+                          borderLeft: `1px solid ${idx === 3 ? t.accentHex : t.dividerColor}`,
+                          borderRight: `1px solid ${idx === 3 ? t.accentHex : t.dividerColor}`,
+                          borderBottom: `1px solid ${idx === 3 ? t.accentHex : t.dividerColor}`,
+                        }}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="bc-display text-[48px] font-black leading-[0.82]" style={{ color: t.accentHex }}>
+                              {st.step}
+                            </span>
+                            <span
+                              className="bc-slant-pill px-2.5 py-0.5 bc-hud text-[10px] font-bold uppercase"
+                              style={{ backgroundColor: t.badgeBg, color: t.badgeText }}
+                            >
+                              {st.tag}
+                            </span>
+                          </div>
+                          <h3 className="bc-display mt-3 text-[28px] font-black leading-[0.94]">
+                            {st.title}
+                          </h3>
+                          <p className="bc-hud mt-2 text-[13px] font-medium leading-snug" style={{ color: t.mutedColor }}>
+                            {st.detail}
+                          </p>
+                        </div>
+
+                        <div
+                          className="mt-5 flex items-center justify-between border-t pt-3 bc-hud text-[11px] font-bold uppercase tracking-wider"
+                          style={{ borderColor: t.dividerColor, color: t.panelStyle.color }}
+                        >
+                          <span>{st.advance}</span>
+                          {idx < 3 ? (
+                            <ArrowRight className="h-4 w-4 shrink-0" style={{ color: t.accentHex }} />
+                          ) : (
+                            <Trophy className="h-4 w-4 shrink-0" style={{ color: t.accentHex }} />
+                          )}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  {/* Quick Format Spec Strip */}
+                  <div
+                    className="grid grid-cols-2 gap-px md:grid-cols-4"
+                    style={{ backgroundColor: t.dividerColor, border: `1px solid ${t.dividerColor}` }}
+                  >
+                    {[
+                      { label: "MODE / FORMAT", value: (data.format || "BR SQUAD").replace(/_/g, " ") },
+                      { label: "TIER", value: (data.tier || "OFFICIAL").replace(/_/g, " ") },
+                      { label: "MAP COUNT", value: `${mapsList.length} MATCHES` },
+                      { label: "SCORING RULE", value: "12 PT BOOYAH • +1 ELIM" },
+                    ].map((cell) => (
+                      <div key={cell.label} className="px-5 py-3.5" style={{ backgroundColor: t.panelStyle.backgroundColor }}>
+                        <p className="bc-hud text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: t.mutedColor }}>
+                          {cell.label}
+                        </p>
+                        <p className="bc-display mt-0.5 text-[24px] font-black leading-none" style={{ color: t.accentHex }}>
+                          {cell.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {renderFooterBar("OFFICIAL COMPETITION STRUCTURE • DRAGONHEX ESPORTS")}
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            19. PRIZE POOL DISTRIBUTION (HERO + SPLIT BARS)
+            ============================================================ */}
+        {scene === "prize_pool" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="bc-chamfer w-full max-w-[1260px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 30px 95px rgba(0,0,0,0.8), 0 0 65px ${t.accentHex}42`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon relative overflow-hidden ${fxCardCls}`} style={plateInner}>
+                {renderMasthead("PRIZE POOL", "PAYOUT BREAKDOWN")}
+                <div className="grid gap-6 p-7 lg:grid-cols-12">
+                  {/* Hero Total Prize Column */}
+                  <div
+                    className="bc-chamfer flex flex-col justify-between p-7 lg:col-span-5"
+                    style={{
+                      backgroundImage: t.headerBg,
+                      color: t.headerText,
+                      boxShadow: `0 0 45px ${t.accentHex}44`,
+                    }}
+                  >
+                    <div className="flex items-center gap-2 bc-hud text-[12px] font-bold uppercase tracking-[0.22em]">
+                      <Award className="h-4 w-4" />
+                      <span>TOTAL PRIZE POOL</span>
+                    </div>
+                    <div className="my-6">
+                      <p className="bc-display text-[84px] font-black leading-[0.84] tracking-tight drop-shadow">
+                        {formatInr(resolvedPrizePool)}
+                      </p>
+                      <p className="bc-hud mt-3 text-[13px] font-bold uppercase tracking-[0.16em] opacity-85">
+                        {eventTitle}
+                      </p>
+                    </div>
+                    <div className="border-t border-white/25 pt-4 bc-hud text-[11px] font-bold uppercase tracking-[0.18em] opacity-90">
+                      TOP 12 SQUADS + TOURNAMENT MVP
+                    </div>
+                  </div>
+
+                  {/* Payout Distribution Rows */}
+                  <div className="flex flex-col justify-between gap-2.5 lg:col-span-7">
+                    {[
+                      { pos: "#01", title: "CHAMPION", pct: 40, note: "Grand Finals Winner", color: t.accentHex },
+                      { pos: "#02", title: "RUNNER-UP", pct: 22, note: "2nd Place Overall", color: "#cbd5e1" },
+                      { pos: "#03", title: "2ND RUNNER-UP", pct: 14, note: "3rd Place Overall", color: "#cd7f32" },
+                      { pos: "#04–06", title: "FINALIST BONUS", pct: 12, note: "Split across 4th–6th", color: t.accentSecondaryHex },
+                      { pos: "#07–12", title: "PLACEMENT SHARE", pct: 6, note: "Split across 7th–12th", color: t.mutedColor },
+                      { pos: "MVP", title: "MOST VALUABLE PLAYER", pct: 6, note: "Highest Eliminations & Impact", color: t.accentHex },
+                    ].map((tier, idx) => (
+                      <motion.div
+                        key={tier.pos}
+                        initial={{ x: 24, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        transition={{ delay: 0.06 * idx }}
+                        className="bc-chamfer-sm relative overflow-hidden px-5 py-3"
+                        style={{
+                          backgroundColor: idx === 0 ? t.highlightBg : t.subStyle.backgroundColor,
+                          borderLeft: `4px solid ${tier.color}`,
+                        }}
+                      >
+                        <div className="relative z-10 flex items-center justify-between gap-4">
+                          <div className="flex min-w-0 items-center gap-4">
+                            <span className="bc-display w-16 shrink-0 text-[28px] font-black leading-none" style={{ color: tier.color }}>
+                              {tier.pos}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="bc-display truncate text-[24px] font-black leading-none">
+                                {tier.title}
+                              </p>
+                              <p className="bc-hud mt-0.5 truncate text-[11px] font-bold uppercase" style={{ color: t.mutedColor }}>
+                                {tier.note}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <p className="bc-display text-[32px] font-black leading-none" style={{ color: idx === 0 ? t.accentHex : t.panelStyle.color }}>
+                              {formatInr((resolvedPrizePool * tier.pct) / 100)}
+                            </p>
+                            <p className="bc-hud text-[10px] font-bold uppercase" style={{ color: tier.color }}>
+                              {tier.pct}% SHARE
+                            </p>
+                          </div>
+                        </div>
+                        <div className="mt-2 h-1.5 w-full" style={{ backgroundColor: t.dividerColor }}>
+                          <div
+                            className="h-full"
+                            style={{ width: `${Math.min(100, tier.pct * 2.3)}%`, backgroundColor: tier.color }}
+                          />
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+                {renderFooterBar("PRIZE PAYOUTS VERIFIED POST-TOURNAMENT • DRAGONHEX ESPORTS")}
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            20. POINT MATRIX / SCORING SYSTEM EXPLAINED
+            ============================================================ */}
+        {scene === "scoring" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bc-chamfer w-full max-w-[1260px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 28px 90px rgba(0,0,0,0.78), 0 0 55px ${t.accentHex}34`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon relative overflow-hidden ${fxCardCls}`} style={plateInner}>
+                {renderMasthead("POINT SYSTEM", "OFFICIAL 6+6 LAN MATRIX")}
+                <div className="grid gap-6 p-7 lg:grid-cols-12">
+                  {/* Placement Matrix (2 columns of 6) */}
+                  <div className="grid gap-2.5 sm:grid-cols-2 lg:col-span-7">
+                    {[
+                      { rank: 1, pts: 12, label: "BOOYAH" },
+                      { rank: 2, pts: 9, label: "2ND PLACE" },
+                      { rank: 3, pts: 8, label: "3RD PLACE" },
+                      { rank: 4, pts: 7, label: "4TH PLACE" },
+                      { rank: 5, pts: 6, label: "5TH PLACE" },
+                      { rank: 6, pts: 5, label: "6TH PLACE" },
+                      { rank: 7, pts: 4, label: "7TH PLACE" },
+                      { rank: 8, pts: 3, label: "8TH PLACE" },
+                      { rank: 9, pts: 2, label: "9TH PLACE" },
+                      { rank: 10, pts: 1, label: "10TH PLACE" },
+                      { rank: 11, pts: 0, label: "11TH PLACE" },
+                      { rank: 12, pts: 0, label: "12TH PLACE" },
+                    ].map((row) => (
+                      <div
+                        key={row.rank}
+                        className="bc-row-slant flex items-center justify-between px-4 py-2.5"
+                        style={{
+                          backgroundColor: row.rank === 1 ? t.highlightBg : t.subStyle.backgroundColor,
+                          borderLeft: `4px solid ${row.rank === 1 ? t.accentHex : row.rank <= 3 ? t.accentSecondaryHex : t.dividerColor}`,
+                        }}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="bc-display w-10 text-[28px] font-black leading-none" style={{ color: row.rank === 1 ? t.accentHex : t.mutedColor }}>
+                            #{row.rank}
+                          </span>
+                          <span className="bc-hud text-[12px] font-bold uppercase tracking-[0.14em]">
+                            {row.label}
+                          </span>
+                        </div>
+                        <span className="bc-display text-[32px] font-black leading-none" style={{ color: row.rank <= 3 ? t.accentHex : t.panelStyle.color }}>
+                          {row.pts} <span className="text-[13px]">PTS</span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Elimination + Tiebreak Rules */}
+                  <div className="flex flex-col gap-4 lg:col-span-5">
+                    <div
+                      className="bc-chamfer p-6 text-center"
+                      style={{ backgroundImage: t.headerBg, color: t.headerText }}
+                    >
+                      <div className="flex items-center justify-center gap-2 bc-hud text-[12px] font-bold uppercase tracking-[0.22em]">
+                        <Crosshair className="h-4 w-4" />
+                        <span>ELIMINATION BONUS</span>
+                      </div>
+                      <p className="bc-display mt-2 text-[78px] font-black leading-[0.84]">
+                        +1 PT
+                      </p>
+                      <p className="bc-hud mt-2 text-[12px] font-bold uppercase tracking-[0.16em] opacity-90">
+                        PER CONFIRMED KILL / ELIMINATION
+                      </p>
+                    </div>
+
+                    <div
+                      className="bc-chamfer flex-1 p-5"
+                      style={{ backgroundColor: t.subStyle.backgroundColor, border: `1px solid ${t.dividerColor}` }}
+                    >
+                      <div className="flex items-center gap-2 bc-hud text-[12px] font-bold uppercase tracking-[0.18em]" style={{ color: t.accentHex }}>
+                        <Target className="h-4 w-4" />
+                        <span>TIEBREAKER PRIORITY</span>
+                      </div>
+                      <div className="mt-3 space-y-2">
+                        {[
+                          "01  Total Booyahs Won",
+                          "02  Cumulative Placement Points",
+                          "03  Cumulative Elimination Points",
+                          "04  Best Rank in Final Match",
+                        ].map((rule) => (
+                          <div
+                            key={rule}
+                            className="border-b pb-2 bc-hud text-[14px] font-bold uppercase tracking-wide last:border-b-0 last:pb-0"
+                            style={{ borderColor: t.dividerColor }}
+                          >
+                            {rule}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {renderFooterBar("FFWS / OFFICIAL ESPORTS SCORING STANDARD • DRAGONHEX ESPORTS")}
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            21. LOBBY ROSTER / 12-SLOT DROP-IN GRID
+            ============================================================ */}
+        {scene === "roster" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="bc-chamfer w-full max-w-[1260px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 28px 90px rgba(0,0,0,0.78), 0 0 55px ${t.accentHex}34`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon relative overflow-hidden ${fxCardCls}`} style={plateInner}>
+                {renderMasthead("LOBBY ROSTER", `12-SLOT DROP LIST • ${activeMap}`)}
+                <div className="p-6">
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    {Array.from({ length: 12 }).map((_, i) => {
+                      const row = standings[i];
+                      const slotNo = String(i + 1).padStart(2, "0");
+                      return (
+                        <motion.div
+                          key={slotNo}
+                          initial={{ y: 20, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          transition={{ delay: 0.03 * i }}
+                          className="bc-chamfer-sm flex flex-col justify-between p-4"
+                          style={{
+                            backgroundColor: row ? t.subStyle.backgroundColor : "rgba(0,0,0,0.22)",
+                            borderLeft: `4px solid ${row ? row.logoAccent || t.accentHex : t.dividerColor}`,
+                            borderTop: `1px solid ${t.dividerColor}`,
+                            borderRight: `1px solid ${t.dividerColor}`,
+                            borderBottom: `1px solid ${t.dividerColor}`,
+                            opacity: row ? 1 : 0.65,
+                          }}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="bc-hud text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: row ? t.accentHex : t.mutedColor }}>
+                              SLOT {slotNo}
+                            </span>
+                            {row && (
+                              <span
+                                className="bc-slant-pill px-2 py-0.5 bc-hud text-[10px] font-bold uppercase"
+                                style={{ backgroundColor: t.badgeBg, color: t.badgeText }}
+                              >
+                                [{row.teamTag}]
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="bc-display mt-2.5 truncate text-[28px] font-black leading-[0.92]">
+                            {row ? row.teamName : "OPEN SLOT"}
+                          </h3>
+                          <div className="mt-3 flex items-center justify-between border-t pt-2 bc-hud text-[11px] font-bold uppercase" style={{ borderColor: t.dividerColor, color: t.mutedColor }}>
+                            <span>{row ? `SEED #${row.rank}` : "AWAITING"}</span>
+                            <span style={{ color: row ? t.panelStyle.color : t.mutedColor }}>
+                              {row ? `${row.totalPts} PTS` : "—"}
+                            </span>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+                {renderFooterBar("CHECK-IN LOCKED 15 MIN PRIOR TO DROP • DRAGONHEX ESPORTS")}
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            22. MATCH SCHEDULE / BROADCAST DAY TIMELINE
+            ============================================================ */}
+        {scene === "schedule" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bc-chamfer w-full max-w-[1260px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 28px 90px rgba(0,0,0,0.78), 0 0 55px ${t.accentHex}34`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon relative overflow-hidden ${fxCardCls}`} style={plateInner}>
+                {renderMasthead("MATCH SCHEDULE", "TODAY'S BROADCAST LINEUP")}
+                <div className="p-6">
+                  <div className="grid gap-2.5">
+                    {mapsList.slice(0, 6).map((m, idx) => {
+                      const isLive = m.status === "LIVE";
+                      const isDone = m.status === "COMPLETED";
+                      return (
+                        <motion.div
+                          key={m.matchNumber}
+                          initial={{ x: -24, opacity: 0 }}
+                          animate={{ x: 0, opacity: 1 }}
+                          transition={{ delay: 0.05 * idx }}
+                          className="bc-row-slant grid grid-cols-12 items-center gap-3 px-5 py-3.5"
+                          style={{
+                            backgroundColor: isLive ? t.highlightBg : t.subStyle.backgroundColor,
+                            borderLeft: `5px solid ${isLive ? t.accentHex : isDone ? t.accentSecondaryHex : t.dividerColor}`,
+                            boxShadow: isLive ? `0 0 28px ${t.accentHex}30` : "none",
+                          }}
+                        >
+                          <div className="col-span-2 flex items-center gap-2">
+                            <Calendar className="h-4 w-4 shrink-0" style={{ color: isLive ? t.accentHex : t.mutedColor }} />
+                            <span className="bc-display text-[30px] font-black leading-none" style={{ color: isLive ? t.accentHex : t.panelStyle.color }}>
+                              M{m.matchNumber}
+                            </span>
+                          </div>
+                          <div className="col-span-4 min-w-0">
+                            <p className="bc-display truncate text-[30px] font-black uppercase leading-none">
+                              {m.map}
+                            </p>
+                          </div>
+                          <div className="col-span-3 truncate bc-hud text-[13px] font-bold uppercase tracking-wider" style={{ color: isDone ? t.accentSecondaryHex : t.mutedColor }}>
+                            {isDone && m.winnerName
+                              ? `BOOYAH: ${m.winnerName}`
+                              : isLive
+                              ? "IN PROGRESS"
+                              : "UPCOMING DROP"}
+                          </div>
+                          <div className="col-span-3 text-right">
+                            <span
+                              className="bc-slant-pill inline-flex items-center gap-1.5 px-3.5 py-1 bc-hud text-[11px] font-bold uppercase"
+                              style={
+                                isLive
+                                  ? { backgroundColor: t.accentHex, color: "#0b0a0e" }
+                                  : isDone
+                                  ? { backgroundColor: t.accentSecondaryHex, color: "#0b0a0e" }
+                                  : { backgroundColor: "rgba(255,255,255,0.08)", color: t.mutedColor }
+                              }
+                            >
+                              {isLive && <Radio className="h-3.5 w-3.5 animate-pulse" />}
+                              {isLive ? "LIVE NOW" : isDone ? "FINAL" : "SCHEDULED"}
+                            </span>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t pt-4 bc-hud text-[12px] font-bold uppercase tracking-[0.18em]" style={{ borderColor: t.dividerColor, color: t.mutedColor }}>
+                    <span className="inline-flex items-center gap-2">
+                      <Users className="h-4 w-4" style={{ color: t.accentHex }} />
+                      CHECK-IN: 30 MIN BEFORE M1
+                    </span>
+                    <span className="inline-flex items-center gap-2">
+                      <Clock className="h-4 w-4" style={{ color: t.accentHex }} />
+                      10 MIN INTERMISSION BETWEEN MAPS
+                    </span>
+                    <span className="inline-flex items-center gap-2">
+                      <Trophy className="h-4 w-4" style={{ color: t.accentHex }} />
+                      AWARDS IMMEDIATELY AFTER FINAL MAP
+                    </span>
+                  </div>
+                </div>
+                {renderFooterBar("ALL TIMES LIVE UPDATED • DRAGONHEX ESPORTS")}
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ============================================================
+            23. RULEBOOK / FAIR PLAY COMPLIANCE
+            ============================================================ */}
+        {scene === "rules" && (
+          <div className="flex h-full w-full items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bc-chamfer w-full max-w-[1260px]"
+              style={{
+                ...plateBorder(true),
+                boxShadow: `0 28px 90px rgba(0,0,0,0.78), 0 0 55px ${t.accentHex}34`,
+              }}
+            >
+              <div className={`bc-chamfer bc-carbon relative overflow-hidden ${fxCardCls}`} style={plateInner}>
+                {renderMasthead("TOURNAMENT RULES", "FAIR PLAY & INTEGRITY")}
+                <div className="p-7">
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {[
+                      {
+                        num: "01",
+                        title: "MOBILE DEVICES ONLY",
+                        desc: "Strictly smartphones/allowed devices. Emulators, scripts, triggers, or third-party injectors result in instant disqualification.",
+                      },
+                      {
+                        num: "02",
+                        title: "ZERO TEAMING OR HACKS",
+                        desc: "Cross-squad teaming, stream sniping, bug abuse, or modified APKs carry permanent bans from DragonHex events.",
+                      },
+                      {
+                        num: "03",
+                        title: "SLOT & ROSTER LOCK",
+                        desc: "Players must sit in assigned slot numbers using registered IGN & UID. Late swaps require admin approval before launch.",
+                      },
+                      {
+                        num: "04",
+                        title: "REMAKE PROTOCOL",
+                        desc: "Remakes occur only if 3+ squads disconnect before the first safe zone shrink due to verified server issues.",
+                      },
+                      {
+                        num: "05",
+                        title: "SCREENSHOT PROOF",
+                        desc: "Squad captains must capture end-game scoreboards for verification. Official observer stats override unverified claims.",
+                      },
+                      {
+                        num: "06",
+                        title: "RESPECT & DISPUTES",
+                        desc: "Submit disputes within 10 minutes via the DragonHex Report portal. Referee and admin rulings are final.",
+                      },
+                    ].map((r, idx) => (
+                      <motion.div
+                        key={r.num}
+                        initial={{ y: 20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 0.05 * idx }}
+                        className="bc-chamfer-sm flex flex-col gap-2.5 p-5"
+                        style={{
+                          backgroundColor: t.subStyle.backgroundColor,
+                          borderTop: `3px solid ${idx % 2 === 0 ? t.accentHex : t.accentSecondaryHex}`,
+                          borderLeft: `1px solid ${t.dividerColor}`,
+                          borderRight: `1px solid ${t.dividerColor}`,
+                          borderBottom: `1px solid ${t.dividerColor}`,
+                        }}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="bc-display text-[38px] font-black leading-[0.82]" style={{ color: t.accentHex }}>
+                            {r.num}
+                          </span>
+                          <ShieldCheck className="h-5 w-5" style={{ color: t.accentSecondaryHex }} />
+                        </div>
+                        <h3 className="bc-display text-[26px] font-black leading-[0.95]">
+                          {r.title}
+                        </h3>
+                        <p className="bc-hud text-[13px] font-medium leading-snug" style={{ color: t.mutedColor }}>
+                          {r.desc}
+                        </p>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+                {renderFooterBar("OFFICIAL INTEGRITY POLICY • DRAGONHEX ESPORTS")}
               </div>
             </motion.div>
           </div>
