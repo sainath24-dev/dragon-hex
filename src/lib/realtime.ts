@@ -5,6 +5,7 @@ import type {
   StandingRow,
   VoiceChannel,
   VoiceChannelMessage,
+  VoiceServerConfig,
 } from "./types";
 
 export interface LiveMatchSummary {
@@ -85,11 +86,35 @@ export function subscribeChatMessages(
 
 export type VoiceServerEvent =
   | { type: "channels"; channels: VoiceChannel[] }
+  | { type: "server"; server: VoiceServerConfig }
   | { type: "message"; channelId: string; message: VoiceChannelMessage }
   | { type: "message_update"; channelId: string; message: VoiceChannelMessage }
   | { type: "message_delete"; channelId: string; messageId: string }
   | { type: "typing"; channelId: string; typers: { userId: string; ign: string }[] }
   | { type: "sync" };
+
+const globalForSlow = globalThis as unknown as {
+  __dhxSlowmode?: Map<string, number>;
+};
+const slowStore = globalForSlow.__dhxSlowmode ?? new Map<string, number>();
+if (!globalForSlow.__dhxSlowmode) {
+  globalForSlow.__dhxSlowmode = slowStore;
+}
+
+export function checkChannelSlowmode(
+  channelId: string,
+  userId: string,
+  slowmodeSec: number
+): number {
+  if (!slowmodeSec || slowmodeSec <= 0) return 0;
+  const key = `${channelId}:${userId}`;
+  const now = Date.now();
+  const last = slowStore.get(key) ?? 0;
+  const waitMs = slowmodeSec * 1000 - (now - last);
+  if (waitMs > 0) return Math.ceil(waitMs / 1000);
+  slowStore.set(key, now);
+  return 0;
+}
 
 const globalForTyping = globalThis as unknown as {
   __dhxTyping?: Map<string, Map<string, { ign: string; expiresAt: number }>>;

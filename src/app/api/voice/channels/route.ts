@@ -8,6 +8,8 @@ import { createVoiceChannelSchema } from "@/lib/validation";
 import {
   defaultLimitForPreset,
   ensureSystemVoiceChannels,
+  ensureVoiceServerConfig,
+  getVoiceServerSnapshot,
   hasStaleOrExpiredVoiceState,
   hydrateVoiceChannels,
   hydrateVoiceMessages,
@@ -28,6 +30,7 @@ export async function GET(request: Request) {
   const needsWrite =
     !db.voiceChannels ||
     !db.voiceMessages ||
+    !db.voiceServer ||
     hasStaleOrExpiredVoiceState(db) ||
     ["sys-find-team-chat", "sys-custom-idp-chat", "sys-find-team-voice", "sys-custom-idp-voice"].some(
       (sysId) => !(db.voiceChannels ?? []).some((c) => c.id === sysId)
@@ -36,20 +39,23 @@ export async function GET(request: Request) {
   const activeDb = needsWrite
     ? await mutateDb((draft) => {
         ensureSystemVoiceChannels(draft);
+        ensureVoiceServerConfig(draft);
         pruneStaleVoiceParticipants(draft);
         return draft;
       })
     : db;
 
+  const server = getVoiceServerSnapshot(activeDb);
   const channels = hydrateVoiceChannels(activeDb);
   const members = (activeDb.users ?? [])
     .filter((u) => !u.banned)
-    .slice(0, 80)
+    .slice(0, 120)
     .map((u) => ({
       id: u.id,
       ign: u.ign,
       role: u.role,
       avatarUrl: u.avatarUrl || undefined,
+      serverRoleIds: server.memberRoleIds[u.id] ?? [],
     }));
 
   const messages = bootstrapChannelId
@@ -59,7 +65,7 @@ export async function GET(request: Request) {
       )
     : undefined;
 
-  return NextResponse.json({ channels, members, messages });
+  return NextResponse.json({ channels, members, server, messages });
 }
 
 export async function POST(request: Request) {
@@ -113,17 +119,26 @@ export async function POST(request: Request) {
       .replace(/(^-|-$)/g, "")
       .slice(0, 32) || "room";
 
+    const requestedCategory = (body as { category?: string })?.category;
+    const category: "FIND_TEAM" | "CUSTOM_IDP" | "PLAYER_ROOMS" =
+      isAdminRole(auth.user.role) &&
+      (requestedCategory === "FIND_TEAM" || requestedCategory === "CUSTOM_IDP")
+        ? requestedCategory
+        : "PLAYER_ROOMS";
+
     const channel = {
       id: `vch-${generateToken(5)}`,
       slug: `${slugBase}-${generateToken(2)}`,
       name: d.name,
       kind: d.kind,
-      category: "PLAYER_ROOMS" as const,
+      category,
       preset: d.preset,
       description:
         d.description ||
         `${d.preset} ${d.kind === "VOICE" ? `voice room (limit ${maxUsers})` : "text room"} by ${auth.user.ign}.`,
       maxUsers,
+      locked: false,
+      slowmodeSec: 0,
       isSystem: false,
       ownerId: auth.user.id,
       ownerIgn: auth.user.ign,

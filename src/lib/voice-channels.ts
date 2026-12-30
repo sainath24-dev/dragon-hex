@@ -1,4 +1,56 @@
-import type { DatabaseSchema, VoiceChannel, VoiceChannelMessage } from "./types";
+import type {
+  DatabaseSchema,
+  VoiceChannel,
+  VoiceChannelMessage,
+  VoiceServerConfig,
+  VoiceServerRole,
+} from "./types";
+
+export const DEFAULT_VOICE_ROLES: VoiceServerRole[] = [
+  { id: "role-owner", name: "Owner", color: "#f23f43", priority: 100 },
+  { id: "role-admin", name: "Admin", color: "#e91e63", priority: 90 },
+  { id: "role-mod", name: "Mod", color: "#3498db", priority: 75 },
+  { id: "role-host", name: "Host", color: "#f0b232", priority: 60 },
+  { id: "role-vip", name: "VIP", color: "#9b59b6", priority: 45 },
+  { id: "role-pro", name: "Pro", color: "#23a55a", priority: 30 },
+  { id: "role-member", name: "Member", color: "#949ba4", priority: 10 },
+];
+
+export function ensureVoiceServerConfig(db: DatabaseSchema): boolean {
+  if (!db.voiceServer) {
+    db.voiceServer = {
+      serverName: "DragonHex Esports",
+      welcomeNote: "Squad voice rooms, Find Team chat, and Custom IDP.",
+      roles: DEFAULT_VOICE_ROLES.map((r) => ({ ...r })),
+      memberRoleIds: {},
+    };
+    return true;
+  }
+  let changed = false;
+  if (!Array.isArray(db.voiceServer.roles) || db.voiceServer.roles.length === 0) {
+    db.voiceServer.roles = DEFAULT_VOICE_ROLES.map((r) => ({ ...r }));
+    changed = true;
+  }
+  if (!db.voiceServer.memberRoleIds) {
+    db.voiceServer.memberRoleIds = {};
+    changed = true;
+  }
+  if (!db.voiceServer.serverName) {
+    db.voiceServer.serverName = "DragonHex Esports";
+    changed = true;
+  }
+  return changed;
+}
+
+export function getVoiceServerSnapshot(db: DatabaseSchema): VoiceServerConfig {
+  const cfg = db.voiceServer;
+  return {
+    serverName: cfg?.serverName || "DragonHex Esports",
+    welcomeNote: cfg?.welcomeNote || "Squad voice rooms, Find Team chat, and Custom IDP.",
+    roles: [...(cfg?.roles ?? DEFAULT_VOICE_ROLES)].sort((a, b) => b.priority - a.priority),
+    memberRoleIds: cfg?.memberRoleIds ?? {},
+  };
+}
 
 const STALE_PARTICIPANT_MS = 90_000;
 export const EMPTY_PLAYER_ROOM_GRACE_MS = 120_000; // 2 min grace for brand-new empty room

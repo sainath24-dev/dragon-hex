@@ -326,12 +326,28 @@ export interface VoiceChannel {
   preset: VoiceChannelPreset;
   description: string;
   maxUsers: number; // 0 = unlimited (for text channels)
+  locked?: boolean;
+  slowmodeSec?: number;
   isSystem: boolean;
   ownerId: string;
   ownerIgn: string;
   ownerRole?: UserRole;
   participants: VoiceChannelMember[];
   createdAt: string;
+}
+
+export interface VoiceServerRole {
+  id: string;
+  name: string;
+  color: string; // hex
+  priority: number; // higher displays first
+}
+
+export interface VoiceServerConfig {
+  serverName: string;
+  welcomeNote: string;
+  roles: VoiceServerRole[];
+  memberRoleIds: Record<string, string[]>; // userId -> roleId[]
 }
 
 export interface VoiceChannelMessage {
@@ -412,5 +428,6 @@ export interface DatabaseSchema {
   };
   voiceChannels: VoiceChannel[];
   voiceMessages: VoiceChannelMessage[];
+  voiceServer?: VoiceServerConfig;
   auditLogs: AuditLog[];
 }

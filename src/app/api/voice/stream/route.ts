@@ -4,6 +4,7 @@ import { subscribeVoiceEvents } from "@/lib/realtime";
 import { isSupabaseBackend, mutateDb, readDb, readDbVersion } from "@/lib/store";
 import {
   ensureSystemVoiceChannels,
+  getVoiceServerSnapshot,
   hasStaleOrExpiredVoiceState,
   hydrateVoiceChannels,
   hydrateVoiceMessages,
@@ -80,6 +81,7 @@ export async function GET(request: Request) {
               const freshDb = await readDb();
               ensureSystemVoiceChannels(freshDb);
               send({ type: "channels", channels: hydrateVoiceChannels(freshDb) });
+              send({ type: "server", server: getVoiceServerSnapshot(freshDb) });
               for (const m of hydrateVoiceMessages(freshDb, freshDb.voiceMessages.slice(-60))) {
                 if (!seenMsgIds.has(m.id)) {
                   seenMsgIds.add(m.id);

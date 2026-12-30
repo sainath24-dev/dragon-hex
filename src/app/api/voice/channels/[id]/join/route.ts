@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
 import { broadcastVoiceEvent } from "@/lib/realtime";
+import { isStaffRole } from "@/lib/security";
 import { mutateDb } from "@/lib/store";
 import { voicePresenceSchema } from "@/lib/validation";
 import {
@@ -37,6 +38,9 @@ export async function POST(
     if (!target) return { status: 404 as const, error: "Voice channel not found." };
     if (target.kind !== "VOICE") {
       return { status: 400 as const, error: "Cannot join voice on a text-only channel." };
+    }
+    if (target.locked && !isStaffRole(auth.user.role)) {
+      return { status: 403 as const, error: "This voice channel is locked by an admin." };
     }
 
     const now = new Date().toISOString();

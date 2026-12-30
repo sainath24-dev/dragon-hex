@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
 import { checkRateLimit, getClientIp, tooManyRequestsResponse } from "@/lib/rate-limit";
-import { broadcastVoiceEvent, setChannelTyping } from "@/lib/realtime";
-import { generateToken } from "@/lib/security";
+import { broadcastVoiceEvent, checkChannelSlowmode, setChannelTyping } from "@/lib/realtime";
+import { generateToken, isStaffRole } from "@/lib/security";
 import { mutateDb, readDb } from "@/lib/store";
 import { voiceChannelMessageSchema } from "@/lib/validation";
 import { ensureSystemVoiceChannels, hydrateVoiceMessages } from "@/lib/voice-channels";
@@ -56,6 +56,18 @@ export async function POST(
     ensureSystemVoiceChannels(db);
     const ch = db.voiceChannels.find((c) => c.id === id);
     if (!ch) return { status: 404 as const, error: "Channel not found." };
+    if (ch.locked && !isStaffRole(auth.user.role)) {
+      return { status: 403 as const, error: "This channel is locked by an admin." };
+    }
+    if (ch.slowmodeSec && ch.slowmodeSec > 0 && !isStaffRole(auth.user.role)) {
+      const wait = checkChannelSlowmode(id, auth.user.id, ch.slowmodeSec);
+      if (wait > 0) {
+        return {
+          status: 429 as const,
+          error: `Slowmode active — wait ${wait}s before sending another message.`,
+        };
+      }
+    }
 
     const message = {
       id: `vmsg-${generateToken(5)}`,

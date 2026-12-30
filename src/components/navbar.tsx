@@ -53,7 +53,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative inline-flex items-center gap-1.5 py-1 text-[15px] leading-6 transition-colors ${
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-1 text-[15px] leading-6 transition-colors ${
                     isOverlay
                       ? active
                         ? "font-[600] text-[#fcfbfc]"
@@ -69,7 +69,7 @@ export function Navbar() {
                   {item.label}
                   {active && (
                     <span
-                      className={`absolute inset-x-0 -bottom-[20px] h-[3px] ${
+                      className={`absolute inset-x-0 -bottom-[18px] h-[3px] ${
                         isOverlay ? "bg-[#fcfbfc]" : "bg-[#7225ba]"
                       }`}
                     />
@@ -80,13 +80,13 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
           {user ? (
             <>
               {isStaff && (
                 <Link
                   href="/admin"
-                  className={`rounded-[4px] border px-3 py-2 text-[14px] font-[600] transition ${
+                  className={`whitespace-nowrap rounded-[4px] border px-3 py-2 text-[14px] font-[600] transition ${
                     isOverlay
                       ? "border-[#45424d] text-[#fcfbfc] hover:border-[#fcfbfc]"
                       : "border-[#d1d0d3] text-[#18171d] hover:bg-[#f2f1f5]"
@@ -97,16 +97,20 @@ export function Navbar() {
               )}
               <Link
                 href="/dashboard"
-                className={isOverlay ? "btn-primary-inverse !h-[42px] !text-[14px]" : "btn-primary !h-[42px] !text-[14px]"}
+                className={
+                  isOverlay
+                    ? "btn-primary-inverse !h-[40px] whitespace-nowrap !px-4 !text-[14px]"
+                    : "btn-primary !h-[40px] whitespace-nowrap !px-4 !text-[14px]"
+                }
               >
                 {user.ign}
               </Link>
               <button
                 type="button"
                 onClick={logout}
-                className={`rounded-[4px] px-2.5 py-2 text-[15px] transition ${
+                className={`whitespace-nowrap rounded-[4px] px-2.5 py-2 text-[14px] transition ${
                   isOverlay
-                    ? "text-[#fcfbfc] hover:bg-white/10"
+                    ? "text-[#a2a1a6] hover:bg-white/10 hover:text-[#fcfbfc]"
                     : "text-[#74717a] hover:text-[#18171d]"
                 }`}
               >
@@ -116,24 +120,24 @@ export function Navbar() {
           ) : (
             <>
               <Link
-                href="/register"
-                className={
-                  isOverlay
-                    ? "btn-primary-inverse !h-[44px] !text-[15px]"
-                    : "btn-primary !h-[44px] !text-[15px]"
-                }
-              >
-                Create account
-              </Link>
-              <Link
                 href="/login"
-                className={`rounded-[4px] px-3 py-2 text-[15px] transition ${
+                className={`whitespace-nowrap rounded-[4px] px-3 py-2 text-[14px] font-[500] transition ${
                   isOverlay
                     ? "text-[#fcfbfc] hover:bg-white/10"
                     : "text-[#74717a] hover:text-[#18171d]"
                 }`}
               >
                 Sign in
+              </Link>
+              <Link
+                href="/register"
+                className={
+                  isOverlay
+                    ? "btn-primary-inverse !h-[40px] whitespace-nowrap !px-4 !text-[14px]"
+                    : "btn-primary !h-[40px] whitespace-nowrap !px-4 !text-[14px]"
+                }
+              >
+                Sign up
               </Link>
             </>
           )}

@@ -19,30 +19,44 @@ import {
   Plus,
   Reply,
   Send,
+  Settings,
   Trash2,
+  UserMinus,
   Users,
   Volume2,
   X,
 } from "lucide-react";
 import { Room, RoomEvent, Track, type RemoteTrack } from "livekit-client";
 import { useAuth } from "./providers";
+import {
+  EditChannelModal,
+  ServerSettingsModal,
+  type ServerMemberRow,
+} from "./discord-server-admin-modals";
 import { apiFetch, readCsrfCookie } from "@/lib/client-api";
 import { SITE_CONFIG } from "@/lib/site-config";
-import type { UserRole, VoiceChannel, VoiceChannelMessage } from "@/lib/types";
+import type {
+  UserRole,
+  VoiceChannel,
+  VoiceChannelCategory,
+  VoiceChannelMessage,
+  VoiceServerConfig,
+  VoiceServerRole,
+} from "@/lib/types";
 
 type PresetChoice = "DUO" | "TRIO" | "SQUAD" | "CUSTOM";
-
-interface MentionMember {
-  id: string;
-  ign: string;
-  role: UserRole;
-  avatarUrl?: string;
-}
 
 interface TypingUser {
   userId: string;
   ign: string;
 }
+
+const DEFAULT_SERVER_CONFIG: VoiceServerConfig = {
+  serverName: `${SITE_CONFIG.shortName} Esports`,
+  welcomeNote: "Voice rooms and chat for squads.",
+  roles: [],
+  memberRoleIds: {},
+};
 
 function presetDefaultLimit(p: PresetChoice) {
   if (p === "DUO") return 2;
@@ -134,13 +148,17 @@ export function DiscordVoiceServer() {
   const { user, loading, pushToast } = useAuth();
 
   const [channels, setChannels] = useState<VoiceChannel[]>([]);
-  const [members, setMembers] = useState<MentionMember[]>([]);
+  const [members, setMembers] = useState<ServerMemberRow[]>([]);
+  const [serverConfig, setServerConfig] = useState<VoiceServerConfig>(DEFAULT_SERVER_CONFIG);
   const [bootstrapping, setBootstrapping] = useState(true);
   const [selectedId, setSelectedId] = useState<string>("sys-find-team-chat");
   const [messagesByChannel, setMessagesByChannel] = useState<
     Record<string, VoiceChannelMessage[]>
   >({});
   const [typingByChannel, setTypingByChannel] = useState<Record<string, TypingUser[]>>({});
+  const [showMemberList, setShowMemberList] = useState(true);
+  const [showServerSettings, setShowServerSettings] = useState(false);
+  const [editingChannel, setEditingChannel] = useState<VoiceChannel | null>(null);
 
   // Composer state
   const [chatInput, setChatInput] = useState("");
@@ -157,6 +175,7 @@ export function DiscordVoiceServer() {
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
   const [newKind, setNewKind] = useState<"VOICE" | "TEXT">("VOICE");
+  const [newCategory, setNewCategory] = useState<VoiceChannelCategory>("PLAYER_ROOMS");
   const [newPreset, setNewPreset] = useState<PresetChoice>("SQUAD");
   const [newLimit, setNewLimit] = useState(4);
   const [newDesc, setNewDesc] = useState("");
@@ -198,6 +217,35 @@ export function DiscordVoiceServer() {
 
   const isStaff =
     user?.role === "ADMIN" || user?.role === "SUPER_ADMIN" || user?.role === "SCORER";
+  const isAdmin = user?.role === "ADMIN" || user?.role === "SUPER_ADMIN";
+
+  const roleMap = useMemo(() => {
+    const map = new Map<string, VoiceServerRole>();
+    for (const r of serverConfig.roles) map.set(r.id, r);
+    return map;
+  }, [serverConfig.roles]);
+
+  const getMemberRoles = useCallback(
+    (userId: string): VoiceServerRole[] => {
+      const ids = serverConfig.memberRoleIds[userId] ?? [];
+      return ids
+        .map((id) => roleMap.get(id))
+        .filter((r): r is VoiceServerRole => Boolean(r))
+        .sort((a, b) => b.priority - a.priority);
+    },
+    [serverConfig.memberRoleIds, roleMap]
+  );
+
+  const getMemberColor = useCallback(
+    (userId: string, fallbackRole?: UserRole): string => {
+      const top = getMemberRoles(userId)[0];
+      if (top) return top.color;
+      if (fallbackRole === "ADMIN" || fallbackRole === "SUPER_ADMIN") return "#faa81a";
+      if (fallbackRole === "SCORER") return "#3498db";
+      return "#f2f3f5";
+    },
+    [getMemberRoles]
+  );
 
   const selectedChannel =
     channels.find((c) => c.id === selectedId) ?? channels[0] ?? null;
@@ -222,7 +270,7 @@ export function DiscordVoiceServer() {
 
   // Combine server users + active voice members + message senders for instant @mentions
   const mentionCandidates = useMemo(() => {
-    const map = new Map<string, MentionMember>();
+    const map = new Map<string, ServerMemberRow>();
     for (const m of members) map.set(m.id, m);
     for (const ch of channels) {
       for (const p of ch.participants) {
@@ -267,12 +315,14 @@ export function DiscordVoiceServer() {
       : "";
     const res = await apiFetch<{
       channels: VoiceChannel[];
-      members?: MentionMember[];
+      members?: ServerMemberRow[];
+      server?: VoiceServerConfig;
       messages?: VoiceChannelMessage[];
     }>(`/api/voice/channels${qs}`);
     if (res.ok && Array.isArray(res.data.channels)) {
       setChannels(res.data.channels);
       if (Array.isArray(res.data.members)) setMembers(res.data.members);
+      if (res.data.server) setServerConfig(res.data.server);
       if (includeMessagesFor && Array.isArray(res.data.messages)) {
         setMessagesByChannel((prev) => ({
           ...prev,
@@ -300,6 +350,7 @@ export function DiscordVoiceServer() {
       try {
         const data = JSON.parse(event.data) as
           | { type: "channels"; channels: VoiceChannel[] }
+          | { type: "server"; server: VoiceServerConfig }
           | { type: "message"; channelId: string; message: VoiceChannelMessage }
           | { type: "message_update"; channelId: string; message: VoiceChannelMessage }
           | { type: "message_delete"; channelId: string; messageId: string }
@@ -308,6 +359,8 @@ export function DiscordVoiceServer() {
 
         if (data.type === "channels" && Array.isArray(data.channels)) {
           setChannels(data.channels);
+        } else if (data.type === "server" && data.server) {
+          setServerConfig(data.server);
         } else if (data.type === "message" && data.message) {
           setMessagesByChannel((prev) => {
             const existing = prev[data.channelId] ?? [];
@@ -619,10 +672,10 @@ export function DiscordVoiceServer() {
         if (roomRef.current === room) setAudioBlocked(!room.canPlaybackAudio);
       });
       room.on(RoomEvent.Reconnecting, () => {
-        if (roomRef.current === room) setVoiceNote("RTC Reconnecting...");
+        if (roomRef.current === room) setVoiceNote("Reconnecting...");
       });
       room.on(RoomEvent.Reconnected, () => {
-        if (roomRef.current === room) setVoiceNote("RTC Connected");
+        if (roomRef.current === room) setVoiceNote("Connected");
       });
       room.on(RoomEvent.Disconnected, () => {
         if (roomRef.current === room) void teardownAudio(true);
@@ -670,7 +723,7 @@ export function DiscordVoiceServer() {
       setVoiceMode("livekit");
       if (micReady) {
         setMuted(false);
-        setVoiceNote("RTC Connected");
+        setVoiceNote("Connected");
       }
     } else {
       setVoiceMode("preview");
@@ -869,6 +922,7 @@ export function DiscordVoiceServer() {
           name: newName.trim(),
           kind: newKind,
           preset: newPreset,
+          category: isAdmin ? newCategory : "PLAYER_ROOMS",
           maxUsers: newKind === "TEXT" ? 2 : Number(newLimit),
           description: newDesc.trim(),
         }),
@@ -885,6 +939,19 @@ export function DiscordVoiceServer() {
     setNewName("");
     setNewDesc("");
     pushToast({ tone: "success", title: `Created ${res.data.channel.name}` });
+  };
+
+  const handleKickFromVoice = async (channelId: string, targetUserId: string, ign: string) => {
+    const res = await apiFetch<{ channels: VoiceChannel[] }>(
+      `/api/voice/channels/${encodeURIComponent(channelId)}`,
+      { method: "PATCH", body: JSON.stringify({ action: "kick", userId: targetUserId }) }
+    );
+    if (!res.ok) {
+      pushToast({ tone: "error", title: "Could not kick", detail: res.data.error });
+      return;
+    }
+    setChannels(res.data.channels);
+    pushToast({ tone: "success", title: `Removed ${ign} from voice` });
   };
 
   const handleDeleteChannel = async (ch: VoiceChannel) => {
@@ -925,10 +992,10 @@ export function DiscordVoiceServer() {
               <Volume2 className="h-3.5 w-3.5" /> {SITE_CONFIG.shortName} COMMUNITY SERVER
             </div>
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-              Hang out, find squads &amp; talk live.
+              Voice rooms &amp; chat for squads.
             </h1>
             <p className="mt-4 max-w-[600px] text-base text-[#b5bac1]">
-              Sign in to join Find Team &amp; Custom IDP channels, create Duo / Trio / Squad voice rooms, reply, @tag, edit, and chat in real time.
+              Sign in to join Find Team and Custom IDP, make Duo / Trio / Squad voice rooms, reply, @tag, edit, and chat live.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -976,7 +1043,8 @@ export function DiscordVoiceServer() {
     const active = selectedChannel?.id === ch.id;
     const isConnectedHere = activeVoiceId === ch.id;
     const isFull = ch.kind === "VOICE" && ch.maxUsers > 0 && ch.participants.length >= ch.maxUsers;
-    const canDelete = !ch.isSystem && (ch.ownerId === user.id || isStaff);
+    const canEdit = isAdmin || (!ch.isSystem && ch.ownerId === user.id);
+    const canDelete = !ch.isSystem && (ch.ownerId === user.id || isAdmin);
 
     return (
       <div key={ch.id} className="space-y-0.5">
@@ -997,7 +1065,9 @@ export function DiscordVoiceServer() {
             }}
             className="flex min-w-0 flex-1 items-center gap-2 text-left"
           >
-            {ch.kind === "TEXT" ? (
+            {ch.locked ? (
+              <Lock className="h-[16px] w-[16px] shrink-0 text-[#f0b232]" />
+            ) : ch.kind === "TEXT" ? (
               <Hash className="h-[18px] w-[18px] shrink-0 text-[#80848e]" />
             ) : (
               <Volume2
@@ -1009,7 +1079,7 @@ export function DiscordVoiceServer() {
             <span className="truncate">{ch.name}</span>
           </button>
 
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5">
             {ch.kind === "VOICE" && (
               <span
                 className={`rounded bg-[#1e1f22] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
@@ -1018,6 +1088,19 @@ export function DiscordVoiceServer() {
               >
                 {ch.participants.length}/{ch.maxUsers}
               </span>
+            )}
+            {canEdit && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEditingChannel(ch);
+                }}
+                title="Edit channel"
+                className="rounded p-1 text-[#949ba4] opacity-80 transition hover:bg-[#1e1f22] hover:text-white lg:opacity-0 lg:group-hover:opacity-100"
+              >
+                <Settings className="h-3.5 w-3.5" />
+              </button>
             )}
             {canDelete && (
               <button
@@ -1125,7 +1208,7 @@ export function DiscordVoiceServer() {
           </button>
           <div className="mt-auto flex flex-col items-center gap-2">
             <span
-              title={streamConnected ? "Realtime Connected" : "Syncing"}
+              title={streamConnected ? "Online" : "Connecting"}
               className={`h-2.5 w-2.5 rounded-full ${
                 streamConnected ? "bg-[#23a55a]" : "bg-[#f0b232]"
               }`}
@@ -1156,9 +1239,22 @@ export function DiscordVoiceServer() {
         >
           <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#1e1f22] px-4 shadow-sm">
             <span className="truncate text-[15px] font-bold text-white">
-              {SITE_CONFIG.shortName} Esports
+              {serverConfig.serverName}
             </span>
             <div className="flex items-center gap-1">
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileRailOpen(false);
+                    setShowServerSettings(true);
+                  }}
+                  title="Server Settings (Roles & Members)"
+                  className="rounded p-1 text-[#b5bac1] hover:bg-[#35373c] hover:text-white"
+                >
+                  <Settings className="h-4 w-4" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -1323,12 +1419,32 @@ export function DiscordVoiceServer() {
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
+                  {selectedChannel.locked && (
+                    <span className="hidden items-center gap-1 rounded bg-[#f0b232]/20 px-2 py-1 text-[11px] font-semibold text-[#f0b232] sm:inline-flex">
+                      <Lock className="h-3 w-3" /> Locked
+                    </span>
+                  )}
+                  {Boolean(selectedChannel.slowmodeSec) && (
+                    <span className="hidden rounded bg-[#2b2d31] px-2 py-1 text-[11px] font-medium text-[#b5bac1] sm:inline-flex">
+                      Slow {selectedChannel.slowmodeSec}s
+                    </span>
+                  )}
                   {selectedChannel.kind === "VOICE" && (
                     <span className="hidden items-center gap-1 rounded bg-[#2b2d31] px-2 py-1 text-xs font-medium text-[#b5bac1] sm:inline-flex">
                       <Users className="h-3.5 w-3.5" />
                       {selectedChannel.participants.length}/{selectedChannel.maxUsers}
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setShowMemberList((v) => !v)}
+                    title="Toggle Member List"
+                    className={`hidden h-8 w-8 items-center justify-center rounded-md transition xl:inline-flex ${
+                      showMemberList ? "bg-[#404249] text-white" : "text-[#b5bac1] hover:bg-[#35373c] hover:text-white"
+                    }`}
+                  >
+                    <Users className="h-4 w-4" />
+                  </button>
 
                   {selectedChannel.kind === "VOICE" &&
                     (activeVoiceId === selectedChannel.id ? (
@@ -1398,11 +1514,28 @@ export function DiscordVoiceServer() {
                               >
                                 <AvatarCircle src={p.avatarUrl} ign={p.ign} size="xl" ring={speaking} />
                                 <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 rounded-md bg-black/60 px-2 py-1">
-                                  <span className="truncate text-xs font-semibold text-white">
+                                  <span
+                                    className="truncate text-xs font-semibold"
+                                    style={{ color: getMemberColor(p.userId, p.role) }}
+                                  >
                                     {p.ign}
                                     {isMe ? " (You)" : ""}
                                   </span>
-                                  {pMuted && <MicOff className="h-3.5 w-3.5 shrink-0 text-[#f23f43]" />}
+                                  <div className="flex shrink-0 items-center gap-1">
+                                    {pMuted && <MicOff className="h-3.5 w-3.5 text-[#f23f43]" />}
+                                    {isAdmin && !isMe && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleKickFromVoice(selectedChannel.id, p.userId, p.ign)
+                                        }
+                                        title={`Remove ${p.ign}`}
+                                        className="rounded p-0.5 text-[#ffb4b6] hover:bg-[#da373c] hover:text-white"
+                                      >
+                                        <UserMinus className="h-3 w-3" />
+                                      </button>
+                                    )}
+                                  </div>
                                 </div>
                               </motion.div>
                             );
@@ -1650,17 +1783,23 @@ export function DiscordVoiceServer() {
                                     <button
                                       type="button"
                                       onClick={() => !isMe && insertMention(m.senderIgn)}
-                                      className={`text-[15px] font-semibold hover:underline ${
-                                        isHost ? "text-[#faa81a]" : "text-white"
-                                      }`}
+                                      className="text-[15px] font-semibold hover:underline"
+                                      style={{ color: getMemberColor(m.senderId, m.senderRole) }}
                                     >
                                       {m.senderIgn}
                                     </button>
-                                    {isHost && (
+                                    {getMemberRoles(m.senderId)[0] ? (
+                                      <span
+                                        className="rounded px-1.5 py-[1px] text-[10px] font-bold uppercase text-white"
+                                        style={{ backgroundColor: getMemberRoles(m.senderId)[0].color }}
+                                      >
+                                        {getMemberRoles(m.senderId)[0].name}
+                                      </span>
+                                    ) : isHost ? (
                                       <span className="inline-flex items-center gap-0.5 rounded bg-[#5865f2] px-1.5 py-[1px] text-[10px] font-bold uppercase text-white">
                                         <Check className="h-2.5 w-2.5" /> STAFF
                                       </span>
-                                    )}
+                                    ) : null}
                                     <span className="text-[11px] text-[#949ba4]">
                                       {new Date(m.timestamp).toLocaleTimeString("en-IN", {
                                         hour: "2-digit",
@@ -1791,6 +1930,7 @@ export function DiscordVoiceServer() {
                         ref={composerRef}
                         type="text"
                         maxLength={500}
+                        disabled={Boolean(selectedChannel.locked && !isStaff)}
                         value={chatInput}
                         onChange={(e) => handleComposerChange(e.target.value)}
                         onKeyDown={(e) => {
@@ -1811,8 +1951,12 @@ export function DiscordVoiceServer() {
                             }
                           }
                         }}
-                        placeholder={`Message ${selectedChannel.kind === "TEXT" ? "#" : ""}${selectedChannel.name}`}
-                        className="min-w-0 flex-1 bg-transparent text-[15px] text-[#dbdee1] placeholder:text-[#80848e] focus:outline-none"
+                        placeholder={
+                          selectedChannel.locked && !isStaff
+                            ? "This channel is locked by an admin."
+                            : `Message ${selectedChannel.kind === "TEXT" ? "#" : ""}${selectedChannel.name}`
+                        }
+                        className="min-w-0 flex-1 bg-transparent text-[15px] text-[#dbdee1] placeholder:text-[#80848e] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                       />
                       <button
                         type="submit"
@@ -1852,7 +1996,88 @@ export function DiscordVoiceServer() {
             </div>
           )}
         </section>
+
+        {/* Right-Hand Discord Member List Rail */}
+        {showMemberList && (
+          <aside className="hidden w-[220px] shrink-0 flex-col border-l border-[#1e1f22] bg-[#2b2d31] xl:flex">
+            <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#1e1f22] px-4">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-[#949ba4]">
+                Members — {members.length}
+              </span>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setShowServerSettings(true)}
+                  className="text-[10px] font-bold uppercase text-[#c9cdfb] hover:underline"
+                >
+                  Roles
+                </button>
+              )}
+            </div>
+            <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2.5">
+              {members.map((m) => {
+                const topRole = getMemberRoles(m.id)[0];
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => (isAdmin ? setShowServerSettings(true) : insertMention(m.ign))}
+                    className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition hover:bg-[#35373c]"
+                    title={isAdmin ? "Manage roles in Server Settings" : `Tag @${m.ign}`}
+                  >
+                    <AvatarCircle src={m.avatarUrl} ign={m.ign} size="sm" statusDot="online" />
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className="truncate text-[13px] font-semibold"
+                        style={{ color: getMemberColor(m.id, m.role) }}
+                      >
+                        {m.ign}
+                      </p>
+                      <p className="truncate text-[10px] text-[#949ba4]">
+                        {topRole ? topRole.name : m.role === "SCORER" ? "Lobby Host" : m.role}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        )}
       </div>
+
+      {/* Admin Server Settings Modal (Overview, Roles, Members) */}
+      <AnimatePresence>
+        {showServerSettings && isAdmin && (
+          <ServerSettingsModal
+            server={serverConfig}
+            members={members}
+            onClose={() => setShowServerSettings(false)}
+            onServerUpdated={setServerConfig}
+            onMemberSiteRoleUpdated={(userId, nextRole) => {
+              setMembers((prev) =>
+                prev.map((m) => (m.id === userId ? { ...m, role: nextRole } : m))
+              );
+            }}
+            pushToast={pushToast}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Admin / Owner Channel Edit Modal */}
+      <AnimatePresence>
+        {editingChannel && (
+          <EditChannelModal
+            channel={editingChannel}
+            isAdmin={isAdmin}
+            onClose={() => setEditingChannel(null)}
+            onUpdated={(nextChannels) => setChannels(nextChannels)}
+            onCleared={(chId) =>
+              setMessagesByChannel((prev) => ({ ...prev, [chId]: [] }))
+            }
+            pushToast={pushToast}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Create Room Modal (Discord Style) */}
       <AnimatePresence>
@@ -1931,6 +2156,23 @@ export function DiscordVoiceServer() {
                     ))}
                   </div>
                 </div>
+
+                {isAdmin && (
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase text-[#b5bac1]">
+                      Category
+                    </label>
+                    <select
+                      value={newCategory}
+                      onChange={(e) => setNewCategory(e.target.value as VoiceChannelCategory)}
+                      className="h-10 w-full rounded-md bg-[#1e1f22] px-3 text-sm text-white outline-none focus:ring-1 focus:ring-[#5865f2]"
+                    >
+                      <option value="PLAYER_ROOMS">Player Rooms</option>
+                      <option value="FIND_TEAM">Find Team</option>
+                      <option value="CUSTOM_IDP">Custom IDP</option>
+                    </select>
+                  </div>
+                )}
 
                 <div>
                   <label className="mb-1.5 block text-[11px] font-bold uppercase text-[#b5bac1]">
